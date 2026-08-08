@@ -12,6 +12,56 @@ const searchAddress = async (req, res) => {
         });
     }
 
+    const reverseGeocode = async (req, res) => {
+  try {
+    const { lat, lon } = req.query;
+
+    if (!lat || !lon) {
+      return res.status(400).json({
+        message:
+          "La latitud y longitud son requeridas.",
+      });
+    }
+
+    const response = await axios.get(
+      "https://nominatim.openstreetmap.org/reverse",
+      {
+        params: {
+          lat,
+          lon,
+          format: "jsonv2",
+          addressdetails: 1,
+          zoom: 18,
+        },
+        headers: {
+          "User-Agent":
+            "Spotio/1.0 (contacto@spotio.app)",
+        },
+      }
+    );
+
+    if (!response.data) {
+      return res.json(null);
+    }
+
+    const place = response.data;
+
+    res.json({
+      latitude: Number(place.lat),
+      longitude: Number(place.lon),
+      displayName: place.display_name,
+      address: place.address,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message:
+        "Error al obtener la dirección.",
+    });
+  }
+};
+
     const response = await axios.get(
       "https://nominatim.openstreetmap.org/search",
       {

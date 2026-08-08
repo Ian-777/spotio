@@ -8,4 +8,6 @@ const {
 
 router.get("/search", searchAddress);
 
+//router.get("/reverse", reverseGeocode);
+
 module.exports = router;
