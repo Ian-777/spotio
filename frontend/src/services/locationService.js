@@ -62,6 +62,60 @@ export async function searchAddress({
 
 
 /*
+  Busca una dirección a partir de coordenadas.
+  Se utiliza cuando el usuario mueve el marcador
+  o utiliza su ubicación actual.
+*/
+export async function reverseGeocode(
+  latitude,
+  longitude
+) {
+  const url =
+    `${API_URL}/api/location/reverse?` +
+    `lat=${encodeURIComponent(latitude)}` +
+    `&lon=${encodeURIComponent(longitude)}`;
+
+  console.log(
+    "LOCATION REVERSE:",
+    url
+  );
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    const text = await response.text();
+
+    console.log(
+      "LOCATION REVERSE STATUS:",
+      response.status
+    );
+
+    console.log(
+      "LOCATION REVERSE BODY:",
+      text
+    );
+
+    throw new Error(
+      "No fue posible obtener la dirección."
+    );
+  }
+
+  const data = await response.json();
+
+  if (!data) {
+    return null;
+  }
+
+  return {
+    latitude: Number(data.latitude),
+    longitude: Number(data.longitude),
+    displayName: data.displayName,
+    address: data.address,
+  };
+}
+
+
+/*
   Devuelve sugerencias para el autocompletado.
 
   Por ahora utiliza el mismo endpoint
