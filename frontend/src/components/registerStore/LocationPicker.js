@@ -161,16 +161,27 @@ export default function LocationPicker() {
       <View style={styles.mapContainer}>
 
         <MapView
-          ref={mapRef}
-          style={styles.map}
-          customMapStyle={mapDarkStyle}
-          region={{
-            latitude,
-            longitude,
-            latitudeDelta: 0.003,
-            longitudeDelta: 0.003,
-          }}
-        >
+  ref={mapRef}
+  style={styles.map}
+  customMapStyle={mapDarkStyle}
+  region={{
+    latitude,
+    longitude,
+    latitudeDelta: 0.003,
+    longitudeDelta: 0.003,
+  }}
+  onPress={async (e) => {
+    const {
+      latitude,
+      longitude,
+    } = e.nativeEvent.coordinate;
+
+    await updateAddressFromCoordinates(
+      latitude,
+      longitude
+    );
+  }}
+>
 
           <Marker
             coordinate={{
