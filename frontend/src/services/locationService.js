@@ -111,6 +111,7 @@ export async function reverseGeocode(
     longitude: Number(data.longitude),
     displayName: data.displayName,
     address: data.address,
+    shortAddress: data.shortAddress,
   };
 }
 

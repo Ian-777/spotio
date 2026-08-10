@@ -87,12 +87,29 @@ const reverseGeocode = async (req, res) => {
 
     const place = response.data;
 
-    res.json({
-      latitude: Number(place.lat),
-      longitude: Number(place.lon),
-      displayName: place.display_name,
-      address: place.address,
-    });
+const road =
+  place.address?.road ||
+  place.address?.pedestrian ||
+  place.address?.street ||
+  "";
+
+const houseNumber =
+  place.address?.house_number ||
+  "";
+
+let shortAddress = road;
+
+if (road && houseNumber) {
+  shortAddress = `${road} # ${houseNumber}`;
+}
+
+res.json({
+  latitude: Number(place.lat),
+  longitude: Number(place.lon),
+  displayName: place.display_name,
+  address: place.address,
+  shortAddress,
+});
   } catch (error) {
     console.error(error);
 
