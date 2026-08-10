@@ -62,7 +62,7 @@ export default function LocationPicker() {
   longitude,
 
   address:
-    address.displayName ??
+    address.shortAddress ??
     storeData.address,
 
 });
