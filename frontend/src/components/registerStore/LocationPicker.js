@@ -58,14 +58,14 @@ export default function LocationPicker() {
 
         updateStoreData({
 
-          latitude,
-          longitude,
+  latitude,
+  longitude,
 
-          address:
-            address.address ??
-            storeData.address,
+  address:
+    address.displayName ??
+    storeData.address,
 
-        });
+});
 
       } else {
 
