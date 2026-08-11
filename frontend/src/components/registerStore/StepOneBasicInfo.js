@@ -27,9 +27,10 @@ import {
 
 export default function StepOneBasicInfo() {
   const {
-    storeData,
-    updateStoreData,
-  } = useContext(RegisterStoreContext);
+  storeData,
+  updateStoreData,
+  setStep,
+} = useContext(RegisterStoreContext);
 
   const [cities, setCities] =
     useState([]);
@@ -268,13 +269,12 @@ export default function StepOneBasicInfo() {
       <LocationPicker />
 
       <PrimaryButton
-        title="Continuar"
-        onPress={() => {
-          console.log(
-            storeData
-          );
-        }}
-      />
+  title="Continuar"
+  onPress={() => {
+    console.log("🔥 CONTINUAR PRESIONADO");
+    setStep(2);
+  }}
+/>
     </ScrollView>
   );
 }
