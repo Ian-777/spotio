@@ -1,11 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  Alert,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, Alert } from "react-native";
 
 import { RegisterStoreContext } from "../../context/RegisterStoreContext";
 
@@ -21,25 +16,17 @@ import {
   getNeighborhoods,
 } from "../../services/storesService";
 
-import {
-  searchAddress,
-} from "../../services/locationService";
+import { searchAddress } from "../../services/locationService";
 
 export default function StepOneBasicInfo() {
-  const {
-  storeData,
-  updateStoreData,
-  setStep,
-} = useContext(RegisterStoreContext);
+  const { storeData, updateStoreData, setStep } =
+    useContext(RegisterStoreContext);
 
-  const [cities, setCities] =
-    useState([]);
+  const [cities, setCities] = useState([]);
 
-  const [localities, setLocalities] =
-    useState([]);
+  const [localities, setLocalities] = useState([]);
 
-  const [neighborhoods, setNeighborhoods] =
-    useState([]);
+  const [neighborhoods, setNeighborhoods] = useState([]);
 
   useEffect(() => {
     loadCities();
@@ -47,8 +34,7 @@ export default function StepOneBasicInfo() {
 
   async function loadCities() {
     try {
-      const data =
-        await getCities();
+      const data = await getCities();
 
       setCities(data);
     } catch (error) {
@@ -58,8 +44,7 @@ export default function StepOneBasicInfo() {
 
   async function loadLocalities(city_id) {
     try {
-      const data =
-        await getLocalities(city_id);
+      const data = await getLocalities(city_id);
 
       setLocalities(data);
     } catch (error) {
@@ -69,8 +54,7 @@ export default function StepOneBasicInfo() {
 
   async function loadNeighborhoods(locality_id) {
     try {
-      const data =
-        await getNeighborhoods(locality_id);
+      const data = await getNeighborhoods(locality_id);
 
       setNeighborhoods(data);
     } catch (error) {
@@ -78,84 +62,52 @@ export default function StepOneBasicInfo() {
     }
   }
 
-  const selectedCity =
-    cities.find(
-      (city) =>
-        city.city_id ===
-        storeData.city_id
-    );
+  const selectedCity = cities.find(
+    (city) => city.city_id === storeData.city_id,
+  );
 
-  const selectedLocality =
-    localities.find(
-      (locality) =>
-        locality.locality_id ===
-        storeData.locality_id
-    );
+  const selectedLocality = localities.find(
+    (locality) => locality.locality_id === storeData.locality_id,
+  );
 
   async function handleSearchAddress() {
-
     if (!storeData.city_id) {
-      Alert.alert(
-        "Ciudad",
-        "Selecciona primero una ciudad."
-      );
+      Alert.alert("Ciudad", "Selecciona primero una ciudad.");
       return;
     }
 
     if (!storeData.address.trim()) {
-      Alert.alert(
-        "Dirección",
-        "Escribe una dirección."
-      );
+      Alert.alert("Dirección", "Escribe una dirección.");
       return;
     }
 
     try {
-
-      const result =
-        await searchAddress({
-          address:
-            storeData.address,
-          city:
-            selectedCity?.name,
-          locality:
-            selectedLocality?.name,
-        });
+      const result = await searchAddress({
+        address: storeData.address,
+        city: selectedCity?.name,
+        locality: selectedLocality?.name,
+      });
 
       if (!result) {
-        Alert.alert(
-          "No encontrada",
-          "No encontramos esa dirección."
-        );
+        Alert.alert("No encontrada", "No encontramos esa dirección.");
         return;
       }
 
       updateStoreData({
-        latitude:
-          result.latitude,
-        longitude:
-          result.longitude,
+        latitude: result.latitude,
+        longitude: result.longitude,
       });
-
     } catch (error) {
       console.log(error);
 
-      Alert.alert(
-        "Error",
-        "No fue posible buscar la dirección."
-      );
+      Alert.alert("Error", "No fue posible buscar la dirección.");
     }
-
   }
 
   return (
     <ScrollView
-      contentContainerStyle={
-        styles.container
-      }
-      showsVerticalScrollIndicator={
-        false
-      }
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
     >
       <InputField
         label="Nombre"
@@ -172,9 +124,7 @@ export default function StepOneBasicInfo() {
         label="Descripción"
         placeholder="Describe tu establecimiento"
         multiline
-        value={
-          storeData.description
-        }
+        value={storeData.description}
         onChangeText={(text) =>
           updateStoreData({
             description: text,
@@ -190,23 +140,16 @@ export default function StepOneBasicInfo() {
         value={storeData.city_id}
         placeholder="Selecciona una ciudad"
         onChange={(item) => {
-
           updateStoreData({
-            city_id:
-              item.city_id,
-            locality_id:
-              null,
-            neighborhood_id:
-              null,
+            city_id: item.city_id,
+            locality_id: null,
+            neighborhood_id: null,
           });
 
           setLocalities([]);
           setNeighborhoods([]);
 
-          loadLocalities(
-            item.city_id
-          );
-
+          loadLocalities(item.city_id);
         }}
       />
 
@@ -215,25 +158,17 @@ export default function StepOneBasicInfo() {
         data={localities}
         labelField="name"
         valueField="locality_id"
-        value={
-          storeData.locality_id
-        }
+        value={storeData.locality_id}
         placeholder="Selecciona una localidad"
         onChange={(item) => {
-
           updateStoreData({
-            locality_id:
-              item.locality_id,
-            neighborhood_id:
-              null,
+            locality_id: item.locality_id,
+            neighborhood_id: null,
           });
 
           setNeighborhoods([]);
 
-          loadNeighborhoods(
-            item.locality_id
-          );
-
+          loadNeighborhoods(item.locality_id);
         }}
       />
 
@@ -242,23 +177,16 @@ export default function StepOneBasicInfo() {
         data={neighborhoods}
         labelField="name"
         valueField="neighborhood_id"
-        value={
-          storeData.neighborhood_id
-        }
+        value={storeData.neighborhood_id}
         placeholder="Selecciona un barrio"
         onChange={(item) =>
           updateStoreData({
-            neighborhood_id:
-              item.neighborhood_id,
+            neighborhood_id: item.neighborhood_id,
           })
         }
       />
 
-      <AddressAutocomplete
-        onSearch={
-          handleSearchAddress
-        }
-      />
+      <AddressAutocomplete onSearch={handleSearchAddress} />
 
       <Text style={styles.helperText}>
         {!storeData.city_id
@@ -269,28 +197,27 @@ export default function StepOneBasicInfo() {
       <LocationPicker />
 
       <PrimaryButton
-  title="Continuar"
-  onPress={() => {
-    console.log("🔥 CONTINUAR PRESIONADO");
-    setStep(2);
-  }}
-/>
+        title="Continuar"
+        onPress={() => {
+          console.log("🔥 CONTINUAR PRESIONADO");
+          setStep(2);
+        }}
+      />
     </ScrollView>
   );
 }
 
-const styles =
-  StyleSheet.create({
-    container: {
-      padding: 20,
-      paddingBottom: 50,
-    },
+const styles = StyleSheet.create({
+  container: {
+    padding: 20,
+    paddingBottom: 50,
+  },
 
-    helperText: {
-      color: "#8A8A8A",
-      fontSize: 13,
-      marginTop: -12,
-      marginBottom: 18,
-      paddingHorizontal: 2,
-    },
-  });
+  helperText: {
+    color: "#8A8A8A",
+    fontSize: 13,
+    marginTop: -12,
+    marginBottom: 18,
+    paddingHorizontal: 2,
+  },
+});
