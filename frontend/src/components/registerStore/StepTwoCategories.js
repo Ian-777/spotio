@@ -1,0 +1,460 @@
+import {
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
+
+import {
+  RegisterStoreContext,
+} from "../../context/RegisterStoreContext";
+
+import {
+  getCategories,
+} from "../../api/api";
+
+import {
+  getSubcategories,
+} from "../../services/storesService";
+
+import PrimaryButton from "../common/PrimaryButton";
+
+export default function StepTwoCategories() {
+
+  const {
+    storeData,
+    updateStoreData,
+  } = useContext(
+    RegisterStoreContext
+  );
+
+  const [categories, setCategories] =
+    useState([]);
+
+  const [subcategories, setSubcategories] =
+    useState([]);
+
+  const [loadingCategories, setLoadingCategories] =
+    useState(true);
+
+  const [loadingSubcategories, setLoadingSubcategories] =
+    useState(false);
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  async function loadCategories() {
+
+    try {
+
+      setLoadingCategories(true);
+
+      const data =
+        await getCategories();
+
+      setCategories(data);
+
+    } catch (error) {
+
+      console.log(
+        "ERROR CATEGORIES:",
+        error
+      );
+
+      Alert.alert(
+        "Error",
+        "No fue posible cargar las categorías."
+      );
+
+    } finally {
+
+      setLoadingCategories(false);
+
+    }
+
+  }
+
+  async function handleCategoryPress(
+    category
+  ) {
+
+    try {
+
+      updateStoreData({
+        categories: [
+          category.category_id,
+        ],
+        subcategories: [],
+        tags: [],
+      });
+
+      setSubcategories([]);
+
+      setLoadingSubcategories(true);
+
+      const data =
+        await getSubcategories(
+          category.category_id
+        );
+
+      setSubcategories(data);
+
+    } catch (error) {
+
+      console.log(
+        "ERROR SUBCATEGORIES:",
+        error
+      );
+
+      Alert.alert(
+        "Error",
+        "No fue posible cargar las subcategorías."
+      );
+
+    } finally {
+
+      setLoadingSubcategories(false);
+
+    }
+
+  }
+
+  function handleSubcategoryPress(
+    subcategory
+  ) {
+
+    const current =
+      storeData.subcategories || [];
+
+    const exists =
+      current.includes(
+        subcategory.subcategory_id
+      );
+
+    const updated =
+      exists
+        ? current.filter(
+            (id) =>
+              id !==
+              subcategory.subcategory_id
+          )
+        : [
+            ...current,
+            subcategory.subcategory_id,
+          ];
+
+    updateStoreData({
+      subcategories: updated,
+    });
+
+  }
+
+  function handleContinue() {
+
+    if (
+      !storeData.categories ||
+      storeData.categories.length === 0
+    ) {
+
+      Alert.alert(
+        "Categoría",
+        "Selecciona una categoría."
+      );
+
+      return;
+
+    }
+
+    if (
+      !storeData.subcategories ||
+      storeData.subcategories.length === 0
+    ) {
+
+      Alert.alert(
+        "Subcategoría",
+        "Selecciona al menos una subcategoría."
+      );
+
+      return;
+
+    }
+
+    console.log(
+      "STEP 2 DATA:",
+      storeData
+    );
+
+    // Por ahora solamente mostramos
+    // los datos seleccionados.
+    // Después conectaremos el Paso 3.
+
+  }
+
+  return (
+
+    <View style={styles.container}>
+
+      <Text style={styles.sectionTitle}>
+        ¿Qué ofrece tu establecimiento?
+      </Text>
+
+      <Text style={styles.sectionSubtitle}>
+        Selecciona una categoría principal.
+      </Text>
+
+      {loadingCategories ? (
+
+        <ActivityIndicator
+          size="large"
+          color="#8B5CF6"
+        />
+
+      ) : (
+
+        <View style={styles.categoriesContainer}>
+
+          {categories.map(
+            (category) => {
+
+              const selected =
+                storeData.categories?.includes(
+                  category.category_id
+                );
+
+              return (
+
+                <TouchableOpacity
+                  key={
+                    category.category_id
+                  }
+                  style={[
+                    styles.category,
+                    selected &&
+                      styles.categorySelected,
+                  ]}
+                  onPress={() =>
+                    handleCategoryPress(
+                      category
+                    )
+                  }
+                >
+
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      selected &&
+                        styles.categoryTextSelected,
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+
+                </TouchableOpacity>
+
+              );
+
+            }
+          )}
+
+        </View>
+
+      )}
+
+      {storeData.categories?.length > 0 && (
+
+        <View style={styles.subcategorySection}>
+
+          <Text style={styles.sectionTitle}>
+            Subcategorías
+          </Text>
+
+          <Text style={styles.sectionSubtitle}>
+            Puedes seleccionar una o varias.
+          </Text>
+
+          {loadingSubcategories ? (
+
+            <ActivityIndicator
+              size="small"
+              color="#8B5CF6"
+            />
+
+          ) : (
+
+            <View style={styles.subcategoriesContainer}>
+
+              {subcategories.map(
+                (subcategory) => {
+
+                  const selected =
+                    storeData.subcategories?.includes(
+                      subcategory.subcategory_id
+                    );
+
+                  return (
+
+                    <TouchableOpacity
+                      key={
+                        subcategory.subcategory_id
+                      }
+                      style={[
+                        styles.subcategory,
+                        selected &&
+                          styles.subcategorySelected,
+                      ]}
+                      onPress={() =>
+                        handleSubcategoryPress(
+                          subcategory
+                        )
+                      }
+                    >
+
+                      <Text
+                        style={
+                          styles.icon
+                        }
+                      >
+                        {subcategory.icon}
+                      </Text>
+
+                      <Text
+                        style={[
+                          styles.subcategoryText,
+                          selected &&
+                            styles.subcategoryTextSelected,
+                        ]}
+                      >
+                        {subcategory.name}
+                      </Text>
+
+                    </TouchableOpacity>
+
+                  );
+
+                }
+              )}
+
+            </View>
+
+          )}
+
+        </View>
+
+      )}
+
+      <PrimaryButton
+        title="Continuar"
+        onPress={
+          handleContinue
+        }
+      />
+
+    </View>
+
+  );
+
+}
+
+const styles =
+  StyleSheet.create({
+
+    container: {
+      flex: 1,
+      padding: 20,
+    },
+
+    sectionTitle: {
+      color: "#FFFFFF",
+      fontSize: 20,
+      fontWeight: "700",
+      marginBottom: 6,
+    },
+
+    sectionSubtitle: {
+      color: "#8A8A8A",
+      fontSize: 14,
+      marginBottom: 16,
+    },
+
+    categoriesContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 10,
+    },
+
+    category: {
+      backgroundColor: "#1A1A1A",
+      borderWidth: 1,
+      borderColor: "#2B2B2B",
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+
+    categorySelected: {
+      backgroundColor: "#7C3AED",
+      borderColor: "#7C3AED",
+    },
+
+    categoryText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      fontWeight: "600",
+    },
+
+    categoryTextSelected: {
+      color: "#FFFFFF",
+    },
+
+    subcategorySection: {
+      marginTop: 28,
+    },
+
+    subcategoriesContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 10,
+    },
+
+    subcategory: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: "#1A1A1A",
+      borderWidth: 1,
+      borderColor: "#2B2B2B",
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
+    },
+
+    subcategorySelected: {
+      backgroundColor: "#27203D",
+      borderColor: "#8B5CF6",
+    },
+
+    icon: {
+      color: "#FFFFFF",
+      marginRight: 7,
+      fontSize: 13,
+    },
+
+    subcategoryText: {
+      color: "#FFFFFF",
+      fontSize: 14,
+    },
+
+    subcategoryTextSelected: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+    },
+
+  });

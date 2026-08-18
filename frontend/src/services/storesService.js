@@ -45,3 +45,19 @@ export async function getNeighborhoods(
 
   return await response.json();
 }
+
+export async function getSubcategories(
+  category_id
+) {
+  const response = await fetch(
+    `${API_URL}/api/subcategories/${category_id}`
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "No se pudieron obtener las subcategorías."
+    );
+  }
+
+  return await response.json();
+}
