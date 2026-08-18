@@ -84,49 +84,35 @@ export default function StepTwoCategories() {
   }
 
   async function handleCategoryPress(
-    category
-  ) {
+  category
+) {
 
-    try {
+  const current =
+    storeData.categories || [];
 
-      updateStoreData({
-        categories: [
+  const exists =
+    current.includes(
+      category.category_id
+    );
+
+  const updated =
+    exists
+      ? current.filter(
+          (id) =>
+            id !== category.category_id
+        )
+      : [
+          ...current,
           category.category_id,
-        ],
-        subcategories: [],
-        tags: [],
-      });
+        ];
 
-      setSubcategories([]);
+  updateStoreData({
+    categories: updated,
+    subcategories: [],
+    tags: [],
+  });
 
-      setLoadingSubcategories(true);
-
-      const data =
-        await getSubcategories(
-          category.category_id
-        );
-
-      setSubcategories(data);
-
-    } catch (error) {
-
-      console.log(
-        "ERROR SUBCATEGORIES:",
-        error
-      );
-
-      Alert.alert(
-        "Error",
-        "No fue posible cargar las subcategorías."
-      );
-
-    } finally {
-
-      setLoadingSubcategories(false);
-
-    }
-
-  }
+}
 
   function handleSubcategoryPress(
     subcategory
