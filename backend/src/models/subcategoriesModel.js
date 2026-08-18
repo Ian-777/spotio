@@ -8,7 +8,7 @@ const getSubcategoriesByCategory = async (
     `SELECT *
      FROM subcategories
      WHERE category_id = $1
-     ORDER BY name`,
+     ORDER BY sort_order`,
     [category_id]
   );
 
