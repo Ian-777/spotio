@@ -1,0 +1,560 @@
+import {
+  useContext,
+} from "react";
+
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
+
+import {
+  RegisterStoreContext,
+} from "../../context/RegisterStoreContext";
+
+export default function StepSevenConfirm() {
+
+  const {
+    storeData,
+  } = useContext(
+    RegisterStoreContext
+  );
+
+  function handleEditStep(step) {
+    // Más adelante podremos editar
+    // directamente cada sección.
+    console.log(
+      "EDIT STEP:",
+      step
+    );
+  }
+
+  function handlePublish() {
+
+    Alert.alert(
+      "Registro listo",
+      "Todos los datos están preparados. La conexión con el servidor la haremos en el siguiente paso."
+    );
+
+  }
+
+  function formatHours() {
+
+    if (
+      !storeData.hours ||
+      storeData.hours.length === 0
+    ) {
+      return "Sin horarios";
+    }
+
+    return storeData.hours
+      .filter(
+        (day) => day.enabled
+      )
+      .map(
+        (day) =>
+          `${day.day}: ${day.open} - ${day.close}`
+      )
+      .join("\n");
+
+  }
+
+  return (
+
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={
+        styles.contentContainer
+      }
+      showsVerticalScrollIndicator={false}
+    >
+
+      <Text
+        style={styles.sectionTitle}
+      >
+        Revisa tu establecimiento
+      </Text>
+
+      <Text
+        style={styles.sectionSubtitle}
+      >
+        Comprueba que toda la información sea correcta antes de continuar.
+      </Text>
+
+      {/* =========================
+          INFORMACIÓN BÁSICA
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Información básica
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(1)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        <Text style={styles.label}>
+          Nombre
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.name ||
+            "Sin nombre"}
+        </Text>
+
+        <Text style={styles.label}>
+          Dirección
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.address ||
+            "Sin dirección"}
+        </Text>
+
+        {storeData.description ? (
+
+          <>
+            <Text style={styles.label}>
+              Descripción
+            </Text>
+
+            <Text style={styles.value}>
+              {storeData.description}
+            </Text>
+          </>
+
+        ) : null}
+
+      </View>
+
+      {/* =========================
+          CATEGORÍAS
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Categorías
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(2)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        <Text style={styles.label}>
+          Categorías seleccionadas
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.categories &&
+          storeData.categories.length > 0
+            ? storeData.categories.join(
+                ", "
+              )
+            : "Sin categorías"}
+        </Text>
+
+        <Text style={styles.label}>
+          Subcategorías
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.subcategories &&
+          storeData.subcategories.length > 0
+            ? storeData.subcategories.join(
+                ", "
+              )
+            : "Sin subcategorías"}
+        </Text>
+
+      </View>
+
+      {/* =========================
+          CONTACTO
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Contacto
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(3)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        <Text style={styles.label}>
+          Teléfono
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.phone ||
+            "No especificado"}
+        </Text>
+
+        <Text style={styles.label}>
+          WhatsApp
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.whatsapp ||
+            "No especificado"}
+        </Text>
+
+        <Text style={styles.label}>
+          Correo
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.email ||
+            "No especificado"}
+        </Text>
+
+        <Text style={styles.label}>
+          Sitio web
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.website ||
+            "No especificado"}
+        </Text>
+
+      </View>
+
+      {/* =========================
+          HORARIOS
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Horarios
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(4)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        <Text style={styles.hoursText}>
+          {formatHours()}
+        </Text>
+
+      </View>
+
+      {/* =========================
+          FOTOS
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Fotos
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(5)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        {storeData.coverImage ? (
+
+          <Image
+            source={{
+              uri: storeData.coverImage,
+            }}
+            style={styles.coverImage}
+          />
+
+        ) : (
+
+          <Text style={styles.value}>
+            Sin foto de portada
+          </Text>
+
+        )}
+
+        {storeData.gallery &&
+        storeData.gallery.length > 0 ? (
+
+          <View
+            style={styles.gallery}
+          >
+
+            {storeData.gallery.map(
+              (uri, index) => (
+
+                <Image
+                  key={`${uri}-${index}`}
+                  source={{
+                    uri,
+                  }}
+                  style={
+                    styles.galleryImage
+                  }
+                />
+
+              )
+            )}
+
+          </View>
+
+        ) : null}
+
+      </View>
+
+      {/* =========================
+          UBICACIÓN
+      ========================= */}
+
+      <View style={styles.card}>
+
+        <View style={styles.cardHeader}>
+
+          <Text style={styles.cardTitle}>
+            Ubicación
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              handleEditStep(6)
+            }
+          >
+
+            <Text style={styles.editText}>
+              Editar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        <Text style={styles.label}>
+          Coordenadas
+        </Text>
+
+        <Text style={styles.value}>
+          {storeData.latitude !==
+            null &&
+          storeData.longitude !==
+            null
+            ? `${storeData.latitude}, ${storeData.longitude}`
+            : "Sin ubicación"}
+        </Text>
+
+      </View>
+
+      {/* =========================
+          PUBLICAR
+      ========================= */}
+
+      <TouchableOpacity
+        style={styles.publishButton}
+        onPress={
+          handlePublish
+        }
+      >
+
+        <Text
+          style={styles.publishButtonText}
+        >
+          Publicar establecimiento
+        </Text>
+
+      </TouchableOpacity>
+
+      <Text
+        style={styles.bottomText}
+      >
+        Al publicar, tu establecimiento quedará listo para ser registrado en Spotio.
+      </Text>
+
+    </ScrollView>
+
+  );
+
+}
+
+const styles =
+  StyleSheet.create({
+
+    container: {
+      flex: 1,
+      backgroundColor: "#0D0D0D",
+    },
+
+    contentContainer: {
+      padding: 20,
+      paddingBottom: 80,
+    },
+
+    sectionTitle: {
+      color: "#FFFFFF",
+      fontSize: 24,
+      fontWeight: "700",
+      marginBottom: 8,
+    },
+
+    sectionSubtitle: {
+      color: "#A1A1AA",
+      fontSize: 14,
+      lineHeight: 20,
+      marginBottom: 25,
+    },
+
+    card: {
+      backgroundColor: "#181818",
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 14,
+      borderWidth: 1,
+      borderColor: "#2A2A2A",
+    },
+
+    cardHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 18,
+    },
+
+    cardTitle: {
+      color: "#FFFFFF",
+      fontSize: 18,
+      fontWeight: "700",
+    },
+
+    editText: {
+      color: "#8B5CF6",
+      fontSize: 14,
+      fontWeight: "700",
+    },
+
+    label: {
+      color: "#71717A",
+      fontSize: 12,
+      marginTop: 10,
+      marginBottom: 4,
+    },
+
+    value: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      lineHeight: 21,
+    },
+
+    hoursText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      lineHeight: 25,
+    },
+
+    coverImage: {
+      width: "100%",
+      height: 190,
+      borderRadius: 12,
+    },
+
+    gallery: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 10,
+    },
+
+    galleryImage: {
+      width: "31.8%",
+      aspectRatio: 1,
+      borderRadius: 10,
+    },
+
+    publishButton: {
+      backgroundColor: "#7C3AED",
+      height: 56,
+      borderRadius: 14,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 10,
+      marginHorizontal: 4,
+    },
+
+    publishButtonText: {
+      color: "#FFFFFF",
+      fontSize: 16,
+      fontWeight: "700",
+    },
+
+    bottomText: {
+      color: "#71717A",
+      fontSize: 12,
+      textAlign: "center",
+      lineHeight: 18,
+      marginTop: 14,
+      paddingHorizontal: 15,
+    },
+
+  });

@@ -22,9 +22,7 @@ import StepThreeContact from "../components/registerStore/StepThreeContact";
 import StepFourSchedule from "../components/registerStore/StepFourSchedule";
 import StepFivePhotos from "../components/registerStore/StepFivePhotos";
 import StepSixLocation from "../components/registerStore/StepSixLocation";
-
-// Próximos pasos
-// import StepSevenConfirm from "../components/registerStore/StepSevenConfirm";
+import StepSevenConfirm from "../components/registerStore/StepSevenConfirm";
 
 function RegisterStoreContent() {
 
@@ -65,8 +63,8 @@ function RegisterStoreContent() {
       case 6:
         return <StepSixLocation />;
 
-      // case 7:
-      //   return <StepSevenConfirm />;
+      case 7:
+        return <StepSevenConfirm />;
 
       default:
         return <StepOneBasicInfo />;
