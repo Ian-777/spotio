@@ -18,12 +18,12 @@ import {
 import RegisterProgress from "../components/registerStore/RegisterProgress";
 import StepOneBasicInfo from "../components/registerStore/StepOneBasicInfo";
 import StepTwoCategories from "../components/registerStore/StepTwoCategories";
+import StepThreeContact from "../components/registerStore/StepThreeContact";
+import StepFourSchedule from "../components/registerStore/StepFourSchedule";
+import StepFivePhotos from "../components/registerStore/StepFivePhotos";
+import StepSixLocation from "../components/registerStore/StepSixLocation";
 
 // Próximos pasos
-// import StepThreeContact from "../components/registerStore/StepThreeContact";
-// import StepFourSchedule from "../components/registerStore/StepFourSchedule";
-// import StepFivePhotos from "../components/registerStore/StepFivePhotos";
-// import StepSixLocation from "../components/registerStore/StepSixLocation";
 // import StepSevenConfirm from "../components/registerStore/StepSevenConfirm";
 
 function RegisterStoreContent() {
@@ -53,17 +53,17 @@ function RegisterStoreContent() {
       case 2:
         return <StepTwoCategories />;
 
-      // case 3:
-      //   return <StepThreeContact />;
+      case 3:
+        return <StepThreeContact />;
 
-      // case 4:
-      //   return <StepFourSchedule />;
+      case 4:
+        return <StepFourSchedule />;
 
-      // case 5:
-      //   return <StepFivePhotos />;
+      case 5:
+        return <StepFivePhotos />;
 
-      // case 6:
-      //   return <StepSixLocation />;
+      case 6:
+        return <StepSixLocation />;
 
       // case 7:
       //   return <StepSevenConfirm />;

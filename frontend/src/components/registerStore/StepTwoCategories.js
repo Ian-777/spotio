@@ -33,6 +33,7 @@ export default function StepTwoCategories() {
     const {
         storeData,
         updateStoreData,
+        setStep,
     } = useContext(
         RegisterStoreContext
     );
@@ -248,9 +249,7 @@ export default function StepTwoCategories() {
             storeData
         );
 
-        // Por ahora solamente mostramos
-        // los datos seleccionados.
-        // Después conectaremos el Paso 3.
+        setStep(3);
 
     }
 
