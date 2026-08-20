@@ -4,6 +4,16 @@ const {
 } = require("../utils/hoursUtils");
 
 
+const createSlug = (name) => {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+};
+
+
 const searchStores = async (req, res) => {
   try {
 

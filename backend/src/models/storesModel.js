@@ -607,8 +607,39 @@ return result.rows[0];
 };
 
 
+const createStore = async (data) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    // Aquí iremos agregando
+    // las inserciones del establecimiento.
+
+    await client.query("COMMIT");
+
+    return {
+      success: true,
+    };
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
+
 module.exports = {
- searchStores,
- getStoreById,
- getStoreBySlug
+  searchStores,
+  getStoreById,
+  getStoreBySlug,
+  createStore,
 };
