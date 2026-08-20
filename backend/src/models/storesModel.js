@@ -614,20 +614,108 @@ const createStore = async (data) => {
 
     await client.query("BEGIN");
 
-    // Aquí iremos agregando
-    // las inserciones del establecimiento.
+
+    // =========================
+    // CREAR STORES
+    // =========================
+
+    const storeResult = await client.query(
+      `
+        INSERT INTO stores (
+          name,
+          address,
+          city_id,
+          locality_id,
+          neighborhood_id,
+          latitude,
+          longitude,
+          slug
+        )
+
+        VALUES (
+          $1,
+          $2,
+          $3,
+          $4,
+          $5,
+          $6,
+          $7,
+          $8
+        )
+
+        RETURNING
+          store_id,
+          uuid,
+          slug;
+      `,
+      [
+        data.name,
+        data.address || null,
+        data.city_id,
+        data.locality_id,
+        data.neighborhood_id || null,
+        data.latitude || null,
+        data.longitude || null,
+        data.slug,
+      ]
+    );
+
+
+    const store =
+      storeResult.rows[0];
+
+
+    // =========================
+    // CREAR STORE PROFILE
+    // =========================
+
+    await client.query(
+      `
+        INSERT INTO store_profiles (
+          store_id,
+          description,
+          phone,
+          whatsapp,
+          email,
+          website
+        )
+
+        VALUES (
+          $1,
+          $2,
+          $3,
+          $4,
+          $5,
+          $6
+        );
+      `,
+      [
+        store.store_id,
+        data.description || null,
+        data.phone || null,
+        data.whatsapp || null,
+        data.email || null,
+        data.website || null,
+      ]
+    );
+
+
+    // =========================
+    // CONFIRMAR
+    // =========================
 
     await client.query("COMMIT");
 
-    return {
-      success: true,
-    };
+
+    return store;
+
 
   } catch (error) {
 
     await client.query("ROLLBACK");
 
     throw error;
+
 
   } finally {
 

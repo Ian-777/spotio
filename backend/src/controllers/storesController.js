@@ -231,22 +231,138 @@ const getStoreById = async (req, res) => {
 const createStore = async (req, res) => {
   try {
 
-    console.log("CREATE STORE BODY:", req.body);
+    const {
+      name,
+      address,
+      city_id,
+      locality_id,
+      neighborhood_id,
+      latitude,
+      longitude,
+      description,
+      phone,
+      whatsapp,
+      email,
+      website,
+    } = req.body;
 
-    res.status(201).json({
-      message: "Endpoint de creación funcionando",
+
+    // =========================
+    // VALIDACIONES
+    // =========================
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        message:
+          "El nombre del establecimiento es obligatorio.",
+      });
+    }
+
+
+    if (!city_id) {
+      return res.status(400).json({
+        message:
+          "La ciudad es obligatoria.",
+      });
+    }
+
+
+    if (!locality_id) {
+      return res.status(400).json({
+        message:
+          "La localidad es obligatoria.",
+      });
+    }
+
+
+    // =========================
+    // CREAR SLUG
+    // =========================
+
+    const baseSlug =
+      createSlug(name);
+
+
+    // =========================
+    // CREAR ESTABLECIMIENTO
+    // =========================
+
+    const store =
+      await storesModel.createStore({
+
+        name:
+          name.trim(),
+
+        address,
+
+        city_id:
+          Number(city_id),
+
+        locality_id:
+          Number(locality_id),
+
+        neighborhood_id:
+          neighborhood_id
+            ? Number(neighborhood_id)
+            : null,
+
+        latitude:
+          latitude !== null &&
+          latitude !== undefined
+            ? Number(latitude)
+            : null,
+
+        longitude:
+          longitude !== null &&
+          longitude !== undefined
+            ? Number(longitude)
+            : null,
+
+        description,
+
+        phone,
+
+        whatsapp,
+
+        email,
+
+        website,
+
+        slug:
+          baseSlug,
+
+      });
+
+
+    console.log(
+      "✅ STORE CREADA:",
+      store
+    );
+
+
+    return res.status(201).json({
+
+      message:
+        "Establecimiento creado correctamente.",
+
+      store,
+
     });
+
 
   } catch (error) {
 
     console.error(
-      "Error createStore:",
+      "❌ ERROR CREATE STORE:",
       error
     );
 
-    res.status(500).json({
+
+    return res.status(500).json({
+
       message:
-        "Error al crear establecimiento",
+        "Error al crear establecimiento.",
+
     });
 
   }
