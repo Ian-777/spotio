@@ -113,16 +113,16 @@ const searchStores = async (req, res) => {
         store.price_level === 1
           ? "$"
           :
-        store.price_level === 2
-          ? "$$"
-          :
-        store.price_level === 3
-          ? "$$$"
-          :
-        store.price_level === 4
-          ? "$$$$"
-          :
-          null
+          store.price_level === 2
+            ? "$$"
+            :
+            store.price_level === 3
+              ? "$$$"
+              :
+              store.price_level === 4
+                ? "$$$$"
+                :
+                null
 
 
 
@@ -197,12 +197,12 @@ const getStoreById = async (req, res) => {
       store.price_level === 1
         ? "$"
         : store.price_level === 2
-        ? "$$"
-        : store.price_level === 3
-        ? "$$$"
-        : store.price_level === 4
-        ? "$$$$"
-        : null;
+          ? "$$"
+          : store.price_level === 3
+            ? "$$$"
+            : store.price_level === 4
+              ? "$$$$"
+              : null;
 
 
     res.json(store);
@@ -218,8 +218,32 @@ const getStoreById = async (req, res) => {
   }
 };
 
+const createStore = async (req, res) => {
+  try {
+
+    console.log("CREATE STORE BODY:", req.body);
+
+    res.status(201).json({
+      message: "Endpoint de creación funcionando",
+    });
+
+  } catch (error) {
+
+    console.error(
+      "Error createStore:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al crear establecimiento",
+    });
+
+  }
+};
 
 module.exports = {
   searchStores,
   getStoreById,
+  createStore
 };
