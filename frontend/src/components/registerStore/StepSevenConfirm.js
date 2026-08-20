@@ -20,6 +20,9 @@ import {
 
 import {
     getCategories,
+} from "../../api/api";
+
+import {
     getSubcategories,
 } from "../../services/storesService";
 
@@ -137,15 +140,15 @@ export default function StepSevenConfirm() {
 
     //temporal
     console.log(
-  "STEP 7 PHOTOS:",
-  {
-    coverImage:
-      storeData.coverImage,
+        "STEP 7 PHOTOS:",
+        {
+            coverImage:
+                storeData.coverImage,
 
-    gallery:
-      storeData.gallery,
-  }
-);
+            gallery:
+                storeData.gallery,
+        }
+    );
     //hasta aqui
 
     return (
@@ -480,12 +483,20 @@ export default function StepSevenConfirm() {
 
                 {storeData.coverImage ? (
 
-                    <Image
-                        source={{
-                            uri: storeData.coverImage,
-                        }}
-                        style={styles.coverImage}
-                    />
+                    <View>
+
+                        <Text style={styles.photoLabel}>
+                            Foto de portada
+                        </Text>
+
+                        <Image
+                            source={{
+                                uri: storeData.coverImage,
+                            }}
+                            style={styles.coverImage}
+                        />
+
+                    </View>
 
                 ) : (
 
@@ -498,29 +509,41 @@ export default function StepSevenConfirm() {
                 {storeData.gallery &&
                     storeData.gallery.length > 0 ? (
 
-                    <View
-                        style={styles.gallery}
-                    >
+                    <View style={styles.gallerySection}>
 
-                        {storeData.gallery.map(
-                            (uri, index) => (
+                        <Text style={styles.photoLabel}>
+                            Galería ({storeData.gallery.length})
+                        </Text>
 
-                                <Image
-                                    key={`${uri}-${index}`}
-                                    source={{
-                                        uri,
-                                    }}
-                                    style={
-                                        styles.galleryImage
-                                    }
-                                />
+                        <View style={styles.gallery}>
 
-                            )
-                        )}
+                            {storeData.gallery.map(
+                                (uri, index) => (
+
+                                    <Image
+                                        key={`${uri}-${index}`}
+                                        source={{
+                                            uri: uri,
+                                        }}
+                                        style={
+                                            styles.galleryImage
+                                        }
+                                    />
+
+                                )
+                            )}
+
+                        </View>
 
                     </View>
 
-                ) : null}
+                ) : (
+
+                    <Text style={styles.value}>
+                        No hay fotos en la galería.
+                    </Text>
+
+                )}
 
             </View>
 
@@ -686,14 +709,14 @@ const styles =
         gallery: {
             flexDirection: "row",
             flexWrap: "wrap",
-            gap: 8,
-            marginTop: 10,
         },
 
         galleryImage: {
-            width: "31.8%",
-            aspectRatio: 1,
+            width: 100,
+            height: 100,
             borderRadius: 10,
+            marginRight: 8,
+            marginBottom: 8,
         },
 
         publishButton: {
@@ -719,6 +742,17 @@ const styles =
             lineHeight: 18,
             marginTop: 14,
             paddingHorizontal: 15,
+        },
+
+        photoLabel: {
+            color: "#A1A1AA",
+            fontSize: 13,
+            fontWeight: "600",
+            marginBottom: 8,
+        },
+
+        gallerySection: {
+            marginTop: 18,
         },
 
     });
