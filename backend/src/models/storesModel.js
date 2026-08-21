@@ -836,6 +836,81 @@ const createStore = async (data) => {
     }
 
     // =========================
+    // IMAGEN DE PORTADA
+    // =========================
+
+    if (data.coverImage) {
+
+      await client.query(
+        `
+      INSERT INTO store_images (
+        store_id,
+        image_url,
+        image_type,
+        is_primary
+      )
+
+      VALUES (
+        $1,
+        $2,
+        $3,
+        $4
+      );
+    `,
+        [
+          store.store_id,
+          `/uploads/${data.coverImage.filename}`,
+          "cover",
+          true,
+        ]
+      );
+
+    }
+
+
+    // =========================
+    // GALERÍA
+    // =========================
+
+    if (
+      Array.isArray(data.galleryImages) &&
+      data.galleryImages.length > 0
+    ) {
+
+      for (
+        const image
+        of data.galleryImages
+      ) {
+
+        await client.query(
+          `
+        INSERT INTO store_images (
+          store_id,
+          image_url,
+          image_type,
+          is_primary
+        )
+
+        VALUES (
+          $1,
+          $2,
+          $3,
+          $4
+        );
+      `,
+          [
+            store.store_id,
+            `/uploads/${image.filename}`,
+            "gallery",
+            false,
+          ]
+        );
+
+      }
+
+    }
+
+    // =========================
     // CONFIRMAR
     // =========================
 

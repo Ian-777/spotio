@@ -45,7 +45,6 @@ const searchStores = async (req, res) => {
       : undefined;
 
 
-
     /*
       Manejo especial:
       neighborhood_id puede ser null
@@ -66,7 +65,6 @@ const searchStores = async (req, res) => {
     }
 
 
-
     /*
       Buscar establecimientos
     */
@@ -81,7 +79,6 @@ const searchStores = async (req, res) => {
     });
 
 
-
     /*
       Preparar respuesta final
       para frontend
@@ -89,18 +86,16 @@ const searchStores = async (req, res) => {
 
     const storesFormatted = stores.map(store => ({
 
-
       ...store,
-
 
       /*
         Estado abierto/cerrado
         calculado por horarios
       */
+
       status: getStoreStatus(
         store.hours
       ),
-
 
 
       /*
@@ -111,7 +106,6 @@ const searchStores = async (req, res) => {
       whatsapp_link: store.whatsapp
         ? `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
         : null,
-
 
 
       /*
@@ -134,14 +128,10 @@ const searchStores = async (req, res) => {
                 :
                 null
 
-
-
     }));
 
 
-
     res.json(storesFormatted);
-
 
 
   } catch (error) {
@@ -161,6 +151,7 @@ const searchStores = async (req, res) => {
 
   }
 };
+
 
 const getStoreById = async (req, res) => {
   try {
@@ -228,6 +219,7 @@ const getStoreById = async (req, res) => {
   }
 };
 
+
 const createStore = async (req, res) => {
   try {
 
@@ -249,6 +241,41 @@ const createStore = async (req, res) => {
       tags,
       hours,
     } = req.body;
+
+
+    const coverImage =
+      req.files?.coverImage?.[0] || null;
+
+    const galleryImages =
+      req.files?.gallery || [];
+
+
+    // =========================
+    // CONVERTIR DATOS DEL FORM
+    // =========================
+
+    const parsedCategories =
+      typeof categories === "string"
+        ? JSON.parse(categories)
+        : categories || [];
+
+
+    const parsedSubcategories =
+      typeof subcategories === "string"
+        ? JSON.parse(subcategories)
+        : subcategories || [];
+
+
+    const parsedTags =
+      typeof tags === "string"
+        ? JSON.parse(tags)
+        : tags || [];
+
+
+    const parsedHours =
+      typeof hours === "string"
+        ? JSON.parse(hours)
+        : hours || [];
 
 
     // =========================
@@ -323,14 +350,36 @@ const createStore = async (req, res) => {
             : null,
 
         description,
+
         phone,
+
         whatsapp,
+
         email,
+
         website,
-        categories,
-        subcategories,
-        tags,
-        hours,
+
+
+        // =========================
+        // RELACIONES
+        // =========================
+
+        categories:
+          parsedCategories,
+
+        subcategories:
+          parsedSubcategories,
+
+        tags:
+          parsedTags,
+
+        hours:
+          parsedHours,
+
+        coverImage,
+
+        galleryImages,
+
 
         slug:
           baseSlug,
@@ -371,6 +420,7 @@ const createStore = async (req, res) => {
 
   }
 };
+
 
 module.exports = {
   searchStores,

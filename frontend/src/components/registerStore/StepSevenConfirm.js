@@ -14,6 +14,8 @@ import {
     Alert,
 } from "react-native";
 
+import API_URL from "../../config/api";
+
 import {
     RegisterStoreContext,
 } from "../../context/RegisterStoreContext";
