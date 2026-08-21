@@ -699,6 +699,69 @@ const createStore = async (data) => {
       ]
     );
 
+    // =========================
+// CATEGORÍAS
+// =========================
+
+if (
+  Array.isArray(data.categories) &&
+  data.categories.length > 0
+) {
+
+  for (const category_id of data.categories) {
+
+    await client.query(
+      `
+        INSERT INTO store_categories (
+          store_id,
+          category_id
+        )
+
+        VALUES ($1, $2);
+      `,
+      [
+        store.store_id,
+        category_id,
+      ]
+    );
+
+  }
+
+}
+
+
+// =========================
+// SUBCATEGORÍAS
+// =========================
+
+if (
+  Array.isArray(data.subcategories) &&
+  data.subcategories.length > 0
+) {
+
+  for (
+    const subcategory_id
+    of data.subcategories
+  ) {
+
+    await client.query(
+      `
+        INSERT INTO store_subcategories (
+          store_id,
+          subcategory_id
+        )
+
+        VALUES ($1, $2);
+      `,
+      [
+        store.store_id,
+        subcategory_id,
+      ]
+    );
+
+  }
+
+}
 
     // =========================
     // CONFIRMAR
