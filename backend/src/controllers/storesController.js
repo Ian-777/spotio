@@ -232,21 +232,23 @@ const createStore = async (req, res) => {
   try {
 
     const {
-  name,
-  address,
-  city_id,
-  locality_id,
-  neighborhood_id,
-  latitude,
-  longitude,
-  description,
-  phone,
-  whatsapp,
-  email,
-  website,
-  categories,
-  subcategories,
-} = req.body;
+      name,
+      address,
+      city_id,
+      locality_id,
+      neighborhood_id,
+      latitude,
+      longitude,
+      description,
+      phone,
+      whatsapp,
+      email,
+      website,
+      categories,
+      subcategories,
+      tags,
+      hours,
+    } = req.body;
 
 
     // =========================
@@ -290,54 +292,50 @@ const createStore = async (req, res) => {
     // =========================
 
     const store =
-  await storesModel.createStore({
+      await storesModel.createStore({
 
-    name:
-      name.trim(),
+        name:
+          name.trim(),
 
-    address,
+        address,
 
-    city_id:
-      Number(city_id),
+        city_id:
+          Number(city_id),
 
-    locality_id:
-      Number(locality_id),
+        locality_id:
+          Number(locality_id),
 
-    neighborhood_id:
-      neighborhood_id
-        ? Number(neighborhood_id)
-        : null,
+        neighborhood_id:
+          neighborhood_id
+            ? Number(neighborhood_id)
+            : null,
 
-    latitude:
-      latitude !== null &&
-      latitude !== undefined
-        ? Number(latitude)
-        : null,
+        latitude:
+          latitude !== null &&
+            latitude !== undefined
+            ? Number(latitude)
+            : null,
 
-    longitude:
-      longitude !== null &&
-      longitude !== undefined
-        ? Number(longitude)
-        : null,
+        longitude:
+          longitude !== null &&
+            longitude !== undefined
+            ? Number(longitude)
+            : null,
 
-    description,
+        description,
+        phone,
+        whatsapp,
+        email,
+        website,
+        categories,
+        subcategories,
+        tags,
+        hours,
 
-    phone,
+        slug:
+          baseSlug,
 
-    whatsapp,
-
-    email,
-
-    website,
-
-    categories,
-
-    subcategories,
-
-    slug:
-      baseSlug,
-
-  });
+      });
 
 
     console.log(

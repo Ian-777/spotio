@@ -294,10 +294,10 @@ sp.is_featured,
 };
 
 
-const getStoreById = async (store_id)=>{
+const getStoreById = async (store_id) => {
 
 
-const query = `
+  const query = `
 
 SELECT
 
@@ -570,22 +570,22 @@ WHERE s.store_id=$1
 `;
 
 
-const result =
-await pool.query(
-query,
-[store_id]
-);
+  const result =
+    await pool.query(
+      query,
+      [store_id]
+    );
 
 
-return result.rows[0];
+  return result.rows[0];
 
 };
 
 
-const getStoreBySlug = async (slug)=>{
+const getStoreBySlug = async (slug) => {
 
 
-const query = `
+  const query = `
 
 SELECT *
 
@@ -596,13 +596,13 @@ WHERE slug = $1
 `;
 
 
-const result = await pool.query(
-  query,
-  [slug]
-);
+  const result = await pool.query(
+    query,
+    [slug]
+  );
 
 
-return result.rows[0];
+  return result.rows[0];
 
 };
 
@@ -700,18 +700,18 @@ const createStore = async (data) => {
     );
 
     // =========================
-// CATEGORÍAS
-// =========================
+    // CATEGORÍAS
+    // =========================
 
-if (
-  Array.isArray(data.categories) &&
-  data.categories.length > 0
-) {
+    if (
+      Array.isArray(data.categories) &&
+      data.categories.length > 0
+    ) {
 
-  for (const category_id of data.categories) {
+      for (const category_id of data.categories) {
 
-    await client.query(
-      `
+        await client.query(
+          `
         INSERT INTO store_categories (
           store_id,
           category_id
@@ -719,33 +719,33 @@ if (
 
         VALUES ($1, $2);
       `,
-      [
-        store.store_id,
-        category_id,
-      ]
-    );
+          [
+            store.store_id,
+            category_id,
+          ]
+        );
 
-  }
+      }
 
-}
+    }
 
 
-// =========================
-// SUBCATEGORÍAS
-// =========================
+    // =========================
+    // SUBCATEGORÍAS
+    // =========================
 
-if (
-  Array.isArray(data.subcategories) &&
-  data.subcategories.length > 0
-) {
+    if (
+      Array.isArray(data.subcategories) &&
+      data.subcategories.length > 0
+    ) {
 
-  for (
-    const subcategory_id
-    of data.subcategories
-  ) {
+      for (
+        const subcategory_id
+        of data.subcategories
+      ) {
 
-    await client.query(
-      `
+        await client.query(
+          `
         INSERT INTO store_subcategories (
           store_id,
           subcategory_id
@@ -753,15 +753,87 @@ if (
 
         VALUES ($1, $2);
       `,
-      [
-        store.store_id,
-        subcategory_id,
-      ]
-    );
+          [
+            store.store_id,
+            subcategory_id,
+          ]
+        );
 
-  }
+      }
 
-}
+    }
+
+    // =========================
+    // TAGS
+    // =========================
+
+    if (
+      Array.isArray(data.tags) &&
+      data.tags.length > 0
+    ) {
+
+      for (const tag_id of data.tags) {
+
+        await client.query(
+          `
+        INSERT INTO store_tags (
+          store_id,
+          tag_id
+        )
+
+        VALUES ($1, $2);
+      `,
+          [
+            store.store_id,
+            tag_id,
+          ]
+        );
+
+      }
+
+    }
+
+    // =========================
+    // HORARIOS
+    // =========================
+
+    if (
+      Array.isArray(data.hours) &&
+      data.hours.length > 0
+    ) {
+
+      for (const hour of data.hours) {
+
+        await client.query(
+          `
+        INSERT INTO store_hours (
+          store_id,
+          day_of_week,
+          open_time,
+          close_time,
+          is_closed
+        )
+
+        VALUES (
+          $1,
+          $2,
+          $3,
+          $4,
+          $5
+        );
+      `,
+          [
+            store.store_id,
+            hour.day_of_week,
+            hour.open_time || null,
+            hour.close_time || null,
+            hour.is_closed ?? false,
+          ]
+        );
+
+      }
+
+    }
 
     // =========================
     // CONFIRMAR
