@@ -793,19 +793,36 @@ const createStore = async (data) => {
 
     }
 
-    // =========================
-    // HORARIOS
-    // =========================
 
+    console.log(
+  "🕒 CREATE STORE HOURS:",
+  data.hours
+);
+
+
+
+    // =========================
+// HORARIOS
+// =========================
+
+if (
+  Array.isArray(data.hours) &&
+  data.hours.length > 0
+) {
+
+  for (const hour of data.hours) {
+
+    // Ignorar elementos vacíos o incompletos
     if (
-      Array.isArray(data.hours) &&
-      data.hours.length > 0
+      !hour ||
+      hour.day_of_week === undefined ||
+      hour.day_of_week === null
     ) {
+      continue;
+    }
 
-      for (const hour of data.hours) {
-
-        await client.query(
-          `
+    await client.query(
+      `
         INSERT INTO store_hours (
           store_id,
           day_of_week,
@@ -822,18 +839,18 @@ const createStore = async (data) => {
           $5
         );
       `,
-          [
-            store.store_id,
-            hour.day_of_week,
-            hour.open_time || null,
-            hour.close_time || null,
-            hour.is_closed ?? false,
-          ]
-        );
+      [
+        store.store_id,
+        Number(hour.day_of_week),
+        hour.open_time || null,
+        hour.close_time || null,
+        hour.is_closed ?? false,
+      ]
+    );
 
-      }
+  }
 
-    }
+}
 
     // =========================
     // IMAGEN DE PORTADA
