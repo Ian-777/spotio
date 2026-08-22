@@ -795,62 +795,57 @@ const createStore = async (data) => {
 
 
     console.log(
-  "🕒 CREATE STORE HOURS:",
-  data.hours
-);
+      "🕒 CREATE STORE HOURS:",
+      data.hours
+    );
 
 
 
     // =========================
-// HORARIOS
-// =========================
+    // HORARIOS
+    // =========================
 
-if (
-  Array.isArray(data.hours) &&
-  data.hours.length > 0
-) {
-
-  for (const hour of data.hours) {
-
-    // Ignorar elementos vacíos o incompletos
     if (
-      !hour ||
-      hour.day_of_week === undefined ||
-      hour.day_of_week === null
+      Array.isArray(data.hours) &&
+      data.hours.length > 0
     ) {
-      continue;
-    }
 
-    await client.query(
-      `
-        INSERT INTO store_hours (
-          store_id,
-          day_of_week,
-          open_time,
-          close_time,
-          is_closed
-        )
+      for (const hour of data.hours) {
 
-        VALUES (
-          $1,
-          $2,
-          $3,
-          $4,
-          $5
+        await client.query(
+          `
+      INSERT INTO store_hours (
+        store_id,
+        day_of_week,
+        open_time,
+        close_time,
+        is_closed
+      )
+
+      VALUES (
+        $1,
+        $2,
+        $3,
+        $4,
+        $5
+      );
+    `,
+          [
+            store.store_id,
+            hour.day_id,
+            hour.enabled
+              ? hour.open
+              : null,
+            hour.enabled
+              ? hour.close
+              : null,
+            !hour.enabled,
+          ]
         );
-      `,
-      [
-        store.store_id,
-        Number(hour.day_of_week),
-        hour.open_time || null,
-        hour.close_time || null,
-        hour.is_closed ?? false,
-      ]
-    );
 
-  }
+      }
 
-}
+    }
 
     // =========================
     // IMAGEN DE PORTADA
