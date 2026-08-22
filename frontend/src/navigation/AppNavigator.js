@@ -11,6 +11,8 @@ import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 
 /* APP */
+import HomeScreen from "../screens/HomeScreen";
+import SearchScreen from "../screens/SearchScreen";
 import CityScreen from "../screens/CityScreen";
 import LocalityScreen from "../screens/LocalityScreen";
 import NeighborhoodScreen from "../screens/NeighborhoodScreen";
@@ -100,6 +102,22 @@ export default function AppNavigator() {
             {/* ===========================
                 APP
             =========================== */}
+
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{
+                title: "Spotio",
+              }}
+            />
+
+            <Stack.Screen
+              name="Search"
+              component={SearchScreen}
+              options={{
+                title: "Buscar",
+              }}
+            />
 
             <Stack.Screen
               name="Cities"
