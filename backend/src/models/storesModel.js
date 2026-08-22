@@ -13,22 +13,23 @@ const searchStores = async ({
 
       sp.description,
 
-JSONB_BUILD_OBJECT(
-  'phone', sp.phone,
-  'whatsapp', sp.whatsapp,
-  'whatsapp_url',
-    CASE 
-      WHEN sp.whatsapp IS NOT NULL
-      THEN 'https://wa.me/57' || sp.whatsapp
-      ELSE NULL
-    END,
-  'email', sp.email,
-  'website', sp.website
-) AS contact,
+      JSONB_BUILD_OBJECT(
+        'phone', sp.phone,
+        'whatsapp', sp.whatsapp,
+        'whatsapp_url',
+          CASE 
+            WHEN sp.whatsapp IS NOT NULL
+            THEN 'https://wa.me/57' || sp.whatsapp
+            ELSE NULL
+          END,
+        'email', sp.email,
+        'website', sp.website
+      ) AS contact,
 
-sp.price_level,
-sp.is_verified,
-sp.is_featured,
+      sp.price_level,
+      sp.is_verified,
+      sp.is_featured,
+
 
       COALESCE(
         img.images,
@@ -37,14 +38,15 @@ sp.is_featured,
 
 
       COALESCE(
-  hrs.hours,
-  '[]'::jsonb
-) AS hours,
+        hrs.hours,
+        '[]'::jsonb
+      ) AS hours,
 
-COALESCE(
-  social.social_links,
-  '[]'::jsonb
-) AS social_links,
+
+      COALESCE(
+        social.social_links,
+        '[]'::jsonb
+      ) AS social_links,
 
 
       c.name AS city_name,
@@ -53,20 +55,31 @@ COALESCE(
 
       n.name AS neighborhood_name,
 
+
       cat.name AS category_name,
 
-      sub.name AS subcategory_name,
+
+      COALESCE(
+        subcategories.subcategories,
+        '[]'::jsonb
+      ) AS subcategories,
+
 
       ARRAY_AGG(DISTINCT t.name)
-        FILTER (WHERE t.name IS NOT NULL)
+        FILTER (
+          WHERE t.name IS NOT NULL
+        )
         AS tags,
+
 
       ROUND(
         r_avg.average_rating,
         1
       ) AS average_rating,
 
+
       r_avg.total_ratings
+
 
     FROM stores s
 
@@ -96,41 +109,68 @@ COALESCE(
 
 
     LEFT JOIN (
-  SELECT
-    store_id,
-    JSONB_AGG(
-      JSONB_BUILD_OBJECT(
-        'day_of_week', day_of_week,
-        'open_time', open_time,
-        'close_time', close_time,
-        'is_closed', is_closed
-      )
-      ORDER BY day_of_week
-    ) AS hours
-  FROM store_hours
-  GROUP BY store_id
-) hrs
-ON s.store_id = hrs.store_id 
+      SELECT
+        store_id,
+
+        JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'day_of_week', day_of_week,
+            'open_time', open_time,
+            'close_time', close_time,
+            'is_closed', is_closed
+          )
+          ORDER BY day_of_week
+        ) AS hours
+
+      FROM store_hours
+
+      GROUP BY store_id
+
+    ) hrs
+      ON s.store_id = hrs.store_id 
 
 
-LEFT JOIN (
-  SELECT
-    store_id,
+    LEFT JOIN (
+      SELECT
+        store_id,
 
-    JSONB_AGG(
-      JSONB_BUILD_OBJECT(
-        'platform', platform,
-        'url', url
-      )
-      ORDER BY platform
-    ) AS social_links
+        JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'platform', platform,
+            'url', url
+          )
+          ORDER BY platform
+        ) AS social_links
 
-  FROM store_social_links
+      FROM store_social_links
 
-  GROUP BY store_id
+      GROUP BY store_id
 
-) social
-ON s.store_id = social.store_id
+    ) social
+      ON s.store_id = social.store_id
+
+
+    LEFT JOIN (
+      SELECT
+        ss.store_id,
+
+        JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'subcategory_id', sub.subcategory_id,
+            'name', sub.name
+          )
+          ORDER BY sub.name
+        ) AS subcategories
+
+      FROM store_subcategories ss
+
+      JOIN subcategories sub
+        ON ss.subcategory_id = sub.subcategory_id
+
+      GROUP BY ss.store_id
+
+    ) subcategories
+      ON s.store_id = subcategories.store_id
 
 
     JOIN cities c
@@ -151,14 +191,6 @@ ON s.store_id = social.store_id
 
     JOIN categories cat
       ON sc.category_id = cat.category_id
-
-
-    LEFT JOIN store_subcategories ss
-      ON s.store_id = ss.store_id
-
-
-    LEFT JOIN subcategories sub
-      ON ss.subcategory_id = sub.subcategory_id
 
 
     LEFT JOIN store_tags st
@@ -192,23 +224,39 @@ ON s.store_id = social.store_id
   const values = [];
 
 
+  // =========================
+  // CIUDAD
+  // =========================
+
   if (city_id) {
+
     values.push(city_id);
 
     query += `
       AND s.city_id = $${values.length}
     `;
+
   }
 
 
+  // =========================
+  // LOCALIDAD
+  // =========================
+
   if (locality_id) {
+
     values.push(locality_id);
 
     query += `
       AND s.locality_id = $${values.length}
     `;
+
   }
 
+
+  // =========================
+  // BARRIO
+  // =========================
 
   if (neighborhood_id !== undefined) {
 
@@ -227,8 +275,13 @@ ON s.store_id = social.store_id
       `;
 
     }
+
   }
 
+
+  // =========================
+  // CATEGORÍA
+  // =========================
 
   if (category_id) {
 
@@ -240,6 +293,10 @@ ON s.store_id = social.store_id
 
   }
 
+
+  // =========================
+  // AGRUPACIÓN
+  // =========================
 
   query += `
 
@@ -255,28 +312,33 @@ ON s.store_id = social.store_id
 
       cat.name,
 
-      sub.name,
-
       sp.description,
 
-      sp.description,
-sp.phone,
-sp.whatsapp,
-sp.email,
-sp.website,
-sp.price_level,
-sp.is_verified,
-sp.is_featured,
+      sp.phone,
+
+      sp.whatsapp,
+
+      sp.email,
+
+      sp.website,
+
+      sp.price_level,
+
+      sp.is_verified,
+
+      sp.is_featured,
 
       img.images,
 
       hrs.hours,
 
+      social.social_links,
+
+      subcategories.subcategories,
+
       r_avg.average_rating,
 
-      r_avg.total_ratings,
-
-      social.social_links
+      r_avg.total_ratings
 
 
     ORDER BY s.name
@@ -291,6 +353,7 @@ sp.is_featured,
 
 
   return result.rows;
+
 };
 
 
