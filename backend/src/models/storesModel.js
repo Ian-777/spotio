@@ -1,6 +1,7 @@
 const pool = require("../config/db");
 
 const searchStores = async ({
+  q,
   city_id,
   locality_id,
   neighborhood_id,
@@ -12,6 +13,7 @@ const searchStores = async ({
       s.*,
 
       sp.description,
+
 
       JSONB_BUILD_OBJECT(
         'phone', sp.phone,
@@ -25,6 +27,7 @@ const searchStores = async ({
         'email', sp.email,
         'website', sp.website
       ) AS contact,
+
 
       sp.price_level,
       sp.is_verified,
@@ -56,8 +59,40 @@ const searchStores = async ({
       n.name AS neighborhood_name,
 
 
-      cat.name AS category_name,
+      /*
+        CATEGORÍAS
 
+        Todas las categorías de la tienda
+        vienen agrupadas en un solo JSON.
+
+        Esto evita duplicar la tienda cuando
+        tiene más de una categoría.
+      */
+
+      COALESCE(
+        categories.categories,
+        '[]'::jsonb
+      ) AS categories,
+
+
+      /*
+        Compatibilidad con las Store Cards actuales.
+
+        De momento mostramos la primera categoría
+        como category_name.
+
+        Más adelante podemos eliminar este campo
+        cuando las cards trabajen directamente
+        con categories.
+      */
+
+      categories.categories->0->>'name'
+        AS category_name,
+
+
+      /*
+        SUBCATEGORÍAS
+      */
 
       COALESCE(
         subcategories.subcategories,
@@ -65,12 +100,20 @@ const searchStores = async ({
       ) AS subcategories,
 
 
+      /*
+        TAGS
+      */
+
       ARRAY_AGG(DISTINCT t.name)
         FILTER (
           WHERE t.name IS NOT NULL
         )
         AS tags,
 
+
+      /*
+        CALIFICACIONES
+      */
 
       ROUND(
         r_avg.average_rating,
@@ -84,9 +127,17 @@ const searchStores = async ({
     FROM stores s
 
 
+    /*
+      PERFIL
+    */
+
     LEFT JOIN store_profiles sp
       ON s.store_id = sp.store_id
 
+
+    /*
+      IMÁGENES
+    */
 
     LEFT JOIN (
       SELECT
@@ -98,6 +149,9 @@ const searchStores = async ({
             'image_type', image_type,
             'is_primary', is_primary
           )
+          ORDER BY
+            is_primary DESC,
+            image_id
         ) AS images
 
       FROM store_images
@@ -107,6 +161,10 @@ const searchStores = async ({
     ) img
       ON s.store_id = img.store_id
 
+
+    /*
+      HORARIOS
+    */
 
     LEFT JOIN (
       SELECT
@@ -130,6 +188,10 @@ const searchStores = async ({
       ON s.store_id = hrs.store_id 
 
 
+    /*
+      REDES SOCIALES
+    */
+
     LEFT JOIN (
       SELECT
         store_id,
@@ -149,6 +211,41 @@ const searchStores = async ({
     ) social
       ON s.store_id = social.store_id
 
+
+    /*
+      CATEGORÍAS
+
+      IMPORTANTE:
+      agrupamos todas las categorías por store_id
+      para que una tienda aparezca una sola vez.
+    */
+
+    LEFT JOIN (
+      SELECT
+        sc.store_id,
+
+        JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'category_id', c.category_id,
+            'name', c.name
+          )
+          ORDER BY c.name
+        ) AS categories
+
+      FROM store_categories sc
+
+      JOIN categories c
+        ON sc.category_id = c.category_id
+
+      GROUP BY sc.store_id
+
+    ) categories
+      ON s.store_id = categories.store_id
+
+
+    /*
+      SUBCATEGORÍAS
+    */
 
     LEFT JOIN (
       SELECT
@@ -173,25 +270,37 @@ const searchStores = async ({
       ON s.store_id = subcategories.store_id
 
 
+    /*
+      CIUDAD
+    */
+
     JOIN cities c
       ON s.city_id = c.city_id
 
+
+    /*
+      LOCALIDAD
+    */
 
     JOIN localities l
       ON s.locality_id = l.locality_id
 
 
+    /*
+      BARRIO
+    */
+
     LEFT JOIN neighborhoods n
       ON s.neighborhood_id = n.neighborhood_id
 
 
-    JOIN store_categories sc
-      ON s.store_id = sc.store_id
+    /*
+      TAGS
 
-
-    JOIN categories cat
-      ON sc.category_id = cat.category_id
-
+      Estos JOIN pueden generar varias filas,
+      pero al final se agrupan mediante GROUP BY
+      y ARRAY_AGG(DISTINCT ...).
+    */
 
     LEFT JOIN store_tags st
       ON s.store_id = st.store_id
@@ -200,6 +309,10 @@ const searchStores = async ({
     LEFT JOIN tags t
       ON st.tag_id = t.tag_id
 
+
+    /*
+      CALIFICACIONES
+    */
 
     LEFT JOIN (
       SELECT
@@ -222,6 +335,120 @@ const searchStores = async ({
 
 
   const values = [];
+
+
+  // =========================
+  // BÚSQUEDA GLOBAL
+  // =========================
+
+  if (q) {
+
+    values.push(`%${q}%`);
+
+    const searchParam =
+      `$${values.length}`;
+
+
+    query += `
+
+      AND (
+
+        /*
+          NOMBRE
+        */
+
+        s.name ILIKE ${searchParam}
+
+
+        /*
+          DIRECCIÓN
+        */
+
+        OR s.address ILIKE ${searchParam}
+
+
+        /*
+          CIUDAD
+        */
+
+        OR c.name ILIKE ${searchParam}
+
+
+        /*
+          LOCALIDAD
+        */
+
+        OR l.name ILIKE ${searchParam}
+
+
+        /*
+          BARRIO
+        */
+
+        OR n.name ILIKE ${searchParam}
+
+
+        /*
+          CATEGORÍAS
+        */
+
+        OR EXISTS (
+          SELECT 1
+          FROM store_categories sc_search
+
+          JOIN categories cat_search
+            ON sc_search.category_id =
+               cat_search.category_id
+
+          WHERE sc_search.store_id =
+                s.store_id
+
+            AND cat_search.name ILIKE ${searchParam}
+        )
+
+
+        /*
+          SUBCATEGORÍAS
+        */
+
+        OR EXISTS (
+          SELECT 1
+          FROM store_subcategories ss_search
+
+          JOIN subcategories sub_search
+            ON ss_search.subcategory_id =
+               sub_search.subcategory_id
+
+          WHERE ss_search.store_id =
+                s.store_id
+
+            AND sub_search.name ILIKE ${searchParam}
+        )
+
+
+        /*
+          TAGS
+        */
+
+        OR EXISTS (
+          SELECT 1
+          FROM store_tags st_search
+
+          JOIN tags t_search
+            ON st_search.tag_id =
+               t_search.tag_id
+
+          WHERE st_search.store_id =
+                s.store_id
+
+            AND t_search.name ILIKE ${searchParam}
+        )
+
+      )
+
+    `;
+
+  }
 
 
   // =========================
@@ -283,12 +510,36 @@ const searchStores = async ({
   // CATEGORÍA
   // =========================
 
+  /*
+    IMPORTANTE:
+
+    Ya no usamos sc.category_id porque
+    eliminamos el JOIN directo con store_categories.
+
+    Usamos EXISTS para filtrar sin duplicar
+    establecimientos.
+  */
+
   if (category_id) {
 
     values.push(category_id);
 
     query += `
-      AND sc.category_id = $${values.length}
+
+      AND EXISTS (
+
+        SELECT 1
+
+        FROM store_categories sc_filter
+
+        WHERE sc_filter.store_id =
+              s.store_id
+
+          AND sc_filter.category_id =
+              $${values.length}
+
+      )
+
     `;
 
   }
@@ -309,8 +560,6 @@ const searchStores = async ({
       l.name,
 
       n.name,
-
-      cat.name,
 
       sp.description,
 
@@ -334,6 +583,8 @@ const searchStores = async ({
 
       social.social_links,
 
+      categories.categories,
+
       subcategories.subcategories,
 
       r_avg.average_rating,
@@ -346,10 +597,11 @@ const searchStores = async ({
   `;
 
 
-  const result = await pool.query(
-    query,
-    values
-  );
+  const result =
+    await pool.query(
+      query,
+      values
+    );
 
 
   return result.rows;

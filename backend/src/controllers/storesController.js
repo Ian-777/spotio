@@ -18,6 +18,7 @@ const searchStores = async (req, res) => {
   try {
 
     let {
+      q,
       city_id,
       locality_id,
       neighborhood_id,
@@ -25,10 +26,18 @@ const searchStores = async (req, res) => {
     } = req.query;
 
 
-    /*
-      Convertir parámetros
-      de URL a números
-    */
+    // =========================
+    // BÚSQUEDA GLOBAL
+    // =========================
+
+    q = q
+      ? q.trim()
+      : undefined;
+
+
+    // =========================
+    // CONVERTIR FILTROS
+    // =========================
 
     city_id = city_id
       ? Number(city_id)
@@ -45,10 +54,9 @@ const searchStores = async (req, res) => {
       : undefined;
 
 
-    /*
-      Manejo especial:
-      neighborhood_id puede ser null
-    */
+    // =========================
+    // BARRIO
+    // =========================
 
     if (neighborhood_id === "null") {
 
@@ -56,79 +64,71 @@ const searchStores = async (req, res) => {
 
     } else if (neighborhood_id) {
 
-      neighborhood_id = Number(neighborhood_id);
+      neighborhood_id =
+        Number(neighborhood_id);
 
     } else {
 
-      neighborhood_id = undefined;
+      neighborhood_id =
+        undefined;
 
     }
 
 
-    /*
-      Buscar establecimientos
-    */
+    // =========================
+    // BUSCAR
+    // =========================
 
-    const stores = await storesModel.searchStores({
+    const stores =
+      await storesModel.searchStores({
 
-      city_id,
-      locality_id,
-      neighborhood_id,
-      category_id
+        q,
 
-    });
+        city_id,
 
+        locality_id,
 
-    /*
-      Preparar respuesta final
-      para frontend
-    */
+        neighborhood_id,
 
-    const storesFormatted = stores.map(store => ({
+        category_id
 
-      ...store,
-
-      /*
-        Estado abierto/cerrado
-        calculado por horarios
-      */
-
-      status: getStoreStatus(
-        store.hours
-      ),
+      });
 
 
-      /*
-        WhatsApp listo para abrir chat
-        desde React Native
-      */
+    // =========================
+    // FORMATEAR
+    // =========================
 
-      whatsapp_link: store.whatsapp
-        ? `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
-        : null,
+    const storesFormatted =
+      stores.map(store => ({
+
+        ...store,
 
 
-      /*
-        Precio convertido a texto
-        para mostrar en cards
-      */
+        status:
+          getStoreStatus(
+            store.hours
+          ),
 
-      price_label:
-        store.price_level === 1
-          ? "$"
-          :
-          store.price_level === 2
-            ? "$$"
-            :
-            store.price_level === 3
-              ? "$$$"
-              :
-              store.price_level === 4
-                ? "$$$$"
-                :
-                null
 
-    }));
+        whatsapp_link:
+          store.whatsapp
+            ? `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
+            : null,
+
+
+        price_label:
+          store.price_level === 1
+            ? "$"
+            : store.price_level === 2
+              ? "$$"
+              : store.price_level === 3
+                ? "$$$"
+                : store.price_level === 4
+                  ? "$$$$"
+                  : null
+
+      }));
 
 
     res.json(storesFormatted);
