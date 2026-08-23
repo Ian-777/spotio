@@ -1,23 +1,24 @@
 const mapDarkStyle = [
-
   // =========================
   // FONDO GENERAL
   // =========================
-
   {
     elementType: "geometry",
     stylers: [
       {
-        color: "#071016",
+        color: "#111116",
       },
     ],
   },
 
+  // =========================
+  // TEXTOS
+  // =========================
   {
     elementType: "labels.text.fill",
     stylers: [
       {
-        color: "#A7B1B8",
+        color: "#A7A7B3",
       },
     ],
   },
@@ -26,160 +27,20 @@ const mapDarkStyle = [
     elementType: "labels.text.stroke",
     stylers: [
       {
-        color: "#071016",
-      },
-      {
-        weight: 3,
+        color: "#111116",
       },
     ],
   },
-
-
-  // =========================
-  // ADMINISTRATIVO
-  // =========================
-
-  {
-    featureType: "administrative",
-    elementType: "geometry",
-    stylers: [
-      {
-        color: "#18252D",
-      },
-    ],
-  },
-
-  {
-    featureType: "administrative",
-    elementType: "labels.text.fill",
-    stylers: [
-      {
-        color: "#B7C1C8",
-      },
-    ],
-  },
-
-
-  // =========================
-  // EDIFICIOS / NEGOCIOS
-  // =========================
-
-  {
-    featureType: "poi.business",
-    elementType: "geometry",
-    stylers: [
-      {
-        color: "#101B22",
-      },
-    ],
-  },
-
-  {
-    featureType: "poi.business",
-    elementType: "labels.icon",
-    stylers: [
-      {
-        visibility: "off",
-      },
-    ],
-  },
-
-
-  // =========================
-  // POI GENERALES
-  // =========================
-
-  {
-    featureType: "poi",
-    elementType: "geometry",
-    stylers: [
-      {
-        color: "#102027",
-      },
-    ],
-  },
-
-  {
-    featureType: "poi",
-    elementType: "labels.text.fill",
-    stylers: [
-      {
-        color: "#8FA3AD",
-      },
-    ],
-  },
-
-  {
-    featureType: "poi",
-    elementType: "labels.icon",
-    stylers: [
-      {
-        visibility: "off",
-      },
-    ],
-  },
-
-
-  // =========================
-  // PARQUES / ZONAS VERDES
-  // =========================
-
-  {
-    featureType: "poi.park",
-    elementType: "geometry",
-    stylers: [
-      {
-        color: "#103B36",
-      },
-    ],
-  },
-
-  {
-    featureType: "poi.park",
-    elementType: "labels.text.fill",
-    stylers: [
-      {
-        color: "#51D6B5",
-      },
-    ],
-  },
-
-
-  // =========================
-  // AGUA
-  // =========================
-
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [
-      {
-        color: "#063E52",
-      },
-    ],
-  },
-
-  {
-    featureType: "water",
-    elementType: "labels.text.fill",
-    stylers: [
-      {
-        color: "#63E6F2",
-      },
-    ],
-  },
-
 
   // =========================
   // CALLES
   // =========================
-
   {
     featureType: "road",
     elementType: "geometry",
     stylers: [
       {
-        color: "#26343D",
+        color: "#292932",
       },
     ],
   },
@@ -189,7 +50,7 @@ const mapDarkStyle = [
     elementType: "geometry.stroke",
     stylers: [
       {
-        color: "#17232A",
+        color: "#18181F",
       },
     ],
   },
@@ -199,22 +60,20 @@ const mapDarkStyle = [
     elementType: "labels.text.fill",
     stylers: [
       {
-        color: "#AAB5BC",
+        color: "#777783",
       },
     ],
   },
 
-
   // =========================
-  // AUTOPISTAS / VÍAS PRINCIPALES
+  // AUTOPISTAS / AVENIDAS
   // =========================
-
   {
     featureType: "road.highway",
     elementType: "geometry",
     stylers: [
       {
-        color: "#344752",
+        color: "#34343F",
       },
     ],
   },
@@ -224,41 +83,93 @@ const mapDarkStyle = [
     elementType: "geometry.stroke",
     stylers: [
       {
-        color: "#1D2C35",
+        color: "#202028",
       },
     ],
   },
 
-  {
-    featureType: "road.highway",
-    elementType: "labels.text.fill",
-    stylers: [
-      {
-        color: "#D1D9DE",
-      },
-    ],
-  },
-
-
   // =========================
-  // CALLES LOCALES
+  // AGUA
   // =========================
-
   {
-    featureType: "road.local",
+    featureType: "water",
     elementType: "geometry",
     stylers: [
       {
-        color: "#202E36",
+        color: "#087F9F",
       },
     ],
   },
 
+  {
+    featureType: "water",
+    elementType: "labels.text.fill",
+    stylers: [
+      {
+        color: "#72E8FF",
+      },
+    ],
+  },
+
+// =========================
+// ZONAS VERDES / PARQUES
+// =========================
+{
+  featureType: "poi.park",
+  elementType: "geometry",
+  stylers: [
+    {
+      color: "#174D38",
+    },
+  ],
+},
+
+{
+  featureType: "poi.park",
+  elementType: "labels.text.fill",
+  stylers: [
+    {
+      color: "#B7F7D2",
+    },
+  ],
+},
+
+{
+  featureType: "poi.park",
+  elementType: "labels.text.stroke",
+  stylers: [
+    {
+      color: "#10261F",
+    },
+  ],
+},
 
   // =========================
-  // TRANSPORTE
+  // POI GENERALES
   // =========================
+  {
+    featureType: "poi",
+    elementType: "geometry",
+    stylers: [
+      {
+        color: "#17171D",
+      },
+    ],
+  },
 
+  {
+    featureType: "poi",
+    elementType: "labels.text.fill",
+    stylers: [
+      {
+        color: "#858591",
+      },
+    ],
+  },
+
+  // =========================
+  // TRANSIT
+  // =========================
   {
     featureType: "transit",
     stylers: [
@@ -268,31 +179,18 @@ const mapDarkStyle = [
     ],
   },
 
-
   // =========================
-  // FRONTERAS
+  // PAISAJE
   // =========================
-
   {
-    featureType: "administrative.country",
-    elementType: "geometry.stroke",
+    featureType: "landscape",
+    elementType: "geometry",
     stylers: [
       {
-        color: "#344752",
+        color: "#111116",
       },
     ],
   },
-
-  {
-    featureType: "administrative.province",
-    elementType: "geometry.stroke",
-    stylers: [
-      {
-        color: "#263740",
-      },
-    ],
-  },
-
 ];
 
 export default mapDarkStyle;
