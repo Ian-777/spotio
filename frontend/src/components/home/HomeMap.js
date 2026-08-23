@@ -18,6 +18,9 @@ import {
 import HomeMapMarker
   from "./HomeMapMarker";
 
+import mapDarkStyle
+  from "../../styles/mapDarkStyle";
+
 
 export default function HomeMap({
   location,
@@ -31,10 +34,6 @@ export default function HomeMap({
     setSelectedStore,
   ] = useState(null);
 
-
-  // =========================
-  // SIN UBICACIÓN
-  // =========================
 
   if (!location) {
     return null;
@@ -53,6 +52,10 @@ export default function HomeMap({
       <MapView
 
         style={styles.map}
+
+        customMapStyle={
+          mapDarkStyle
+        }
 
         initialRegion={{
           latitude:
@@ -97,38 +100,33 @@ export default function HomeMap({
 
 
           console.log(
-            "📍 MARKER:",
-            {
-              store_id:
-                store.store_id,
-
-              name:
-                store.name,
-
-              latitude,
-
-              longitude,
-            }
+            "📌 RENDER MARKER:",
+            store.store_id,
+            store.name,
+            latitude,
+            longitude
           );
 
 
-          // =========================
-          // VALIDAR COORDENADAS
-          // =========================
-
           if (
+
             !Number.isFinite(
               latitude
-            ) ||
+            )
+
+            ||
 
             !Number.isFinite(
               longitude
-            ) ||
+            )
+
+            ||
 
             (
               latitude === 0 &&
               longitude === 0
             )
+
           ) {
 
             console.log(
@@ -161,7 +159,9 @@ export default function HomeMap({
               }}
 
               onPress={() =>
-                setSelectedStore(store)
+                setSelectedStore(
+                  store
+                )
               }
 
             />
@@ -174,7 +174,7 @@ export default function HomeMap({
 
 
       {/* =========================
-          TARJETA DEL ESTABLECIMIENTO
+          TARJETA
       ========================= */}
 
       {selectedStore && (
@@ -186,40 +186,39 @@ export default function HomeMap({
           activeOpacity={0.92}
 
           onPress={() =>
-  onStorePress(
-    selectedStore
-  )
-}
+            onStorePress(
+              selectedStore
+            )
+          }
 
         >
 
           <View
-            style={styles.storeCardContent}
+            style={
+              styles.storeCardContent
+            }
           >
 
-
-            {/* =========================
-                INFORMACIÓN
-            ========================= */}
-
             <View
-              style={styles.storeCardInfo}
+              style={
+                styles.storeCardInfo
+              }
             >
 
               <Text
                 style={styles.storeName}
                 numberOfLines={1}
               >
-
                 {selectedStore.name}
-
               </Text>
 
 
               {selectedStore.category_name && (
 
                 <Text
-                  style={styles.storeCategory}
+                  style={
+                    styles.storeCategory
+                  }
                   numberOfLines={1}
                 >
 
@@ -251,12 +250,10 @@ export default function HomeMap({
             </View>
 
 
-            {/* =========================
-                FLECHA
-            ========================= */}
-
             <View
-              style={styles.arrowContainer}
+              style={
+                styles.arrowContainer
+              }
             >
 
               <Ionicons
@@ -316,10 +313,6 @@ export default function HomeMap({
 
 const styles = StyleSheet.create({
 
-  // =========================
-  // CONTENEDOR
-  // =========================
-
   container: {
 
     height: 540,
@@ -328,10 +321,6 @@ const styles = StyleSheet.create({
 
   },
 
-
-  // =========================
-  // MAPA
-  // =========================
 
   map: {
 
@@ -357,18 +346,18 @@ const styles = StyleSheet.create({
     bottom: 20,
 
     backgroundColor:
-      "rgba(20,20,20,0.96)",
+      "rgba(15,15,20,0.97)",
 
     borderRadius: 18,
 
     borderWidth: 1,
 
     borderColor:
-      "rgba(124,58,237,0.35)",
+      "rgba(124,58,237,0.45)",
 
     padding: 16,
 
-    elevation: 8,
+    elevation: 10,
 
     shadowColor: "#000",
 
@@ -376,13 +365,13 @@ const styles = StyleSheet.create({
 
       width: 0,
 
-      height: 4,
+      height: 5,
 
     },
 
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.4,
 
-    shadowRadius: 8,
+    shadowRadius: 10,
 
   },
 
@@ -421,7 +410,7 @@ const styles = StyleSheet.create({
 
   storeCategory: {
 
-    color: "#A1A1AA",
+    color: "#B4B4BD",
 
     fontSize: 14,
 
@@ -445,11 +434,11 @@ const styles = StyleSheet.create({
 
   arrowContainer: {
 
-    width: 38,
+    width: 40,
 
-    height: 38,
+    height: 40,
 
-    borderRadius: 19,
+    borderRadius: 20,
 
     backgroundColor:
       "#7C3AED",
@@ -462,7 +451,7 @@ const styles = StyleSheet.create({
 
 
   // =========================
-  // BOTÓN UBICACIÓN
+  // UBICACIÓN
   // =========================
 
   locationButton: {
@@ -480,7 +469,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
 
     backgroundColor:
-      "rgba(13,13,13,0.92)",
+      "rgba(13,13,13,0.94)",
 
     alignItems: "center",
 
@@ -489,7 +478,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
 
     borderColor:
-      "rgba(255,255,255,0.12)",
+      "rgba(124,58,237,0.35)",
 
   },
 
