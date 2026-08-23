@@ -1,154 +1,484 @@
-import React from "react";
+import React, {
+  useEffect,
+  useState,
+} from "react";
+
 import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
 } from "react-native";
 
-export default function HomeScreen({ navigation }) {
+import HomeSearchBar
+  from "../components/home/HomeSearchBar";
+
+import HomeMap
+  from "../components/home/HomeMap";
+
+import {
+  useLocation,
+} from "../context/LocationContext";
+
+const API_URL =
+  "http://192.168.1.12:3000";
+
+export default function HomeScreen({
+  navigation,
+}) {
+
+  const {
+    location,
+    loadingLocation,
+    refreshLocation,
+  } = useLocation();
+
+  const [
+    stores,
+    setStores,
+  ] = useState([]);
+
+  const [
+    loadingStores,
+    setLoadingStores,
+  ] = useState(false);
+
+
+  // =====================================================
+  // UBICACIÓN
+  // =====================================================
+
+  useEffect(() => {
+
+    console.log(
+      "📍 HOME LOCATION:",
+      location
+    );
+
+    console.log(
+      "📍 HOME LOADING LOCATION:",
+      loadingLocation
+    );
+
+    if (!location) {
+      console.log(
+        "⚠️ HOME: todavía no tenemos ubicación"
+      );
+
+      return;
+    }
+
+    loadNearbyStores();
+
+  }, [location]);
+
+
+  // =====================================================
+  // CARGAR ESTABLECIMIENTOS
+  // =====================================================
+
+  const loadNearbyStores =
+    async () => {
+
+      try {
+
+        setLoadingStores(true);
+
+        const url =
+          `${API_URL}/stores/search`;
+
+        console.log(
+          "🔎 HOME STORES URL:",
+          url
+        );
+
+        console.log(
+          "📍 HOME USER LOCATION:",
+          location
+        );
+
+
+        const response =
+          await fetch(url);
+
+
+        console.log(
+          "📡 HOME STORES STATUS:",
+          response.status
+        );
+
+
+        const data =
+          await response.json();
+
+
+        console.log(
+          "🏪 HOME STORES RAW:",
+          data
+        );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Error cargando establecimientos"
+          );
+
+        }
+
+
+        console.log(
+          "🏪 HOME STORES COUNT:",
+          data.length
+        );
+
+
+        if (Array.isArray(data)) {
+
+          data.forEach(
+            (store, index) => {
+
+              console.log(
+                `🏪 STORE ${index}:`,
+                {
+                  store_id:
+                    store.store_id,
+
+                  name:
+                    store.name,
+
+                  latitude:
+                    store.latitude,
+
+                  longitude:
+                    store.longitude,
+
+                  city:
+                    store.city_name,
+
+                  locality:
+                    store.locality_name,
+
+                  neighborhood:
+                    store.neighborhood_name,
+                }
+              );
+
+            }
+          );
+
+        }
+
+
+        setStores(data);
+
+      } catch (error) {
+
+        console.error(
+          "❌ HOME STORES ERROR:",
+          error
+        );
+
+        setStores([]);
+
+      } finally {
+
+        setLoadingStores(false);
+
+      }
+
+    };
+
+
+  // =====================================================
+  // STORE PRESS
+  // =====================================================
+
+  const handleStorePress =
+    (store_id) => {
+
+      console.log(
+        "👆 HOME STORE PRESS:",
+        store_id
+      );
+
+      navigation.navigate(
+        "StoreDetails",
+        {
+          store_id,
+        }
+      );
+
+    };
+
+
+  // =====================================================
+  // LOADING LOCATION
+  // =====================================================
+
+  if (loadingLocation) {
+
     return (
-        <View style={styles.container}>
 
-            {/* =========================
-          HEADER / BUSCADOR
-      ========================= */}
+      <View
+        style={
+          styles.loadingContainer
+        }
+      >
 
-            <TouchableOpacity
-                style={styles.searchBar}
-                onPress={() =>
-                    navigation.navigate("Search")
-                }
-            >
-                <Text style={styles.searchText}>
-                    ¿Qué estás buscando?
-                </Text>
-            </TouchableOpacity>
+        <ActivityIndicator
+          size="large"
+          color="#FFFFFF"
+        />
 
+        <Text
+          style={
+            styles.loadingText
+          }
+        >
+          Obteniendo tu ubicación...
+        </Text>
 
-            {/* =========================
-          TÍTULO
-      ========================= */}
+      </View>
 
-            <Text style={styles.title}>
-                Descubre Spotio
-            </Text>
+    );
 
-            <Text style={styles.subtitle}>
-                Encuentra lugares cerca de ti
-            </Text>
+  }
 
 
-            {/* =========================
-          EXPLORAR
-      ========================= */}
+  // =====================================================
+  // HOME
+  // =====================================================
 
-            <TouchableOpacity
-                style={styles.exploreButton}
-                onPress={() =>
-                    navigation.navigate("Cities")
-                }
-            >
-                <Text style={styles.exploreText}>
-                    Explorar lugares
-                </Text>
-            </TouchableOpacity>
+  console.log(
+    "🗺️ HOME MAP STORES:",
+    stores
+  );
 
 
-            {/* =========================
-          CERCA DE TI
-      ========================= */}
+  return (
 
-            <View style={styles.section}>
+    <View
+      style={styles.container}
+    >
 
-                <Text style={styles.sectionTitle}>
-                    Cerca de ti
-                </Text>
+      <ScrollView
+        showsVerticalScrollIndicator={
+          false
+        }
+      >
 
-                <Text style={styles.sectionText}>
-                    Próximamente mostraremos establecimientos
-                    cercanos a tu ubicación.
-                </Text>
+        {/* =========================
+            MAPA
+        ========================= */}
 
-            </View>
+        <HomeMap
+          location={location}
+
+          stores={stores}
+
+          onRefreshLocation={
+            refreshLocation
+          }
+
+          onStorePress={
+            handleStorePress
+          }
+        />
+
+
+        {/* =========================
+            BUSCADOR
+        ========================= */}
+
+        <HomeSearchBar
+          onPress={() =>
+            navigation.navigate(
+              "Search"
+            )
+          }
+        />
+
+
+        {/* =========================
+            CONTENIDO
+        ========================= */}
+
+        <View
+          style={styles.content}
+        >
+
+          <Text
+            style={styles.title}
+          >
+            Descubre Spotio
+          </Text>
+
+
+          <Text
+            style={styles.subtitle}
+          >
+            Lugares cerca de ti
+          </Text>
+
+
+          {loadingStores && (
+
+            <ActivityIndicator
+              size="small"
+              color="#FFFFFF"
+              style={
+                styles.loader
+              }
+            />
+
+          )}
+
+
+          {!loadingStores &&
+            stores.length === 0 && (
+
+              <Text
+                style={styles.empty}
+              >
+                No encontramos
+                establecimientos
+                cerca de ti.
+              </Text>
+
+            )}
+
+
+          {!loadingStores &&
+            stores.length > 0 && (
+
+              <Text
+                style={styles.count}
+              >
+                {stores.length} lugares
+                encontrados
+              </Text>
+
+            )}
 
         </View>
-    );
+
+      </ScrollView>
+
+    </View>
+
+  );
+
 }
 
 
-const styles = StyleSheet.create({
+// =====================================================
+// STYLES
+// =====================================================
+
+const styles =
+  StyleSheet.create({
 
     container: {
-        flex: 1,
-        backgroundColor: "#0D0D0D",
-        padding: 20,
+      flex: 1,
+      backgroundColor:
+        "#0D0D0D",
     },
 
 
-    searchBar: {
-        height: 52,
-        backgroundColor: "#171717",
-        borderRadius: 14,
-        justifyContent: "center",
-        paddingHorizontal: 18,
-        marginBottom: 35,
+    loadingContainer: {
+      flex: 1,
+
+      backgroundColor:
+        "#0D0D0D",
+
+      alignItems:
+        "center",
+
+      justifyContent:
+        "center",
     },
 
 
-    searchText: {
-        color: "#888",
-        fontSize: 16,
+    loadingText: {
+      color:
+        "#999",
+
+      marginTop:
+        15,
+
+      fontSize:
+        15,
+    },
+
+
+    content: {
+      padding:
+        20,
+
+      paddingBottom:
+        50,
     },
 
 
     title: {
-        color: "#FFFFFF",
-        fontSize: 30,
-        fontWeight: "bold",
-        marginBottom: 8,
+      color:
+        "#FFFFFF",
+
+      fontSize:
+        28,
+
+      fontWeight:
+        "bold",
+
+      marginBottom:
+        6,
     },
 
 
     subtitle: {
-        color: "#999",
-        fontSize: 16,
-        marginBottom: 30,
+      color:
+        "#999",
+
+      fontSize:
+        16,
+
+      marginBottom:
+        20,
     },
 
 
-    exploreButton: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: 14,
-        paddingVertical: 16,
-        alignItems: "center",
+    loader: {
+      marginVertical:
+        20,
     },
 
 
-    exploreText: {
-        color: "#0D0D0D",
-        fontSize: 16,
-        fontWeight: "bold",
+    empty: {
+      color:
+        "#777",
+
+      fontSize:
+        15,
+
+      lineHeight:
+        22,
+
+      marginTop:
+        20,
     },
 
 
-    section: {
-        marginTop: 40,
+    count: {
+      color:
+        "#777",
+
+      fontSize:
+        14,
+
+      marginTop:
+        10,
     },
 
-
-    sectionTitle: {
-        color: "#FFFFFF",
-        fontSize: 21,
-        fontWeight: "bold",
-        marginBottom: 10,
-    },
-
-
-    sectionText: {
-        color: "#777",
-        fontSize: 15,
-        lineHeight: 22,
-    },
-
-});
+  });
