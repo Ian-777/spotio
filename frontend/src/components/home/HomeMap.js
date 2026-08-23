@@ -186,10 +186,10 @@ export default function HomeMap({
           activeOpacity={0.92}
 
           onPress={() =>
-            onStorePress(
-              selectedStore.store_id
-            )
-          }
+  onStorePress(
+    selectedStore
+  )
+}
 
         >
 

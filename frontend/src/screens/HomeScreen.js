@@ -196,21 +196,25 @@ export default function HomeScreen({
   // =====================================================
 
   const handleStorePress =
-    (store_id) => {
+  (store) => {
 
-      console.log(
-        "👆 HOME STORE PRESS:",
-        store_id
-      );
+    console.log(
+      "🏪 HOME → STORE DETAILS:",
+      {
+        store_id: store?.store_id,
+        name: store?.name,
+        category: store?.category_name,
+      }
+    );
 
-      navigation.navigate(
-        "StoreDetails",
-        {
-          store_id,
-        }
-      );
+    navigation.navigate(
+      "StoreDetails",
+      {
+        store,
+      }
+    );
 
-    };
+  };
 
 
   // =====================================================
