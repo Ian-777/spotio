@@ -2,13 +2,11 @@ import React from "react";
 
 import {
   View,
-  Text,
   StyleSheet,
 } from "react-native";
 
 import {
   Marker,
-  Callout,
 } from "react-native-maps";
 
 import {
@@ -38,21 +36,10 @@ export default function HomeMapMarker({
     (latitude === 0 && longitude === 0)
   ) {
 
-    console.log(
-      "⚠️ MARKER OMITIDO:",
-      store.store_id,
-      store.name,
-      store.latitude,
-      store.longitude
-    );
-
     return null;
+
   }
 
-
-  // =========================
-  // MARCADOR
-  // =========================
 
   return (
 
@@ -62,7 +49,9 @@ export default function HomeMapMarker({
         longitude,
       }}
 
-      onCalloutPress={onPress}
+      onPress={() =>
+        onPress(store)
+      }
     >
 
       <View style={styles.marker}>
@@ -75,44 +64,10 @@ export default function HomeMapMarker({
 
       </View>
 
-
-      {/* =========================
-          INFORMACIÓN DEL LUGAR
-      ========================= */}
-
-      <Callout>
-
-        <View style={styles.callout}>
-
-          <Text style={styles.name}>
-            {store.name}
-          </Text>
-
-
-          {store.category_name && (
-
-            <Text style={styles.category}>
-              {store.category_name}
-            </Text>
-
-          )}
-
-
-          {store.locality_name && (
-
-            <Text style={styles.location}>
-              {store.locality_name}
-            </Text>
-
-          )}
-
-        </View>
-
-      </Callout>
-
     </Marker>
 
   );
+
 }
 
 
@@ -123,48 +78,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
 
     justifyContent: "center",
-
-  },
-
-
-  callout: {
-
-    width: 170,
-
-    padding: 10,
-
-  },
-
-
-  name: {
-
-    color: "#111",
-
-    fontSize: 15,
-
-    fontWeight: "bold",
-
-  },
-
-
-  category: {
-
-    color: "#555",
-
-    fontSize: 13,
-
-    marginTop: 4,
-
-  },
-
-
-  location: {
-
-    color: "#777",
-
-    fontSize: 12,
-
-    marginTop: 3,
 
   },
 
