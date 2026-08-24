@@ -18,7 +18,7 @@ import HomeMap
   from "../components/home/HomeMap";
 
 import NearbyStores
-  from "../components/home/NearbyStoresSection";  
+  from "../components/home/NearbyStoresSection";
 
 import {
   useLocation,
@@ -199,16 +199,16 @@ export default function HomeScreen({
   // =====================================================
 
   const handleStorePress =
-  (store) => {
+    (store) => {
 
-    navigation.navigate(
-      "StoreDetails",
-      {
-        store,
-      }
-    );
+      navigation.navigate(
+        "StoreDetails",
+        {
+          store,
+        }
+      );
 
-  };
+    };
 
 
   // =====================================================
@@ -360,11 +360,11 @@ export default function HomeScreen({
 
             )}
 
-            <NearbyStores
-  stores={stores}
-  userLocation={location}
-  onStorePress={handleStorePress}
-/>
+          <NearbyStores
+            stores={stores}
+            userLocation={location}
+            onStorePress={handleStorePress}
+          />
 
         </View>
 
