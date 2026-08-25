@@ -174,6 +174,16 @@ export default function HomeMap({
 
       </MapView>
 
+      <LinearGradient
+  colors={[
+    "transparent",
+    "rgba(13,13,13,0.35)",
+    "#0D0D0D",
+  ]}
+  locations={[0, 0.45, 1]}
+  style={styles.bottomGradient}
+/>
+
 
       {/* =========================
           TARJETA
@@ -483,5 +493,13 @@ const styles = StyleSheet.create({
       "rgba(124,58,237,0.35)",
 
   },
+
+bottomGradient: {
+  position: "absolute",
+  left: 0,
+  right: 0,
+  bottom: 0,
+  height: 150,
+},  
 
 });

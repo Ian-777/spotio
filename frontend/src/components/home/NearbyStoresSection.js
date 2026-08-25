@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 
 import {
@@ -21,81 +22,57 @@ import {
 const ACCENT_COLOR = "#7C3AED";
 
 
-export default function NearbyStores({
+export default function NearbyStoreSection({
   stores = [],
   userLocation,
   onStorePress,
 }) {
 
-  if (!stores.length) {
+  if (!stores.length || !userLocation) {
     return null;
   }
 
 
-  const nearbyStores = stores
-    .filter((store) => {
+  const validStores =
+    stores
+      .filter((store) => {
 
-      const latitude =
-        Number(store.latitude);
+        const latitude =
+          Number(store.latitude);
 
-      const longitude =
-        Number(store.longitude);
+        const longitude =
+          Number(store.longitude);
 
-      return (
-        Number.isFinite(latitude) &&
-        Number.isFinite(longitude)
-      );
-
-    })
-    .map((store) => {
-
-      let distance = null;
-
-      if (
-        userLocation &&
-        Number.isFinite(
-          Number(userLocation.latitude)
-        ) &&
-        Number.isFinite(
-          Number(userLocation.longitude)
-        )
-      ) {
-
-        distance = getDistance(
-          Number(userLocation.latitude),
-          Number(userLocation.longitude),
-          Number(store.latitude),
-          Number(store.longitude)
+        return (
+          Number.isFinite(latitude) &&
+          Number.isFinite(longitude)
         );
 
-      }
+      })
+      .map((store) => {
 
-      return {
-        ...store,
-        distance,
-      };
+        const distance =
+          getDistance(
+            userLocation.latitude,
+            userLocation.longitude,
+            Number(store.latitude),
+            Number(store.longitude)
+          );
 
-    })
-    .sort((a, b) => {
+        return {
+          ...store,
+          distance,
+        };
 
-      if (a.distance === null) {
-        return 1;
-      }
-
-      if (b.distance === null) {
-        return -1;
-      }
-
-      return (
-        a.distance -
-        b.distance
-      );
-
-    })
-    .slice(0, 5);
+      })
+      .sort(
+        (a, b) =>
+          a.distance - b.distance
+      )
+      .slice(0, 10);
 
 
-  if (!nearbyStores.length) {
+  if (!validStores.length) {
     return null;
   }
 
@@ -117,182 +94,106 @@ export default function NearbyStores({
           </Text>
 
           <Text style={styles.subtitle}>
-            Lugares que podrían interesarte
+            Lugares que podrías disfrutar
           </Text>
 
         </View>
+
+
+        <TouchableOpacity
+          activeOpacity={0.7}
+        >
+
+          <Text style={styles.seeAll}>
+            Ver todos
+          </Text>
+
+        </TouchableOpacity>
 
       </View>
 
 
       {/* =========================
-          STORE CARDS
+          TARJETAS
       ========================= */}
 
-      {nearbyStores.map((store) => {
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={
+          styles.scrollContent
+        }
+      >
 
-        const coverImage =
-          store.images?.find(
-            (image) =>
-              image.is_primary === true
-          )?.image_url ||
-          store.images?.[0]?.image_url;
+        {validStores.map(
+          (store) => {
 
-
-        return (
-
-          <TouchableOpacity
-            key={`nearby-${store.store_id}`}
-            style={styles.card}
-            activeOpacity={0.88}
-            onPress={() =>
-              onStorePress(store)
-            }
-          >
-
-            {/* =====================
-                IMAGEN
-            ===================== */}
-
-            <View style={styles.imageContainer}>
-
-              {coverImage ? (
-
-                <Image
-                  source={{
-                    uri: coverImage,
-                  }}
-                  style={styles.image}
-                  resizeMode="cover"
-                />
-
-              ) : (
-
-                <View
-                  style={
-                    styles.imagePlaceholder
-                  }
-                >
-
-                  <Ionicons
-                    name="storefront-outline"
-                    size={32}
-                    color="#666"
-                  />
-
-                </View>
-
-              )}
+            const image =
+              store.images?.[0]?.image_url ||
+              store.images?.[0]?.url ||
+              store.image_url ||
+              null;
 
 
-              {/* DESTACADO */}
+            return (
 
-              {store.is_featured && (
-
-                <View
-                  style={styles.featuredBadge}
-                >
-
-                  <Ionicons
-                    name="star"
-                    size={11}
-                    color="#FFFFFF"
-                  />
-
-                  <Text
-                    style={
-                      styles.featuredText
-                    }
-                  >
-                    Destacado
-                  </Text>
-
-                </View>
-
-              )}
-
-            </View>
-
-
-            {/* =====================
-                INFO
-            ===================== */}
-
-            <View style={styles.info}>
-
-              <Text
-                style={styles.name}
-                numberOfLines={1}
+              <TouchableOpacity
+                key={`nearby-store-${store.store_id}`}
+                style={styles.card}
+                activeOpacity={0.9}
+                onPress={() =>
+                  onStorePress(store)
+                }
               >
-                {store.name}
-              </Text>
 
+                {/* =====================
+                    IMAGEN
+                ===================== */}
 
-              {/* CATEGORÍA */}
-
-              {store.category_name && (
-
-                <Text
-                  style={styles.category}
-                  numberOfLines={1}
+                <View
+                  style={styles.imageContainer}
                 >
-                  {store.category_name}
-                </Text>
 
-              )}
+                  {image ? (
 
-
-              {/* RATING + DISTANCIA */}
-
-              <View style={styles.metaRow}>
-
-                {store.average_rating !==
-                  null &&
-                  store.average_rating !==
-                    undefined && (
-
-                  <View
-                    style={styles.metaItem}
-                  >
-
-                    <Ionicons
-                      name="star"
-                      size={14}
-                      color="#F5C542"
+                    <Image
+                      source={{
+                        uri: image,
+                      }}
+                      style={styles.image}
                     />
 
-                    <Text
-                      style={
-                        styles.rating
-                      }
+                  ) : (
+
+                    <View
+                      style={styles.imagePlaceholder}
                     >
-                      {Number(
-                        store.average_rating
-                      ).toFixed(1)}
-                    </Text>
 
-                  </View>
+                      <Ionicons
+                        name="storefront-outline"
+                        size={42}
+                        color="#555"
+                      />
 
-                )}
+                    </View>
+
+                  )}
 
 
-                {store.distance !==
-                  null && (
+                  {/* DISTANCIA */}
 
                   <View
-                    style={styles.metaItem}
+                    style={styles.distanceBadge}
                   >
 
                     <Ionicons
                       name="location-outline"
-                      size={14}
-                      color="#999"
+                      size={13}
+                      color="#FFFFFF"
                     />
 
                     <Text
-                      style={
-                        styles.distance
-                      }
+                      style={styles.distanceText}
                     >
                       {formatDistance(
                         store.distance
@@ -301,67 +202,89 @@ export default function NearbyStores({
 
                   </View>
 
-                )}
-
-              </View>
+                </View>
 
 
-              {/* ESTADO */}
-
-              {store.status?.label && (
+                {/* =====================
+                    INFORMACIÓN
+                ===================== */}
 
                 <View
-                  style={styles.statusRow}
+                  style={styles.info}
                 >
 
-                  <View
-                    style={[
-                      styles.statusDot,
-                      store.status.is_open
-                        ? styles.openDot
-                        : styles.closedDot,
-                    ]}
-                  />
-
                   <Text
-                    style={[
-                      styles.statusText,
-                      store.status.is_open
-                        ? styles.openText
-                        : styles.closedText,
-                    ]}
+                    style={styles.name}
+                    numberOfLines={1}
                   >
-                    {store.status.label}
+                    {store.name}
                   </Text>
+
+
+                  {store.category_name && (
+
+                    <Text
+                      style={styles.category}
+                      numberOfLines={1}
+                    >
+                      {store.category_name}
+                    </Text>
+
+                  )}
+
+
+                  <View
+                    style={styles.bottomRow}
+                  >
+
+                    {store.average_rating && (
+
+                      <View
+                        style={styles.rating}
+                      >
+
+                        <Ionicons
+                          name="star"
+                          size={13}
+                          color="#F5C542"
+                        />
+
+                        <Text
+                          style={styles.ratingText}
+                        >
+                          {Number(
+                            store.average_rating
+                          ).toFixed(1)}
+                        </Text>
+
+                      </View>
+
+                    )}
+
+
+                    {store.locality_name && (
+
+                      <Text
+                        style={styles.location}
+                        numberOfLines={1}
+                      >
+                        {store.locality_name}
+                      </Text>
+
+                    )}
+
+                  </View>
 
                 </View>
 
-              )}
+              </TouchableOpacity>
 
-            </View>
+            );
 
+          }
+        )}
 
-            {/* =====================
-                ARROW
-            ===================== */}
-
-            <View
-              style={styles.arrowContainer}
-            >
-
-              <Ionicons
-                name="chevron-forward"
-                size={20}
-                color="#666"
-              />
-
-            </View>
-
-          </TouchableOpacity>
-
-        );
-
-      })}
+      </ScrollView>
 
     </View>
 
@@ -369,227 +292,198 @@ export default function NearbyStores({
 }
 
 
-const styles = StyleSheet.create({
+const styles =
+  StyleSheet.create({
 
-  container: {
-    paddingTop: 25,
-  },
+    container: {
+      marginTop: 28,
+    },
 
 
-  header: {
-    marginBottom: 16,
-  },
+    header: {
+      paddingHorizontal: 0,
 
+      flexDirection: "row",
 
-  title: {
-    color: "#FFFFFF",
-    fontSize: 22,
-    fontWeight: "700",
-  },
+      alignItems: "flex-end",
 
+      justifyContent:
+        "space-between",
 
-  subtitle: {
-    color: "#777777",
-    fontSize: 14,
-    marginTop: 4,
-  },
+      marginBottom: 16,
+    },
 
 
-  card: {
-    minHeight: 112,
+    title: {
+      color: "#FFFFFF",
 
-    flexDirection: "row",
+      fontSize: 22,
 
-    backgroundColor: "#171717",
+      fontWeight: "700",
+    },
 
-    borderRadius: 18,
 
-    marginBottom: 12,
+    subtitle: {
+      color: "#777",
 
-    overflow: "hidden",
+      fontSize: 13,
 
-    borderWidth: 1,
+      marginTop: 4,
+    },
 
-    borderColor:
-      "rgba(255,255,255,0.06)",
-  },
 
+    seeAll: {
+      color: ACCENT_COLOR,
 
-  imageContainer: {
-    width: 112,
+      fontSize: 14,
 
-    minHeight: 112,
+      fontWeight: "600",
+    },
 
-    position: "relative",
 
-    overflow: "hidden",
-  },
+    scrollContent: {
+      paddingRight: 20,
+    },
 
 
-  image: {
-    width: "100%",
-    height: "100%",
-  },
+    card: {
+      width: 235,
 
+      backgroundColor: "#171717",
 
-  imagePlaceholder: {
-    flex: 1,
+      borderRadius: 18,
 
-    backgroundColor: "#222222",
+      marginRight: 14,
 
-    alignItems: "center",
-    justifyContent: "center",
-  },
+      overflow: "hidden",
 
+      borderWidth: 1,
 
-  featuredBadge: {
-    position: "absolute",
+      borderColor:
+        "rgba(255,255,255,0.06)",
+    },
 
-    left: 7,
-    top: 7,
 
-    flexDirection: "row",
+    imageContainer: {
+      height: 145,
 
-    alignItems: "center",
+      position: "relative",
 
-    gap: 4,
+      backgroundColor: "#111",
+    },
 
-    paddingHorizontal: 7,
-    paddingVertical: 4,
 
-    borderRadius: 8,
+    image: {
+      width: "100%",
 
-    backgroundColor:
-      "rgba(124,58,237,0.92)",
-  },
+      height: "100%",
+    },
 
 
-  featuredText: {
-    color: "#FFFFFF",
+    imagePlaceholder: {
+      flex: 1,
 
-    fontSize: 10,
+      alignItems: "center",
 
-    fontWeight: "700",
-  },
+      justifyContent: "center",
 
+      backgroundColor: "#111",
+    },
 
-  info: {
-    flex: 1,
 
-    paddingVertical: 14,
-    paddingHorizontal: 14,
+    distanceBadge: {
+      position: "absolute",
 
-    justifyContent: "center",
+      bottom: 10,
 
-    minWidth: 0,
-  },
+      left: 10,
 
+      flexDirection: "row",
 
-  name: {
-    color: "#FFFFFF",
+      alignItems: "center",
 
-    fontSize: 17,
+      gap: 4,
 
-    fontWeight: "700",
-  },
+      backgroundColor:
+        "rgba(13,13,13,0.88)",
 
+      paddingHorizontal: 9,
 
-  category: {
-    color: ACCENT_COLOR,
+      paddingVertical: 5,
 
-    fontSize: 13,
+      borderRadius: 10,
+    },
 
-    fontWeight: "600",
 
-    marginTop: 4,
-  },
+    distanceText: {
+      color: "#FFFFFF",
 
+      fontSize: 12,
 
-  metaRow: {
-    flexDirection: "row",
+      fontWeight: "600",
+    },
 
-    alignItems: "center",
 
-    marginTop: 9,
+    info: {
+      padding: 14,
+    },
 
-    gap: 12,
-  },
 
+    name: {
+      color: "#FFFFFF",
 
-  metaItem: {
-    flexDirection: "row",
+      fontSize: 17,
 
-    alignItems: "center",
+      fontWeight: "700",
+    },
 
-    gap: 4,
-  },
 
+    category: {
+      color: ACCENT_COLOR,
 
-  rating: {
-    color: "#BBBBBB",
+      fontSize: 13,
 
-    fontSize: 12,
+      marginTop: 5,
 
-    fontWeight: "600",
-  },
+      fontWeight: "600",
+    },
 
 
-  distance: {
-    color: "#999999",
+    bottomRow: {
+      flexDirection: "row",
 
-    fontSize: 12,
-  },
+      alignItems: "center",
 
+      marginTop: 10,
 
-  statusRow: {
-    flexDirection: "row",
+      gap: 10,
+    },
 
-    alignItems: "center",
 
-    marginTop: 7,
-  },
+    rating: {
+      flexDirection: "row",
 
+      alignItems: "center",
 
-  statusDot: {
-    width: 7,
-    height: 7,
+      gap: 4,
+    },
 
-    borderRadius: 4,
 
-    marginRight: 6,
-  },
+    ratingText: {
+      color: "#CCCCCC",
 
+      fontSize: 12,
 
-  openDot: {
-    backgroundColor: "#22C55E",
-  },
+      fontWeight: "600",
+    },
 
 
-  closedDot: {
-    backgroundColor: "#777777",
-  },
+    location: {
+      flex: 1,
 
+      color: "#777",
 
-  statusText: {
-    fontSize: 11,
-  },
+      fontSize: 12,
+    },
 
-
-  openText: {
-    color: "#22C55E",
-  },
-
-
-  closedText: {
-    color: "#888888",
-  },
-
-
-  arrowContainer: {
-    width: 34,
-
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-});
+  });
