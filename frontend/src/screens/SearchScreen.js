@@ -129,8 +129,7 @@ export default function SearchScreen({
           navigation.navigate(
             "StoreDetails",
             {
-              store_id:
-                item.store_id,
+              store: item,
             }
           )
         }

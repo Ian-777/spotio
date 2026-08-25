@@ -21,6 +21,8 @@ import HomeMapMarker
 import mapDarkStyle
   from "../../styles/mapDarkStyle";
 
+import { LinearGradient } from "expo-linear-gradient";  
+
 
 export default function HomeMap({
   location,
