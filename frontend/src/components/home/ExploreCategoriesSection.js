@@ -70,12 +70,21 @@ export default function ExploreCategoriesSection({
 
       <View style={styles.grid}>
 
-        {categories.map((category) => (
+        {categories.map((category, index) => (
 
           <TouchableOpacity
             key={category.name}
-            style={styles.card}
+
+            style={[
+              styles.card,
+
+              index === categories.length - 1 &&
+                categories.length % 3 !== 0 &&
+                styles.lastCard,
+            ]}
+
             activeOpacity={0.85}
+
             onPress={() =>
               onCategoryPress(
                 category.name
@@ -155,6 +164,11 @@ const styles = StyleSheet.create({
 
     borderColor:
       "rgba(255,255,255,0.06)",
+  },
+
+
+  lastCard: {
+    marginLeft: "34.5%",
   },
 
 

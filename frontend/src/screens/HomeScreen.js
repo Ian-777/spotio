@@ -26,6 +26,9 @@ import FeaturedStoresSection
 import ExploreCategoriesSection
   from "../components/home/ExploreCategoriesSection";
 
+import TopRatedStoresSection
+  from "../components/home/TopRatedStoresSection";
+
 import {
   useLocation,
 } from "../context/LocationContext";
@@ -121,7 +124,7 @@ export default function HomeScreen({
           await response.json();
 
 
-     
+
 
 
         if (!response.ok) {
@@ -387,6 +390,11 @@ export default function HomeScreen({
 
           <ExploreCategoriesSection
             onCategoryPress={handleCategoryPress}
+          />
+
+          <TopRatedStoresSection
+            stores={stores}
+            onStorePress={handleStorePress}
           />
 
         </View>
