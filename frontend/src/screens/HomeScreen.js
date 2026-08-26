@@ -216,19 +216,19 @@ export default function HomeScreen({
     };
 
 
-    // =====================================================
+  // =====================================================
   // CATEGORY ICONS
   // =====================================================  
   const handleCategoryPress = (category) => {
 
-  navigation.navigate(
-    "Search",
-    {
-      query: category,
-    }
-  );
+    navigation.navigate(
+      "Search",
+      {
+        query: category,
+      }
+    );
 
-};  
+  };
 
 
   // =====================================================
@@ -392,8 +392,8 @@ export default function HomeScreen({
           />
 
           <ExploreCategoriesSection
-  onCategoryPress={handleCategoryPress}
-/>
+            onCategoryPress={handleCategoryPress}
+          />
 
         </View>
 
