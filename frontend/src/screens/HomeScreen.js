@@ -20,6 +20,9 @@ import HomeMap
 import NearbyStores
   from "../components/home/NearbyStoresSection";
 
+import FeaturedStoresSection
+  from "../components/home/FeaturedStoresSection";
+
 import {
   useLocation,
 } from "../context/LocationContext";
@@ -362,6 +365,11 @@ export default function HomeScreen({
           <NearbyStores
             stores={stores}
             userLocation={location}
+            onStorePress={handleStorePress}
+          />
+
+          <FeaturedStoresSection
+            stores={stores}
             onStorePress={handleStorePress}
           />
 

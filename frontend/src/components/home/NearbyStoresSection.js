@@ -13,6 +13,8 @@ import {
   Ionicons,
 } from "@expo/vector-icons";
 
+import API_URL from "../../config/api";
+
 import {
   getDistance,
   formatDistance,
@@ -129,10 +131,21 @@ export default function NearbyStoreSection({
           (store) => {
 
             const image =
+              store.images?.find(
+                (img) =>
+                  img.is_primary === true ||
+                  img.image_type === "cover"
+              )?.image_url ||
               store.images?.[0]?.image_url ||
-              store.images?.[0]?.url ||
               store.image_url ||
               null;
+
+            const imageUrl =
+              image && image.startsWith("http")
+                ? image
+                : image
+                  ? `${API_URL}${image}`
+                  : null;
 
 
             return (
@@ -158,7 +171,7 @@ export default function NearbyStoreSection({
 
                     <Image
                       source={{
-                        uri: image,
+                        uri: imageUrl,
                       }}
                       style={styles.image}
                     />
