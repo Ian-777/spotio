@@ -23,6 +23,9 @@ import NearbyStores
 import FeaturedStoresSection
   from "../components/home/FeaturedStoresSection";
 
+import ExploreCategoriesSection
+  from "../components/home/ExploreCategoriesSection";
+
 import {
   useLocation,
 } from "../context/LocationContext";
@@ -213,6 +216,21 @@ export default function HomeScreen({
     };
 
 
+    // =====================================================
+  // CATEGORY ICONS
+  // =====================================================  
+  const handleCategoryPress = (category) => {
+
+  navigation.navigate(
+    "Search",
+    {
+      query: category,
+    }
+  );
+
+};  
+
+
   // =====================================================
   // LOADING LOCATION
   // =====================================================
@@ -372,6 +390,10 @@ export default function HomeScreen({
             stores={stores}
             onStorePress={handleStorePress}
           />
+
+          <ExploreCategoriesSection
+  onCategoryPress={handleCategoryPress}
+/>
 
         </View>
 
