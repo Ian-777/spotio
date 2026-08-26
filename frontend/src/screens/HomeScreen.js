@@ -121,10 +121,7 @@ export default function HomeScreen({
           await response.json();
 
 
-        console.log(
-          "🏪 HOME STORES RAW:",
-          data
-        );
+     
 
 
         if (!response.ok) {
@@ -269,10 +266,7 @@ export default function HomeScreen({
   // HOME
   // =====================================================
 
-  console.log(
-    "🗺️ HOME MAP STORES:",
-    stores
-  );
+
 
 
   return (
