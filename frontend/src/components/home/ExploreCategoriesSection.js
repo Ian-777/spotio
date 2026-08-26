@@ -33,6 +33,10 @@ const categories = [
     icon: "calendar-outline",
   },
   {
+    name: "Servicios",
+    icon: "construct-outline",
+  },
+  {
     name: "Compras",
     icon: "bag-outline",
   },
