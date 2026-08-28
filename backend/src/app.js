@@ -16,6 +16,7 @@ const ratingsRoutes = require("./routes/ratingsRoutes");
 const reviewsRoutes = require("./routes/reviewsRoutes");
 const photosRoutes = require("./routes/photosRoutes");
 const locationRoutes = require("./routes/locationRoutes");
+const eventsRoutes = require("./routes/events");
 
 const app = express();
 
@@ -49,6 +50,8 @@ app.use("/api/ratings", ratingsRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/photos", photosRoutes);
 app.use("/api/location", locationRoutes);
+app.use("/events", eventsRoutes);
+
 
 /* =========================
    RUTA PRINCIPAL
