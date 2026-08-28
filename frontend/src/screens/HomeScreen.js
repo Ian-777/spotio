@@ -29,6 +29,9 @@ import ExploreCategoriesSection
 import TopRatedStoresSection
   from "../components/home/TopRatedStoresSection";
 
+import EventsSection
+  from "../components/home/EventsSection";
+
 import {
   useLocation,
 } from "../context/LocationContext";
@@ -395,6 +398,15 @@ export default function HomeScreen({
           <TopRatedStoresSection
             stores={stores}
             onStorePress={handleStorePress}
+          />
+
+          <EventsSection
+            onEventPress={(event) => {
+              console.log(
+                "🎟️ EVENT PRESS:",
+                event
+              );
+            }}
           />
 
         </View>
