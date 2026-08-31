@@ -101,10 +101,16 @@ function MainTabs() {
         tabBarInactiveTintColor:
           "#777777",
 
+        tabBarItemStyle: {
+          borderRadius: 16,
+        },
+
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
 
           fontWeight: "600",
+
+          marginTop: 2,
         },
 
         tabBarIcon: ({
