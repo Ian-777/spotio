@@ -66,18 +66,33 @@ function MainTabs() {
         headerShown: false,
 
         tabBarStyle: {
-          backgroundColor: "#0D0D0D",
+          position: "absolute",
 
-          borderTopWidth: 1,
+          left: 12,
+          right: 12,
+          bottom: 12,
 
-          borderTopColor:
-            "rgba(255,255,255,0.08)",
+          height: 64,
 
-          height: 70,
+          backgroundColor:
+            "rgba(13,13,13,0.96)",
 
-          paddingTop: 8,
+          borderTopWidth: 0,
 
-          paddingBottom: 8,
+          borderRadius: 22,
+
+          paddingTop: 7,
+          paddingBottom: 7,
+
+          elevation: 8,
+
+          shadowColor: "#000",
+          shadowOffset: {
+            width: 0,
+            height: 4,
+          },
+          shadowOpacity: 0.35,
+          shadowRadius: 10,
         },
 
         tabBarActiveTintColor:
