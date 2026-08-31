@@ -225,7 +225,7 @@ export default function HomeScreen({
   const handleCategoryPress = (category) => {
 
     navigation.navigate(
-      "Search",
+      "Buscar",
       {
         query: category,
       }

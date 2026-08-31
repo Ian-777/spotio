@@ -12,7 +12,8 @@ import {
 } from "@expo/vector-icons";
 
 
-const ACCENT_COLOR = "#7C3AED";
+const ACCENT_COLOR =
+  "#7C3AED";
 
 
 const categories = [
@@ -53,62 +54,101 @@ export default function ExploreCategoriesSection({
 
   return (
 
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+    >
 
-      {/* HEADER */}
+      {/* =========================
+          HEADER
+      ========================= */}
 
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+      >
         Explora por categorías
       </Text>
 
-      <Text style={styles.subtitle}>
+
+      <Text
+        style={styles.subtitle}
+      >
         Encuentra exactamente lo que buscas
       </Text>
 
 
-      {/* GRID */}
+      {/* =========================
+          GRID
+      ========================= */}
 
-      <View style={styles.grid}>
+      <View
+        style={styles.grid}
+      >
 
-        {categories.map((category, index) => (
+        {categories.map(
+          (category, index) => {
 
-          <TouchableOpacity
-            key={category.name}
+            const isLast =
+              index ===
+              categories.length - 1;
 
-            style={[
-              styles.card,
+            const isIncompleteRow =
+              categories.length % 3 !== 0;
 
-              index === categories.length - 1 &&
-                categories.length % 3 !== 0 &&
-                styles.lastCard,
-            ]}
+            return (
 
-            activeOpacity={0.85}
+              <TouchableOpacity
+                key={category.name}
 
-            onPress={() =>
-              onCategoryPress(
-                category.name
-              )
-            }
-          >
+                style={[
+                  styles.card,
 
-            <View style={styles.iconContainer}>
+                  isLast &&
+                  isIncompleteRow &&
+                  styles.lastCard,
+                ]}
 
-              <Ionicons
-                name={category.icon}
-                size={26}
-                color={ACCENT_COLOR}
-              />
+                activeOpacity={0.85}
 
-            </View>
+                onPress={() =>
+                  onCategoryPress(
+                    category.name
+                  )
+                }
+              >
 
-            <Text style={styles.categoryText}>
-              {category.name}
-            </Text>
+                <View
+                  style={
+                    styles.iconContainer
+                  }
+                >
 
-          </TouchableOpacity>
+                  <Ionicons
+                    name={
+                      category.icon
+                    }
+                    size={26}
+                    color={
+                      ACCENT_COLOR
+                    }
+                  />
 
-        ))}
+                </View>
+
+
+                <Text
+                  style={
+                    styles.categoryText
+                  }
+                >
+                  {category.name}
+                </Text>
+
+              </TouchableOpacity>
+
+            );
+
+          }
+        )}
 
       </View>
 
@@ -119,80 +159,96 @@ export default function ExploreCategoriesSection({
 }
 
 
-const styles = StyleSheet.create({
+const styles =
+  StyleSheet.create({
 
-  container: {
-    marginTop: 34,
-  },
-
-
-  title: {
-    color: "#FFFFFF",
-    fontSize: 22,
-    fontWeight: "700",
-  },
+    container: {
+      marginTop: 34,
+    },
 
 
-  subtitle: {
-    color: "#777",
-    fontSize: 13,
-    marginTop: 5,
-    marginBottom: 18,
-  },
+    title: {
+      color: "#FFFFFF",
+
+      fontSize: 22,
+
+      fontWeight: "700",
+    },
 
 
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 14,
-  },
+    subtitle: {
+      color: "#777",
+
+      fontSize: 13,
+
+      marginTop: 5,
+
+      marginBottom: 18,
+    },
 
 
-  card: {
-    width: "31%",
+    grid: {
+      flexDirection: "row",
 
-    backgroundColor: "#171717",
+      flexWrap: "wrap",
 
-    borderRadius: 18,
+      justifyContent:
+        "space-between",
 
-    paddingVertical: 16,
-
-    alignItems: "center",
-
-    borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.06)",
-  },
+      rowGap: 14,
+    },
 
 
-  lastCard: {
-    marginLeft: "34.5%",
-  },
+    card: {
+      width: "31%",
+
+      backgroundColor:
+        "#171717",
+
+      borderRadius: 18,
+
+      paddingVertical: 16,
+
+      alignItems: "center",
+
+      borderWidth: 1,
+
+      borderColor:
+        "rgba(255,255,255,0.06)",
+    },
 
 
-  iconContainer: {
-    width: 46,
-    height: 46,
-
-    borderRadius: 23,
-
-    backgroundColor:
-      "rgba(124,58,237,0.12)",
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    marginBottom: 9,
-  },
+    lastCard: {
+      marginLeft: "34.5%",
+    },
 
 
-  categoryText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "600",
-    textAlign: "center",
-  },
+    iconContainer: {
+      width: 46,
 
-});
+      height: 46,
+
+      borderRadius: 23,
+
+      backgroundColor:
+        "rgba(124,58,237,0.12)",
+
+      alignItems: "center",
+
+      justifyContent: "center",
+
+      marginBottom: 9,
+    },
+
+
+    categoryText: {
+      color: "#FFFFFF",
+
+      fontSize: 12,
+
+      fontWeight: "600",
+
+      textAlign: "center",
+    },
+
+  });
