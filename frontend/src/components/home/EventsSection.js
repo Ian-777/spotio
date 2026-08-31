@@ -454,12 +454,23 @@ function formatDate(
   date
 ) {
 
+  if (!date) {
+    return "Fecha por confirmar";
+  }
+
   try {
 
     const parsed =
-      new Date(
-        `${date}T00:00:00`
-      );
+      new Date(date);
+
+
+    if (
+      Number.isNaN(
+        parsed.getTime()
+      )
+    ) {
+      return "Fecha por confirmar";
+    }
 
 
     return parsed.toLocaleDateString(
@@ -467,12 +478,13 @@ function formatDate(
       {
         day: "numeric",
         month: "short",
+        timeZone: "America/Bogota",
       }
     );
 
   } catch {
 
-    return date;
+    return "Fecha por confirmar";
 
   }
 
