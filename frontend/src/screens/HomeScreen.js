@@ -313,7 +313,10 @@ export default function HomeScreen({
         <HomeSearchBar
           onPress={() =>
             navigation.navigate(
-              "Search"
+              "MainTabs",
+              {
+                screen: "Buscar",
+              }
             )
           }
         />

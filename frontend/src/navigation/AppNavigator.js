@@ -1,14 +1,32 @@
-import { useContext } from "react";
+import React, {
+  useContext,
+} from "react";
 
-import { NavigationContainer } from "@react-navigation/native";
+import {
+  NavigationContainer,
+} from "@react-navigation/native";
 
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import {
+  createNativeStackNavigator,
+} from "@react-navigation/native-stack";
 
-import { AuthContext } from "../context/AuthContext";
+import {
+  createBottomTabNavigator,
+} from "@react-navigation/bottom-tabs";
+
+import {
+  Ionicons,
+} from "@expo/vector-icons";
+
+import {
+  AuthContext,
+} from "../context/AuthContext";
+
 
 /* AUTH */
 import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
+
 
 /* APP */
 import HomeScreen from "../screens/HomeScreen";
@@ -21,33 +39,195 @@ import StoreScreen from "../screens/StoreScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import StoreDetailsScreen from "../screens/StoreDetailsScreen";
 import RegisterStoreScreen from "../screens/RegisterStoreScreen";
+import ProfileScreen from "../screens/ProfileScreen";
 
-const Stack = createNativeStackNavigator();
 
-export default function AppNavigator() {
-  const { userToken } = useContext(AuthContext);
+const Stack =
+  createNativeStackNavigator();
+
+const Tab =
+  createBottomTabNavigator();
+
+
+/* =====================================================
+   BOTTOM TABS
+===================================================== */
+
+function MainTabs() {
 
   return (
+
+    <Tab.Navigator
+
+      screenOptions={({
+        route,
+      }) => ({
+
+        headerShown: false,
+
+        tabBarStyle: {
+          backgroundColor: "#0D0D0D",
+
+          borderTopWidth: 1,
+
+          borderTopColor:
+            "rgba(255,255,255,0.08)",
+
+          height: 70,
+
+          paddingTop: 8,
+
+          paddingBottom: 8,
+        },
+
+        tabBarActiveTintColor:
+          "#7C3AED",
+
+        tabBarInactiveTintColor:
+          "#777777",
+
+        tabBarLabelStyle: {
+          fontSize: 12,
+
+          fontWeight: "600",
+        },
+
+        tabBarIcon: ({
+          focused,
+          color,
+          size,
+        }) => {
+
+          let iconName;
+
+          if (route.name === "Inicio") {
+
+            iconName =
+              focused
+                ? "home"
+                : "home-outline";
+
+          }
+
+          else if (
+            route.name === "Buscar"
+          ) {
+
+            iconName =
+              focused
+                ? "search"
+                : "search-outline";
+
+          }
+
+          else if (
+            route.name === "Favoritos"
+          ) {
+
+            iconName =
+              focused
+                ? "heart"
+                : "heart-outline";
+
+          }
+
+          else if (
+            route.name === "Perfil"
+          ) {
+
+            iconName =
+              focused
+                ? "person"
+                : "person-outline";
+
+          }
+
+          return (
+            <Ionicons
+              name={iconName}
+              size={size}
+              color={color}
+            />
+          );
+
+        },
+
+      })}
+
+    >
+
+      <Tab.Screen
+        name="Inicio"
+        component={HomeScreen}
+      />
+
+      <Tab.Screen
+        name="Buscar"
+        component={SearchScreen}
+      />
+
+      <Tab.Screen
+        name="Favoritos"
+        component={FavoritesScreen}
+      />
+
+      <Tab.Screen
+        name="Perfil"
+        component={ProfileScreen}
+      />
+
+    </Tab.Navigator>
+
+  );
+
+}
+
+
+/* =====================================================
+   APP NAVIGATOR
+===================================================== */
+
+export default function AppNavigator() {
+
+  const {
+    userToken,
+  } = useContext(AuthContext);
+
+
+  return (
+
     <NavigationContainer>
+
       <Stack.Navigator
+
         screenOptions={{
+
           headerStyle: {
-            backgroundColor: "#0D0D0D",
+            backgroundColor:
+              "#0D0D0D",
           },
 
-          headerTintColor: "#FFFFFF",
+          headerTintColor:
+            "#FFFFFF",
 
           headerTitleStyle: {
-            fontWeight: "bold",
+            fontWeight:
+              "bold",
           },
 
           contentStyle: {
-            backgroundColor: "#0D0D0D",
+            backgroundColor:
+              "#0D0D0D",
           },
+
         }}
+
       >
+
         {!userToken ? (
+
           <>
+
             {/* ===========================
                 AUTH
             =========================== */}
@@ -56,136 +236,150 @@ export default function AppNavigator() {
               name="Login"
               component={LoginScreen}
               options={{
-                title: "Iniciar sesión",
+                title:
+                  "Iniciar sesión",
               }}
             />
+
 
             <Stack.Screen
               name="Register"
               component={RegisterScreen}
               options={{
-                title: "Crear cuenta",
+                title:
+                  "Crear cuenta",
               }}
             />
 
-            {/*
-              ============================================
-              TEMPORAL
-              --------------------------------------------
-              Esta pantalla sólo existe mientras construimos
-              el asistente de registro de establecimientos.
-
-              Cuando exista el Perfil del usuario,
-              este acceso debe ELIMINARSE de aquí y
-              abrirse únicamente desde:
-
-                  Perfil
-                    ↓
-              Registrar establecimiento
-
-              NO borrar hasta terminar el flujo completo
-              de registro de tiendas.
-              ============================================
-            */}
 
             <Stack.Screen
               name="RegisterStore"
-              component={RegisterStoreScreen}
+              component={
+                RegisterStoreScreen
+              }
               options={{
-                title: "Registrar establecimiento",
-                headerShown: false,
+                title:
+                  "Registrar establecimiento",
+
+                headerShown:
+                  false,
               }}
             />
+
           </>
+
         ) : (
+
           <>
+
             {/* ===========================
-                APP
+                NAVEGACIÓN PRINCIPAL
             =========================== */}
 
             <Stack.Screen
-              name="Home"
-              component={HomeScreen}
+              name="MainTabs"
+              component={MainTabs}
               options={{
-                title: "Spotio",
+                headerShown:
+                  false,
               }}
             />
 
+
+            {/* ===========================
+                PANTALLAS SECUNDARIAS
+            =========================== */}
+
             <Stack.Screen
-              name="Search"
-              component={SearchScreen}
+              name="StoreDetails"
+              component={
+                StoreDetailsScreen
+              }
               options={{
-                title: "Buscar",
+                title:
+                  "Detalles",
               }}
             />
+
 
             <Stack.Screen
               name="Cities"
               component={CityScreen}
               options={{
-                title: "Ciudades",
+                title:
+                  "Ciudades",
               }}
             />
 
-            <Stack.Screen
-              name="Favorites"
-              component={FavoritesScreen}
-              options={{
-                title: "Mis favoritos",
-              }}
-            />
 
             <Stack.Screen
               name="Localities"
-              component={LocalityScreen}
+              component={
+                LocalityScreen
+              }
               options={{
-                title: "Localidades",
+                title:
+                  "Localidades",
               }}
             />
+
 
             <Stack.Screen
               name="Neighborhoods"
-              component={NeighborhoodScreen}
+              component={
+                NeighborhoodScreen
+              }
               options={{
-                title: "Barrios",
+                title:
+                  "Barrios",
               }}
             />
 
+
             <Stack.Screen
               name="Categories"
-              component={CategoryScreen}
+              component={
+                CategoryScreen
+              }
               options={{
-                title: "Categorías",
+                title:
+                  "Categorías",
               }}
             />
+
 
             <Stack.Screen
               name="Stores"
               component={StoreScreen}
               options={{
-                title: "Establecimientos",
+                title:
+                  "Establecimientos",
               }}
             />
 
-            <Stack.Screen
-              name="StoreDetails"
-              component={StoreDetailsScreen}
-              options={{
-                title: "Detalles",
-              }}
-            />
 
             <Stack.Screen
               name="RegisterStore"
-              component={RegisterStoreScreen}
+              component={
+                RegisterStoreScreen
+              }
               options={{
-                title: "Registrar establecimiento",
-                headerShown: false,
+                title:
+                  "Registrar establecimiento",
+
+                headerShown:
+                  false,
               }}
             />
+
           </>
+
         )}
+
       </Stack.Navigator>
+
     </NavigationContainer>
+
   );
+
 }
