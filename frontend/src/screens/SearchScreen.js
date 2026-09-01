@@ -15,6 +15,9 @@ import {
 
 import API_URL from "../config/api";
 
+import ExploreCategoriesSection
+  from "../components/home/ExploreCategoriesSection";
+
 
 export default function SearchScreen({
   navigation,
@@ -33,6 +36,10 @@ export default function SearchScreen({
   const [loading, setLoading] =
     useState(false);
 
+
+  // =====================================================
+  // BÚSQUEDA
+  // =====================================================
 
   useEffect(() => {
 
@@ -117,6 +124,22 @@ export default function SearchScreen({
   };
 
 
+  // =====================================================
+  // CATEGORÍA
+  // =====================================================
+
+  const handleCategoryPress =
+    (category) => {
+
+      setQuery(category);
+
+    };
+
+
+  // =====================================================
+  // STORE
+  // =====================================================
+
   const renderStore = ({
     item,
   }) => {
@@ -125,6 +148,7 @@ export default function SearchScreen({
 
       <TouchableOpacity
         style={styles.card}
+        activeOpacity={0.85}
         onPress={() =>
           navigation.navigate(
             "StoreDetails",
@@ -162,9 +186,11 @@ export default function SearchScreen({
 
           <Text style={styles.location}>
             {item.locality_name}
+
             {item.neighborhood_name
               ? ` · ${item.neighborhood_name}`
               : ""}
+
           </Text>
 
         )}
@@ -180,45 +206,120 @@ export default function SearchScreen({
 
     <View style={styles.container}>
 
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Buscar lugares, barrios, categorías..."
-        placeholderTextColor="#777"
-        autoFocus
-        style={styles.input}
-      />
-
-
-      {loading && (
-
-        <ActivityIndicator
-          size="small"
-          color="#FFFFFF"
-          style={styles.loader}
-        />
-
-      )}
-
-
-      {!loading &&
-        query.trim() !== "" &&
-        stores.length === 0 && (
-
-          <Text style={styles.empty}>
-            No encontramos establecimientos.
-          </Text>
-
-        )}
-
-
       <FlatList
         data={stores}
+
         keyExtractor={(item) =>
           String(item.store_id)
         }
+
         renderItem={renderStore}
+
         keyboardShouldPersistTaps="handled"
+
+        showsVerticalScrollIndicator={
+          false
+        }
+
+        ListHeaderComponent={
+
+          <View>
+
+            {/* =========================
+                BUSCADOR
+            ========================= */}
+
+            <TextInput
+              value={query}
+
+              onChangeText={
+                setQuery
+              }
+
+              placeholder={
+                "Buscar lugares, barrios, categorías..."
+              }
+
+              placeholderTextColor="#777"
+
+              autoFocus
+
+              style={
+                styles.input
+              }
+            />
+
+
+            {/* =========================
+                CATEGORÍAS
+            ========================= */}
+
+            <ExploreCategoriesSection
+              onCategoryPress={
+                handleCategoryPress
+              }
+            />
+
+
+            {/* =========================
+                LOADING
+            ========================= */}
+
+            {loading && (
+
+              <ActivityIndicator
+                size="small"
+                color="#FFFFFF"
+                style={
+                  styles.loader
+                }
+              />
+
+            )}
+
+
+            {/* =========================
+                SIN RESULTADOS
+            ========================= */}
+
+            {!loading &&
+              query.trim() !== "" &&
+              stores.length === 0 && (
+
+                <Text
+                  style={
+                    styles.empty
+                  }
+                >
+                  No encontramos
+                  establecimientos.
+                </Text>
+
+              )}
+
+
+            {/* =========================
+                RESULTADOS
+            ========================= */}
+
+            {stores.length > 0 && (
+
+              <Text
+                style={
+                  styles.resultsTitle
+                }
+              >
+                Resultados
+              </Text>
+
+            )}
+
+          </View>
+        }
+
+        contentContainerStyle={
+          styles.listContent
+        }
       />
 
     </View>
@@ -228,70 +329,151 @@ export default function SearchScreen({
 }
 
 
-const styles = StyleSheet.create({
+// =====================================================
+// STYLES
+// =====================================================
 
-  container: {
-    flex: 1,
-    backgroundColor: "#0D0D0D",
-    padding: 16,
-  },
+const styles =
+  StyleSheet.create({
 
+    container: {
 
-  input: {
-    height: 52,
-    backgroundColor: "#171717",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    color: "#FFFFFF",
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#252525",
-  },
+      flex: 1,
+
+      backgroundColor:
+        "#0D0D0D",
+
+    },
 
 
-  loader: {
-    marginTop: 20,
-  },
+    listContent: {
+
+      padding: 16,
+
+      paddingBottom: 30,
+
+    },
 
 
-  empty: {
-    color: "#777",
-    textAlign: "center",
-    marginTop: 40,
-    fontSize: 15,
-  },
+    input: {
+
+      height: 52,
+
+      backgroundColor:
+        "#171717",
+
+      borderRadius: 14,
+
+      paddingHorizontal: 16,
+
+      color:
+        "#FFFFFF",
+
+      fontSize: 16,
+
+      borderWidth: 1,
+
+      borderColor:
+        "#252525",
+
+    },
 
 
-  card: {
-    backgroundColor: "#171717",
-    borderRadius: 14,
-    padding: 16,
-    marginTop: 12,
-  },
+    loader: {
+
+      marginTop: 20,
+
+    },
 
 
-  name: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
+    empty: {
+
+      color:
+        "#777",
+
+      textAlign:
+        "center",
+
+      marginTop: 30,
+
+      marginBottom: 20,
+
+      fontSize: 15,
+
+    },
 
 
-  category: {
-    color: "#AAAAAA",
-    marginTop: 6,
-  },
+    resultsTitle: {
+
+      color:
+        "#FFFFFF",
+
+      fontSize: 18,
+
+      fontWeight:
+        "700",
+
+      marginTop: 28,
+
+      marginBottom: 4,
+
+    },
 
 
-  address: {
-    color: "#888888",
-    marginTop: 5,
-  },
+    card: {
+
+      backgroundColor:
+        "#171717",
+
+      borderRadius: 14,
+
+      padding: 16,
+
+      marginTop: 12,
+
+    },
 
 
-  location: {
-    color: "#666666",
-    marginTop: 5,
-  },
+    name: {
 
-});
+      color:
+        "#FFFFFF",
+
+      fontSize: 18,
+
+      fontWeight:
+        "bold",
+
+    },
+
+
+    category: {
+
+      color:
+        "#AAAAAA",
+
+      marginTop: 6,
+
+    },
+
+
+    address: {
+
+      color:
+        "#888888",
+
+      marginTop: 5,
+
+    },
+
+
+    location: {
+
+      color:
+        "#666666",
+
+      marginTop: 5,
+
+    },
+
+  });

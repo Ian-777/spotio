@@ -23,9 +23,6 @@ import NearbyStores
 import FeaturedStoresSection
   from "../components/home/FeaturedStoresSection";
 
-import ExploreCategoriesSection
-  from "../components/home/ExploreCategoriesSection";
-
 import TopRatedStoresSection
   from "../components/home/TopRatedStoresSection";
 
@@ -392,10 +389,6 @@ export default function HomeScreen({
           <FeaturedStoresSection
             stores={stores}
             onStorePress={handleStorePress}
-          />
-
-          <ExploreCategoriesSection
-            onCategoryPress={handleCategoryPress}
           />
 
           <TopRatedStoresSection
