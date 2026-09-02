@@ -1,5 +1,7 @@
 import React, {
   useState,
+  useEffect,
+  useRef,
 } from "react";
 
 import {
@@ -8,6 +10,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Animated,
 } from "react-native";
 
 import MapView, {
@@ -33,6 +36,34 @@ export default function HomeMap({
   onRefreshLocation,
   onStorePress,
 }) {
+
+    const pulseAnim = useRef(
+    new Animated.Value(0)
+  ).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1400,
+          useNativeDriver: true,
+        }),
+
+        Animated.timing(pulseAnim, {
+          toValue: 0,
+          duration: 1400,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    animation.start();
+
+    return () => {
+      animation.stop();
+    };
+  }, [pulseAnim]);
 
   const [
     selectedStore,
@@ -95,16 +126,52 @@ export default function HomeMap({
             MI UBICACIÓN — SPOTIO
         ========================= */}
         <Marker
-          coordinate={{
-            latitude: Number(location.latitude),
-            longitude: Number(location.longitude),
-          }}
-          anchor={{
-            x: 0.5,
-            y: 0.5,
-          }}
-          image={require("../../../assets/spotio-map-marker.png")}
-        />
+  coordinate={{
+    latitude: Number(location.latitude),
+    longitude: Number(location.longitude),
+  }}
+  anchor={{
+    x: 0.5,
+    y: 0.5,
+  }}
+  tracksViewChanges={true}
+>
+  <View style={styles.myLocationMarker}>
+
+    <Animated.View
+      style={[
+        styles.myLocationPulse,
+        {
+          opacity: pulseAnim.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0.45, 0],
+          }),
+
+          transform: [
+            {
+              scale: pulseAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 1.8],
+              }),
+            },
+          ],
+        },
+      ]}
+    />
+
+    <View style={styles.myLocationIcon}>
+
+      <Image
+        source={require(
+          "../../../assets/spotio-map-marker.png"
+        )}
+        style={styles.myLocationImage}
+      />
+
+    </View>
+
+  </View>
+</Marker>
 
         {/* =========================
             MARCADORES
@@ -520,6 +587,52 @@ const styles = StyleSheet.create({
     height: 150,
   },
 
+    // =========================
+  // MI UBICACIÓN — SPOTIO
+  // =========================
 
+  myLocationMarker: {
+    width: 64,
+    height: 64,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  myLocationPulse: {
+    position: "absolute",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#7C3AED",
+  },
+
+  myLocationIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#0D0D0D",
+    borderWidth: 2,
+    borderColor: "#7C3AED",
+    alignItems: "center",
+    justifyContent: "center",
+
+    elevation: 8,
+
+    shadowColor: "#7C3AED",
+
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+
+    shadowOpacity: 0.55,
+    shadowRadius: 7,
+  },
+
+  myLocationImage: {
+    width: 34,
+    height: 34,
+    resizeMode: "contain",
+  },
 
 });
