@@ -7,9 +7,12 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Image,
 } from "react-native";
 
-import MapView from "react-native-maps";
+import MapView, {
+  Marker,
+} from "react-native-maps";
 
 import {
   Ionicons,
@@ -73,7 +76,7 @@ export default function HomeMap({
             0.025,
         }}
 
-        showsUserLocation={true}
+        showsUserLocation={false}
 
         showsMyLocationButton={false}
 
@@ -87,6 +90,22 @@ export default function HomeMap({
 
       >
 
+
+        {/* =========================
+    MI UBICACIÓN — SPOTIO
+========================= */}
+
+<Marker
+  coordinate={{
+    latitude: Number(location.latitude),
+    longitude: Number(location.longitude),
+  }}
+  anchor={{
+    x: 0.5,
+    y: 0.5,
+  }}
+  image={require("../../../assets/spotio-map-marker.png")}
+/>
 
         {/* =========================
             MARCADORES
@@ -501,5 +520,7 @@ bottomGradient: {
   bottom: 0,
   height: 150,
 },  
+
+ 
 
 });
