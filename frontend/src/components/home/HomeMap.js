@@ -24,7 +24,7 @@ import HomeMapMarker
 import mapDarkStyle
   from "../../styles/mapDarkStyle";
 
-import { LinearGradient } from "expo-linear-gradient";  
+import { LinearGradient } from "expo-linear-gradient";
 
 
 export default function HomeMap({
@@ -92,20 +92,19 @@ export default function HomeMap({
 
 
         {/* =========================
-    MI UBICACIÓN — SPOTIO
-========================= */}
-
-<Marker
-  coordinate={{
-    latitude: Number(location.latitude),
-    longitude: Number(location.longitude),
-  }}
-  anchor={{
-    x: 0.5,
-    y: 0.5,
-  }}
-  image={require("../../../assets/spotio-map-marker.png")}
-/>
+            MI UBICACIÓN — SPOTIO
+        ========================= */}
+        <Marker
+          coordinate={{
+            latitude: Number(location.latitude),
+            longitude: Number(location.longitude),
+          }}
+          anchor={{
+            x: 0.5,
+            y: 0.5,
+          }}
+          image={require("../../../assets/spotio-map-marker.png")}
+        />
 
         {/* =========================
             MARCADORES
@@ -194,14 +193,14 @@ export default function HomeMap({
       </MapView>
 
       <LinearGradient
-  colors={[
-    "transparent",
-    "rgba(13,13,13,0.35)",
-    "#0D0D0D",
-  ]}
-  locations={[0, 0.45, 1]}
-  style={styles.bottomGradient}
-/>
+        colors={[
+          "transparent",
+          "rgba(13,13,13,0.35)",
+          "#0D0D0D",
+        ]}
+        locations={[0, 0.45, 1]}
+        style={styles.bottomGradient}
+      />
 
 
       {/* =========================
@@ -513,14 +512,14 @@ const styles = StyleSheet.create({
 
   },
 
-bottomGradient: {
-  position: "absolute",
-  left: 0,
-  right: 0,
-  bottom: 0,
-  height: 150,
-},  
+  bottomGradient: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 150,
+  },
 
- 
+
 
 });
