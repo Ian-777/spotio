@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   container: {
     position: "absolute",
 
-    top: 18,
+    top: 45,
     left: 18,
     right: 18,
 
