@@ -269,9 +269,6 @@ export default function HomeScreen({
   // HOME
   // =====================================================
 
-
-
-
   return (
 
     <View
@@ -429,99 +426,52 @@ const styles =
         "#0D0D0D",
     },
 
-
     loadingContainer: {
       flex: 1,
-
-      backgroundColor:
-        "#0D0D0D",
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
+      backgroundColor: "#0D0D0D",
+      alignItems: "center",
+      justifyContent: "center",
     },
-
 
     loadingText: {
-      color:
-        "#999",
-
-      marginTop:
-        15,
-
-      fontSize:
-        15,
+      color: "#999",
+      marginTop: 15,
+      fontSize: 15,
     },
-
 
     content: {
-      padding:
-        20,
-
-      paddingBottom:
-        50,
+      padding: 20,
+      paddingBottom: 50,
     },
-
 
     title: {
-      color:
-        "#FFFFFF",
-
-      fontSize:
-        28,
-
-      fontWeight:
-        "bold",
-
-      marginBottom:
-        6,
+      color: "#FFFFFF",
+      fontSize: 28,
+      fontWeight: "bold",
+      marginBottom: 6,
     },
-
 
     subtitle: {
-      color:
-        "#999",
-
-      fontSize:
-        16,
-
-      marginBottom:
-        20,
+      color: "#999",
+      fontSize: 16,
+      marginBottom: 20,
     },
-
 
     loader: {
-      marginVertical:
-        20,
+      marginVertical: 20,
     },
-
 
     empty: {
-      color:
-        "#777",
-
-      fontSize:
-        15,
-
-      lineHeight:
-        22,
-
-      marginTop:
-        20,
+      color: "#777",
+      fontSize: 15,
+      lineHeight: 22,
+      marginTop: 20,
     },
 
-
     count: {
-      color:
-        "#777",
-
-      fontSize:
-        14,
-
-      marginTop:
-        10,
+      color: "#777",
+      fontSize: 14,
+      marginTop: 10,
     },
 
   });
