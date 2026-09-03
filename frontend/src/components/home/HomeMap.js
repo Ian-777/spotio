@@ -592,8 +592,8 @@ const styles = StyleSheet.create({
   // =========================
 
   myLocationMarker: {
-    width: 64,
-    height: 64,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -607,9 +607,9 @@ const styles = StyleSheet.create({
   },
 
   myLocationIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: "#0D0D0D",
     borderWidth: 2,
     borderColor: "#7C3AED",
@@ -630,8 +630,8 @@ const styles = StyleSheet.create({
   },
 
   myLocationImage: {
-    width: 34,
-    height: 34,
+    width: 40,
+    height: 40,
     resizeMode: "contain",
   },
 
