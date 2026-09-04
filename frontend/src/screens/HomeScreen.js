@@ -6,6 +6,7 @@ import {
   ScrollView,
   ActivityIndicator,
   StatusBar,
+  TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -28,14 +29,7 @@ export default function HomeScreen({ navigation }) {
   // UBICACIÓN
   // =====================================================
   useEffect(() => {
-    console.log("📍 HOME LOCATION:", location);
-    console.log("📍 HOME LOADING LOCATION:", loadingLocation);
-
-    if (!location) {
-      console.log("⚠️ HOME: todavía no tenemos ubicación");
-      return;
-    }
-
+    if (!location) return;
     loadNearbyStores();
   }, [location]);
 
@@ -46,34 +40,10 @@ export default function HomeScreen({ navigation }) {
     try {
       setLoadingStores(true);
       const url = `${API_URL}/stores/search`;
-
-      console.log("🔎 HOME STORES URL:", url);
-      console.log("📍 HOME USER LOCATION:", location);
-
       const response = await fetch(url);
-      console.log("📡 HOME STORES STATUS:", response.status);
-
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error("Error cargando establecimientos");
-      }
-
-      console.log("🏪 HOME STORES COUNT:", data.length);
-
-      if (Array.isArray(data)) {
-        data.forEach((store, index) => {
-          console.log(`🏪 STORE ${index}:`, {
-            store_id: store.store_id,
-            name: store.name,
-            latitude: store.latitude,
-            longitude: store.longitude,
-            city: store.city_name,
-            locality: store.locality_name,
-            neighborhood: store.neighborhood_name,
-          });
-        });
-      }
+      if (!response.ok) throw new Error("Error cargando establecimientos");
 
       setStores(data);
     } catch (error) {
@@ -85,21 +55,14 @@ export default function HomeScreen({ navigation }) {
   };
 
   // =====================================================
-  // STORE PRESS
+  // ACCIONES
   // =====================================================
   const handleStorePress = (store) => {
-    navigation.navigate("StoreDetails", {
-      store,
-    });
+    navigation.navigate("StoreDetails", { store });
   };
 
-  // =====================================================
-  // CATEGORY ICONS
-  // =====================================================
-  const handleCategoryPress = (category) => {
-    navigation.navigate("Buscar", {
-      query: category,
-    });
+  const handleSeeAllPress = () => {
+    navigation.navigate("MainTabs", { screen: "Buscar" });
   };
 
   // =====================================================
@@ -146,31 +109,30 @@ export default function HomeScreen({ navigation }) {
         {/* =========================
             CONTENIDO
         ========================= */}
-        <View style={styles.content}>
-          <Text style={styles.title}>Descubre Spotio</Text>
+        <View style={styles.bottomSheetCard}>
+          {/* Indicador de Arrastre / Drag Handle */}
+          <View style={styles.dragHandleContainer}>
+            <View style={styles.dragHandleActive} />
+            <View style={styles.dragHandleInactive} />
+          </View>
 
-          <Text style={styles.subtitle}>Lugares cerca de ti</Text>
+          {/* Encabezado: "Cerca de ti" y "Ver todo" */}
+          <View style={styles.headerRow}>
+            <Text style={styles.sectionTitle}>Cerca de ti</Text>
+            <TouchableOpacity onPress={handleSeeAllPress} activeOpacity={0.7}>
+              <Text style={styles.seeAllText}>Ver todo</Text>
+            </TouchableOpacity>
+          </View>
 
           {loadingStores && (
             <ActivityIndicator
               size="small"
-              color="#FFFFFF"
+              color="#7C3AED"
               style={styles.loader}
             />
           )}
 
-          {!loadingStores && stores.length === 0 && (
-            <Text style={styles.empty}>
-              No encontramos establecimientos cerca de ti.
-            </Text>
-          )}
-
-          {!loadingStores && stores.length > 0 && (
-            <Text style={styles.count}>
-              {stores.length} lugares encontrados
-            </Text>
-          )}
-
+          {/* Secciones de Tiendas y Eventos */}
           <NearbyStores
             stores={stores}
             userLocation={location}
@@ -188,9 +150,7 @@ export default function HomeScreen({ navigation }) {
           />
 
           <EventsSection
-            onEventPress={(event) => {
-              console.log("🎟️ EVENT PRESS:", event);
-            }}
+            onEventPress={(event) => console.log("🎟️ EVENT PRESS:", event)}
           />
         </View>
       </ScrollView>
@@ -220,38 +180,61 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  content: {
-    padding: 20,
-    paddingBottom: 50,
+  /* Tarjeta Inferior Estilo BottomSheet */
+  bottomSheetCard: {
+    backgroundColor: "#0F0F14",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    marginTop: -20, // Solapa ligeramente el mapa para el efecto de curva
+    paddingTop: 12,
+    paddingHorizontal: 20,
+    paddingBottom: 40,
   },
 
-  title: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 6,
-  },
-
-  subtitle: {
-    color: "#999",
-    fontSize: 16,
+  /* Barra de arrastre (Drag Handle) */
+  dragHandleContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 20,
+    gap: 4,
+  },
+
+  dragHandleActive: {
+    width: 24,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#7C3AED", // Púrpura Spotio
+  },
+
+  dragHandleInactive: {
+    width: 24,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#2A2A38",
+  },
+
+  /* Fila del Titulo + Ver todo */
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+
+  sectionTitle: {
+    color: "#FFFFFF",
+    fontSize: 20,
+    fontWeight: "700",
+  },
+
+  seeAllText: {
+    color: "#A78BFA", // Morado claro suave
+    fontSize: 15,
+    fontWeight: "600",
   },
 
   loader: {
     marginVertical: 20,
-  },
-
-  empty: {
-    color: "#777",
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 20,
-  },
-
-  count: {
-    color: "#777",
-    fontSize: 14,
-    marginTop: 10,
   },
 });
