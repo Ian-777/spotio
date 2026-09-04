@@ -413,8 +413,9 @@ const styles = StyleSheet.create({
   container: {
 
     height: 540,
-
+    //paddingTop: 50,
     position: "relative",
+    //backgroundColor: "#16161b",
 
   },
 
