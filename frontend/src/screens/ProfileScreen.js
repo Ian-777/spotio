@@ -302,7 +302,7 @@ const styles =
         "center",
 
       paddingTop:
-        35,
+        60,
 
       paddingBottom:
         30,

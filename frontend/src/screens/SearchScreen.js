@@ -11,6 +11,7 @@ import {
   StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 import API_URL from "../config/api";
 import ExploreCategoriesSection from "../components/home/ExploreCategoriesSection";
@@ -79,12 +80,21 @@ export default function SearchScreen({ navigation, route }) {
   // STORE
   // =====================================================
   const renderStore = ({ item }) => {
-    // Busca la imagen de portada o asigna un fallback si no tiene
-    const imageUrl =
-      item.cover_image_url ||
-      item.cover_image ||
+    // Misma lógica de extracción de imagen usada en NearbyStoreSection
+    const rawImage =
+      item.images?.find(
+        (img) => img.is_primary === true || img.image_type === "cover"
+      )?.image_url ||
+      item.images?.[0]?.image_url ||
       item.image_url ||
-      "https://via.placeholder.com/400x200?text=Sin+Imagen";
+      null;
+
+    const imageUrl =
+      rawImage && rawImage.startsWith("http")
+        ? rawImage
+        : rawImage
+        ? `${API_URL}${rawImage}`
+        : null;
 
     return (
       <TouchableOpacity
@@ -96,12 +106,24 @@ export default function SearchScreen({ navigation, route }) {
           })
         }
       >
-        {/* Imagen de Portada */}
-        <Image
-          source={{ uri: imageUrl }}
-          style={styles.coverImage}
-          resizeMode="cover"
-        />
+        {/* Contenedor de Imagen o Icono Fallback */}
+        <View style={styles.imageContainer}>
+          {imageUrl ? (
+            <Image
+              source={{ uri: imageUrl }}
+              style={styles.coverImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Ionicons
+                name="storefront-outline"
+                size={42}
+                color="#555"
+              />
+            </View>
+          )}
+        </View>
 
         {/* Detalles de la Tienda */}
         <View style={styles.cardInfo}>
@@ -202,7 +224,7 @@ const styles = StyleSheet.create({
 
   listContent: {
     padding: 16,
-    paddingBottom: 90, // Margen extra inferior al hacer scroll completo
+    paddingBottom: 90, // Margen inferior amplio
   },
 
   input: {
@@ -237,34 +259,46 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  /* Card con Imagen */
+  /* Card e Imagen */
   card: {
     backgroundColor: "#171717",
-    borderRadius: 16,
+    borderRadius: 18,
     marginTop: 14,
-    overflow: "hidden", // Recorta bordes redondeados para la imagen
+    overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#252525",
+    borderColor: "rgba(255,255,255,0.06)",
+  },
+
+  imageContainer: {
+    height: 145,
+    backgroundColor: "#111",
   },
 
   coverImage: {
     width: "100%",
-    height: 140, // Altura de la portada
+    height: "100%",
+  },
+
+  imagePlaceholder: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#111",
   },
 
   cardInfo: {
-    padding: 16,
+    padding: 14,
   },
 
   name: {
     color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "bold",
+    fontSize: 17,
+    fontWeight: "700",
   },
 
   category: {
-    color: "#A78BFA", // Morado suave
-    fontSize: 14,
+    color: "#7C3AED", // Color Púrpura Spotio
+    fontSize: 13,
     marginTop: 4,
     fontWeight: "600",
   },
