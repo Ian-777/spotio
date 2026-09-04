@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     marginTop: -20, // Solapa ligeramente el mapa para el efecto de curva
     paddingTop: 12,
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 90,
   },
 
   /* Barra de arrastre (Drag Handle) */
