@@ -9,9 +9,12 @@ const {
   getStoreById,
 } = require("../controllers/storesController");
 
+const authMiddleware = require("../middlewares/authMiddleware");
+
 
 router.post(
   "/",
+  authMiddleware,
   upload.fields([
     {
       name: "coverImage",

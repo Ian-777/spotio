@@ -318,7 +318,7 @@ const createStore = async (req, res) => {
     // CREAR ESTABLECIMIENTO
     // =========================
 
-    const store =
+        const store =
       await storesModel.createStore({
 
         name:
@@ -383,6 +383,14 @@ const createStore = async (req, res) => {
 
         slug:
           baseSlug,
+
+
+        // =========================
+        // PROPIETARIO
+        // =========================
+
+        owner_user_id:
+          req.user.user_id,
 
       });
 

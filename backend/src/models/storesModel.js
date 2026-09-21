@@ -980,7 +980,7 @@ const createStore = async (data) => {
       storeResult.rows[0];
 
 
-    // =========================
+        // =========================
     // CREAR STORE PROFILE
     // =========================
 
@@ -1011,6 +1011,32 @@ const createStore = async (data) => {
         data.whatsapp || null,
         data.email || null,
         data.website || null,
+      ]
+    );
+
+
+    // =========================
+    // PROPIETARIO (OWNER)
+    // =========================
+
+    await client.query(
+      `
+        INSERT INTO store_users (
+          store_id,
+          user_id,
+          role
+        )
+
+        VALUES (
+          $1,
+          $2,
+          $3
+        );
+      `,
+      [
+        store.store_id,
+        data.owner_user_id,
+        "owner",
       ]
     );
 
