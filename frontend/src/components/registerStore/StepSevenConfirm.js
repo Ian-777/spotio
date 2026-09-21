@@ -122,325 +122,325 @@ export default function StepSevenConfirm() {
 
     async function handlePublish() {
 
-    try {
+        try {
 
-        if (!storeData.name?.trim()) {
+            if (!storeData.name?.trim()) {
 
-            Alert.alert(
-                "Información incompleta",
-                "El establecimiento debe tener un nombre."
-            );
+                Alert.alert(
+                    "Información incompleta",
+                    "El establecimiento debe tener un nombre."
+                );
 
-            return;
-        }
-
-        if (!storeData.city_id) {
-
-            Alert.alert(
-                "Información incompleta",
-                "Debes seleccionar una ciudad."
-            );
-
-            return;
-        }
-
-        if (!storeData.locality_id) {
-
-            Alert.alert(
-                "Información incompleta",
-                "Debes seleccionar una localidad."
-            );
-
-            return;
-        }
-
-        if (
-            !storeData.categories ||
-            storeData.categories.length === 0
-        ) {
-
-            Alert.alert(
-                "Categoría",
-                "Selecciona al menos una categoría."
-            );
-
-            return;
-        }
-
-        if (
-            !storeData.subcategories ||
-            storeData.subcategories.length === 0
-        ) {
-
-            Alert.alert(
-                "Subcategoría",
-                "Selecciona al menos una subcategoría."
-            );
-
-            return;
-        }
-
-
-        const formData = new FormData();
-
-
-        // =========================
-        // INFORMACIÓN BÁSICA
-        // =========================
-
-        formData.append(
-            "name",
-            storeData.name.trim()
-        );
-
-        formData.append(
-            "address",
-            storeData.address || ""
-        );
-
-
-        // =========================
-        // UBICACIÓN
-        // =========================
-
-        formData.append(
-            "city_id",
-            String(storeData.city_id)
-        );
-
-        formData.append(
-            "locality_id",
-            String(storeData.locality_id)
-        );
-
-        if (storeData.neighborhood_id) {
-
-            formData.append(
-                "neighborhood_id",
-                String(storeData.neighborhood_id)
-            );
-
-        } else {
-
-            formData.append(
-                "neighborhood_id",
-                ""
-            );
-
-        }
-
-        if (
-            storeData.latitude !== null &&
-            storeData.latitude !== undefined
-        ) {
-
-            formData.append(
-                "latitude",
-                String(storeData.latitude)
-            );
-
-        }
-
-        if (
-            storeData.longitude !== null &&
-            storeData.longitude !== undefined
-        ) {
-
-            formData.append(
-                "longitude",
-                String(storeData.longitude)
-            );
-
-        }
-
-
-        // =========================
-        // DESCRIPCIÓN
-        // =========================
-
-        formData.append(
-            "description",
-            storeData.description || ""
-        );
-
-
-        // =========================
-        // CONTACTO
-        // =========================
-
-        formData.append(
-            "phone",
-            storeData.phone || ""
-        );
-
-        formData.append(
-            "whatsapp",
-            storeData.whatsapp || ""
-        );
-
-        formData.append(
-            "email",
-            storeData.email || ""
-        );
-
-        formData.append(
-            "website",
-            storeData.website || ""
-        );
-
-
-        // =========================
-        // RELACIONES
-        // =========================
-
-        formData.append(
-            "categories",
-            JSON.stringify(
-                storeData.categories || []
-            )
-        );
-
-        formData.append(
-            "subcategories",
-            JSON.stringify(
-                storeData.subcategories || []
-            )
-        );
-
-        formData.append(
-            "tags",
-            JSON.stringify(
-                storeData.tags || []
-            )
-        );
-
-        formData.append(
-            "hours",
-            JSON.stringify(
-                storeData.hours || []
-            )
-        );
-
-
-        // =========================
-        // FOTO DE PORTADA
-        // =========================
-
-        if (storeData.coverImage) {
-
-            formData.append(
-                "coverImage",
-                {
-                    uri: storeData.coverImage,
-                    name: "cover.jpg",
-                    type: "image/jpeg",
-                }
-            );
-
-        }
-
-
-        // =========================
-        // GALERÍA
-        // =========================
-
-        if (
-            storeData.gallery &&
-            storeData.gallery.length > 0
-        ) {
-
-            storeData.gallery.forEach(
-                (uri, index) => {
-
-                    formData.append(
-                        "gallery",
-                        {
-                            uri,
-                            name: `gallery-${index}.jpg`,
-                            type: "image/jpeg",
-                        }
-                    );
-
-                }
-            );
-
-        }
-
-
-        console.log(
-            "📤 ENVIANDO ESTABLECIMIENTO..."
-        );
-
-        console.log(
-  "🚀 CREATE STORE URL:",
-  `${API_URL}/stores`
-);
-
-
-                const response = await fetch(
-            `${API_URL}/stores`,
-            {
-                method: "POST",
-
-                body: formData,
-
-                headers: {
-                    Accept: "application/json",
-                    Authorization: `Bearer ${userToken}`,
-                },
+                return;
             }
-        );
+
+            if (!storeData.city_id) {
+
+                Alert.alert(
+                    "Información incompleta",
+                    "Debes seleccionar una ciudad."
+                );
+
+                return;
+            }
+
+            if (!storeData.locality_id) {
+
+                Alert.alert(
+                    "Información incompleta",
+                    "Debes seleccionar una localidad."
+                );
+
+                return;
+            }
+
+            if (
+                !storeData.categories ||
+                storeData.categories.length === 0
+            ) {
+
+                Alert.alert(
+                    "Categoría",
+                    "Selecciona al menos una categoría."
+                );
+
+                return;
+            }
+
+            if (
+                !storeData.subcategories ||
+                storeData.subcategories.length === 0
+            ) {
+
+                Alert.alert(
+                    "Subcategoría",
+                    "Selecciona al menos una subcategoría."
+                );
+
+                return;
+            }
 
 
-        const data =
-            await response.json();
+            const formData = new FormData();
 
 
-        console.log(
-            "📥 RESPUESTA CREATE STORE:",
-            data
-        );
+            // =========================
+            // INFORMACIÓN BÁSICA
+            // =========================
+
+            formData.append(
+                "name",
+                storeData.name.trim()
+            );
+
+            formData.append(
+                "address",
+                storeData.address || ""
+            );
 
 
-        if (!response.ok) {
+            // =========================
+            // UBICACIÓN
+            // =========================
 
-            throw new Error(
-                data.message ||
+            formData.append(
+                "city_id",
+                String(storeData.city_id)
+            );
+
+            formData.append(
+                "locality_id",
+                String(storeData.locality_id)
+            );
+
+            if (storeData.neighborhood_id) {
+
+                formData.append(
+                    "neighborhood_id",
+                    String(storeData.neighborhood_id)
+                );
+
+            } else {
+
+                formData.append(
+                    "neighborhood_id",
+                    ""
+                );
+
+            }
+
+            if (
+                storeData.latitude !== null &&
+                storeData.latitude !== undefined
+            ) {
+
+                formData.append(
+                    "latitude",
+                    String(storeData.latitude)
+                );
+
+            }
+
+            if (
+                storeData.longitude !== null &&
+                storeData.longitude !== undefined
+            ) {
+
+                formData.append(
+                    "longitude",
+                    String(storeData.longitude)
+                );
+
+            }
+
+
+            // =========================
+            // DESCRIPCIÓN
+            // =========================
+
+            formData.append(
+                "description",
+                storeData.description || ""
+            );
+
+
+            // =========================
+            // CONTACTO
+            // =========================
+
+            formData.append(
+                "phone",
+                storeData.phone || ""
+            );
+
+            formData.append(
+                "whatsapp",
+                storeData.whatsapp || ""
+            );
+
+            formData.append(
+                "email",
+                storeData.email || ""
+            );
+
+            formData.append(
+                "website",
+                storeData.website || ""
+            );
+
+
+            // =========================
+            // RELACIONES
+            // =========================
+
+            formData.append(
+                "categories",
+                JSON.stringify(
+                    storeData.categories || []
+                )
+            );
+
+            formData.append(
+                "subcategories",
+                JSON.stringify(
+                    storeData.subcategories || []
+                )
+            );
+
+            formData.append(
+                "tags",
+                JSON.stringify(
+                    storeData.tags || []
+                )
+            );
+
+            formData.append(
+                "hours",
+                JSON.stringify(
+                    storeData.hours || []
+                )
+            );
+
+
+            // =========================
+            // FOTO DE PORTADA
+            // =========================
+
+            if (storeData.coverImage) {
+
+                formData.append(
+                    "coverImage",
+                    {
+                        uri: storeData.coverImage,
+                        name: "cover.jpg",
+                        type: "image/jpeg",
+                    }
+                );
+
+            }
+
+
+            // =========================
+            // GALERÍA
+            // =========================
+
+            if (
+                storeData.gallery &&
+                storeData.gallery.length > 0
+            ) {
+
+                storeData.gallery.forEach(
+                    (uri, index) => {
+
+                        formData.append(
+                            "gallery",
+                            {
+                                uri,
+                                name: `gallery-${index}.jpg`,
+                                type: "image/jpeg",
+                            }
+                        );
+
+                    }
+                );
+
+            }
+
+
+            console.log(
+                "📤 ENVIANDO ESTABLECIMIENTO..."
+            );
+
+            console.log(
+                "🚀 CREATE STORE URL:",
+                `${API_URL}/stores`
+            );
+
+
+            const response = await fetch(
+                `${API_URL}/stores`,
+                {
+                    method: "POST",
+
+                    body: formData,
+
+                    headers: {
+                        Accept: "application/json",
+                        Authorization: `Bearer ${userToken}`,
+                    },
+                }
+            );
+
+
+            const data =
+                await response.json();
+
+
+            console.log(
+                "📥 RESPUESTA CREATE STORE:",
+                data
+            );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    "No fue posible crear el establecimiento."
+                );
+
+            }
+
+
+            Alert.alert(
+                "¡Establecimiento creado!",
+                "Tu establecimiento fue registrado correctamente en Spotio."
+            );
+
+
+            console.log(
+                "✅ ESTABLECIMIENTO CREADO:",
+                data.store
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "❌ ERROR PUBLICANDO:",
+                error
+            );
+
+
+            Alert.alert(
+                "Error",
+                error.message ||
                 "No fue posible crear el establecimiento."
             );
 
         }
 
-
-        Alert.alert(
-            "¡Establecimiento creado!",
-            "Tu establecimiento fue registrado correctamente en Spotio."
-        );
-
-
-        console.log(
-            "✅ ESTABLECIMIENTO CREADO:",
-            data.store
-        );
-
-
-    } catch (error) {
-
-        console.error(
-            "❌ ERROR PUBLICANDO:",
-            error
-        );
-
-
-        Alert.alert(
-            "Error",
-            error.message ||
-            "No fue posible crear el establecimiento."
-        );
-
     }
-
-}
 
     function formatHours() {
 
