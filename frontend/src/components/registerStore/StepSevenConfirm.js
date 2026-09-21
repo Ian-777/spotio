@@ -21,6 +21,10 @@ import {
 } from "../../context/RegisterStoreContext";
 
 import {
+    AuthContext,
+} from "../../context/AuthContext";
+
+import {
     getCategories,
 } from "../../api/api";
 
@@ -34,6 +38,12 @@ export default function StepSevenConfirm() {
         storeData,
     } = useContext(
         RegisterStoreContext
+    );
+
+    const {
+        userToken,
+    } = useContext(
+        AuthContext
     );
 
     const [categories, setCategories] =
@@ -367,7 +377,7 @@ export default function StepSevenConfirm() {
 );
 
 
-        const response = await fetch(
+                const response = await fetch(
             `${API_URL}/stores`,
             {
                 method: "POST",
@@ -376,6 +386,7 @@ export default function StepSevenConfirm() {
 
                 headers: {
                     Accept: "application/json",
+                    Authorization: `Bearer ${userToken}`,
                 },
             }
         );
