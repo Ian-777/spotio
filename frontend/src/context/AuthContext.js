@@ -41,6 +41,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (token, userData) => {
     try {
+      console.log("🔥 TOKEN:", token);  //borrar al rato
       await AsyncStorage.setItem("token", token);
 
       await AsyncStorage.setItem(
