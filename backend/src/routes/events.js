@@ -6,11 +6,14 @@ const pool = require("../config/db");
 
 const upload = require("../config/multer");
 const authMiddleware = require("../middlewares/authMiddleware");
+const requireAdmin = require("../middlewares/requireAdmin");
 
 const {
   createEvent,
   updateEvent,
   deleteEvent,
+  getPendingEvents,
+  moderateEvent,
 } = require("../controllers/eventsController");
 
 
@@ -124,6 +127,22 @@ router.delete(
   "/:event_id",
   authMiddleware,
   deleteEvent
+);
+
+
+router.get(
+  "/pending",
+  authMiddleware,
+  requireAdmin,
+  getPendingEvents
+);
+
+
+router.put(
+  "/:event_id/moderate",
+  authMiddleware,
+  requireAdmin,
+  moderateEvent
 );
 
 

@@ -393,8 +393,98 @@ const deleteEvent = async (req, res) => {
   }
 };
 
+
+const getPendingEvents = async (req, res) => {
+  try {
+
+    const events =
+      await eventsModel.getPendingEvents();
+
+    res.json(events);
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR getPendingEvents:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al obtener eventos pendientes.",
+    });
+
+  }
+};
+
+
+const moderateEvent = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const { status } = req.body;
+
+
+    if (
+      !status ||
+      !["approved", "rejected"].includes(status)
+    ) {
+      return res.status(400).json({
+        message:
+          "El estado debe ser 'approved' o 'rejected'.",
+      });
+    }
+
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message:
+          "Evento no encontrado.",
+      });
+    }
+
+
+    const updatedEvent =
+      await eventsModel.updateEventStatus(
+        Number(event_id),
+        status
+      );
+
+
+    res.json({
+      message:
+        status === "approved"
+          ? "Evento aprobado correctamente."
+          : "Evento rechazado correctamente.",
+      event: updatedEvent,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR moderateEvent:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al moderar el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
   deleteEvent,
+  getPendingEvents,
+  moderateEvent,
 };
