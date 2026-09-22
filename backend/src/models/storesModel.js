@@ -1339,10 +1339,36 @@ const getStoresByUser = async (user_id) => {
 };
 
 
+const getUserRoleInStore = async (store_id, user_id) => {
+
+  const query = `
+
+    SELECT role
+    FROM store_users
+    WHERE store_id = $1
+      AND user_id = $2
+
+  `;
+
+  const result = await pool.query(
+    query,
+    [store_id, user_id]
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0].role;
+
+};
+
+
 module.exports = {
   searchStores,
   getStoreById,
   getStoreBySlug,
   createStore,
   getStoresByUser,
+  getUserRoleInStore,
 };
