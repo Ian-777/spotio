@@ -13,6 +13,7 @@ const {
   uploadStoreCoverImage,
   uploadStoreGalleryImages,
   deleteStorePhoto,
+  updateStoreSocialLinks,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -94,6 +95,14 @@ router.delete(
   authMiddleware,
   requireStoreRole(["owner"]),
   deleteStorePhoto
+);
+
+
+router.put(
+  "/:store_id/social-links",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  updateStoreSocialLinks
 );
 
 

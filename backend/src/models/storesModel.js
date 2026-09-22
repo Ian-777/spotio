@@ -1665,6 +1665,75 @@ const deleteStoreImageById = async (image_id) => {
 
 };
 
+//EDITAR REDES SOCIALES DE LA TIENDA
+const replaceStoreSocialLinks = async (store_id, socialLinks) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    await client.query(
+      `
+        DELETE FROM store_social_links
+        WHERE store_id = $1;
+      `,
+      [store_id]
+    );
+
+    if (
+      Array.isArray(socialLinks) &&
+      socialLinks.length > 0
+    ) {
+
+      for (const link of socialLinks) {
+
+        if (!link.platform || !link.url) {
+          continue;
+        }
+
+        await client.query(
+          `
+            INSERT INTO store_social_links (
+              store_id,
+              platform,
+              url
+            )
+
+            VALUES (
+              $1,
+              $2,
+              $3
+            );
+          `,
+          [
+            store_id,
+            link.platform,
+            link.url,
+          ]
+        );
+
+      }
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1679,4 +1748,5 @@ module.exports = {
   addGalleryImages,
   getImageById,
   deleteStoreImageById,
+  replaceStoreSocialLinks,
 };

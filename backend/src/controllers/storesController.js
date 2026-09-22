@@ -808,6 +808,62 @@ const deleteStorePhoto = async (req, res) => {
   }
 };
 
+//EDITAR REDES
+const updateStoreSocialLinks = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const { social_links } = req.body;
+
+    const parsedLinks =
+      typeof social_links === "string"
+        ? JSON.parse(social_links)
+        : social_links || [];
+
+
+    if (!Array.isArray(parsedLinks)) {
+      return res.status(400).json({
+        message:
+          "El formato de redes sociales no es válido.",
+      });
+    }
+
+
+    await storesModel.replaceStoreSocialLinks(
+      Number(store_id),
+      parsedLinks
+    );
+
+
+    const store =
+      await storesModel.getStoreById(
+        Number(store_id)
+      );
+
+
+    res.json({
+      message:
+        "Redes sociales actualizadas correctamente.",
+      social_links: store.social_links,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error updateStoreSocialLinks:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar redes sociales.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -818,4 +874,5 @@ module.exports = {
   uploadStoreCoverImage,
   uploadStoreGalleryImages,
   deleteStorePhoto,
+  updateStoreSocialLinks,
 };
