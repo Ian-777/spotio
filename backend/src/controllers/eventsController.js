@@ -1,6 +1,61 @@
 const eventsModel = require("../models/eventsModel");
 const storesModel = require("../models/storesModel");
 
+const fs = require("fs");
+const path = require("path");
+
+
+const deleteFileIfExists = (imageUrl) => {
+
+  if (!imageUrl) {
+    return;
+  }
+
+  const filename = path.basename(imageUrl);
+
+  const filePath = path.join(
+    __dirname,
+    "../uploads",
+    filename
+  );
+
+  fs.unlink(filePath, (error) => {
+    if (error) {
+      console.log(
+        "No se pudo eliminar archivo físico:",
+        filePath,
+        error.message
+      );
+    }
+  });
+
+};
+
+
+const canManageEvent = async (event, user_id) => {
+
+  if (event.created_by === user_id) {
+    return true;
+  }
+
+  if (event.store_id) {
+
+    const role =
+      await storesModel.getUserRoleInStore(
+        event.store_id,
+        user_id
+      );
+
+    if (role) {
+      return true;
+    }
+
+  }
+
+  return false;
+
+};
+
 const createEvent = async (req, res) => {
   try {
 
@@ -146,6 +201,200 @@ const createEvent = async (req, res) => {
   }
 };
 
+const updateEvent = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message:
+          "Evento no encontrado.",
+      });
+    }
+
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para editar este evento.",
+      });
+    }
+
+
+    const {
+      name,
+      description,
+      start_date,
+      start_time,
+      end_date,
+      end_time,
+      address,
+      city_id,
+      locality_id,
+      neighborhood_id,
+      latitude,
+      longitude,
+      event_type_id,
+    } = req.body;
+
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        message:
+          "El nombre del evento es obligatorio.",
+      });
+    }
+
+    if (!start_date) {
+      return res.status(400).json({
+        message:
+          "La fecha de inicio es obligatoria.",
+      });
+    }
+
+    if (!event_type_id) {
+      return res.status(400).json({
+        message:
+          "El tipo de evento es obligatorio.",
+      });
+    }
+
+
+    let image_url = existingEvent.image_url;
+
+    if (req.file) {
+      image_url = `/uploads/${req.file.filename}`;
+    }
+
+
+    const updatedEvent =
+      await eventsModel.updateEvent(
+        Number(event_id),
+        {
+          name: name.trim(),
+          description,
+          image_url,
+          start_date,
+          start_time,
+          end_date,
+          end_time,
+          address,
+          city_id: city_id ? Number(city_id) : null,
+          locality_id: locality_id ? Number(locality_id) : null,
+          neighborhood_id: neighborhood_id ? Number(neighborhood_id) : null,
+          latitude: latitude ? Number(latitude) : null,
+          longitude: longitude ? Number(longitude) : null,
+          event_type_id: Number(event_type_id),
+        }
+      );
+
+
+    if (
+      req.file &&
+      existingEvent.image_url
+    ) {
+      deleteFileIfExists(existingEvent.image_url);
+    }
+
+
+    res.json({
+      message:
+        "Evento actualizado correctamente.",
+      event: updatedEvent,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR updateEvent:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar el evento.",
+    });
+
+  }
+};
+
+
+const deleteEvent = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message:
+          "Evento no encontrado.",
+      });
+    }
+
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para eliminar este evento.",
+      });
+    }
+
+
+    const deletedImageUrl =
+      await eventsModel.deleteEventById(
+        Number(event_id)
+      );
+
+    deleteFileIfExists(deletedImageUrl);
+
+
+    res.json({
+      message:
+        "Evento eliminado correctamente.",
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR deleteEvent:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al eliminar el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
+  updateEvent,
+  deleteEvent,
 };

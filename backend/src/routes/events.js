@@ -9,6 +9,8 @@ const authMiddleware = require("../middlewares/authMiddleware");
 
 const {
   createEvent,
+  updateEvent,
+  deleteEvent,
 } = require("../controllers/eventsController");
 
 
@@ -107,6 +109,21 @@ router.post(
   authMiddleware,
   upload.single("image"),
   createEvent
+);
+
+
+router.put(
+  "/:event_id",
+  authMiddleware,
+  upload.single("image"),
+  updateEvent
+);
+
+
+router.delete(
+  "/:event_id",
+  authMiddleware,
+  deleteEvent
 );
 
 
