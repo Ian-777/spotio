@@ -4,6 +4,13 @@ const router = express.Router();
 
 const pool = require("../config/db");
 
+const upload = require("../config/multer");
+const authMiddleware = require("../middlewares/authMiddleware");
+
+const {
+  createEvent,
+} = require("../controllers/eventsController");
+
 
 // =====================================================
 // GET /events
@@ -91,6 +98,14 @@ router.get("/", async (req, res) => {
   }
 
 });
+
+
+router.post(
+  "/",
+  authMiddleware,
+  upload.single("image"),
+  createEvent
+);
 
 
 module.exports = router;
