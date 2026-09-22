@@ -57,7 +57,7 @@ router.get("/", async (req, res) => {
         e.created_at,
         e.updated_at
 
-      FROM events e
+            FROM events e
 
       LEFT JOIN cities c
         ON e.city_id = c.city_id
@@ -73,6 +73,8 @@ router.get("/", async (req, res) => {
 
       INNER JOIN event_types et
         ON e.event_type_id = et.event_type_id
+
+      WHERE e.status = 'approved'
 
       ORDER BY
         e.start_date ASC,
