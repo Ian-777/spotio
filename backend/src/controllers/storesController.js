@@ -539,10 +539,66 @@ const updateStore = async (req, res) => {
   }
 };
 
+const updateStoreHours = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const { hours } = req.body;
+
+    const parsedHours =
+      typeof hours === "string"
+        ? JSON.parse(hours)
+        : hours || [];
+
+
+    if (!Array.isArray(parsedHours)) {
+      return res.status(400).json({
+        message:
+          "El formato de horarios no es válido.",
+      });
+    }
+
+
+    await storesModel.replaceStoreHours(
+      Number(store_id),
+      parsedHours
+    );
+
+
+    const store =
+      await storesModel.getStoreById(
+        Number(store_id)
+      );
+
+
+    res.json({
+      message:
+        "Horarios actualizados correctamente.",
+      hours: store.hours,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error updateStoreHours:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar horarios.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
   createStore,
   getMyStores,
   updateStore,
+  updateStoreHours,
 };

@@ -1424,6 +1424,73 @@ const updateStoreBasicInfo = async (store_id, data) => {
   }
 };
 
+const replaceStoreHours = async (store_id, hours) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    await client.query(
+      `
+        DELETE FROM store_hours
+        WHERE store_id = $1;
+      `,
+      [store_id]
+    );
+
+    if (Array.isArray(hours) && hours.length > 0) {
+
+      for (const hour of hours) {
+
+        await client.query(
+          `
+            INSERT INTO store_hours (
+              store_id,
+              day_of_week,
+              open_time,
+              close_time,
+              is_closed
+            )
+
+            VALUES (
+              $1,
+              $2,
+              $3,
+              $4,
+              $5
+            );
+          `,
+          [
+            store_id,
+            hour.day_id,
+            hour.enabled ? hour.open : null,
+            hour.enabled ? hour.close : null,
+            !hour.enabled,
+          ]
+        );
+
+      }
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
 
 module.exports = {
   searchStores,
@@ -1433,4 +1500,5 @@ module.exports = {
   getStoresByUser,
   getUserRoleInStore,
   updateStoreBasicInfo,
+  replaceStoreHours,
 };

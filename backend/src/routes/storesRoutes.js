@@ -9,6 +9,7 @@ const {
   getStoreById,
   getMyStores,
   updateStore,
+  updateStoreHours,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -56,6 +57,14 @@ router.put(
   authMiddleware,
   requireStoreRole(["owner"]),
   updateStore
+);
+
+
+router.put(
+  "/:store_id/hours",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  updateStoreHours
 );
 
 
