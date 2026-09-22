@@ -1364,6 +1364,67 @@ const getUserRoleInStore = async (store_id, user_id) => {
 };
 
 
+const updateStoreBasicInfo = async (store_id, data) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    await client.query(
+      `
+        UPDATE stores
+        SET
+          name = $1,
+          address = $2
+        WHERE store_id = $3;
+      `,
+      [
+        data.name,
+        data.address || null,
+        store_id,
+      ]
+    );
+
+    await client.query(
+      `
+        UPDATE store_profiles
+        SET
+          description = $1,
+          phone = $2,
+          whatsapp = $3,
+          email = $4,
+          website = $5
+        WHERE store_id = $6;
+      `,
+      [
+        data.description || null,
+        data.phone || null,
+        data.whatsapp || null,
+        data.email || null,
+        data.website || null,
+        store_id,
+      ]
+    );
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1371,4 +1432,5 @@ module.exports = {
   createStore,
   getStoresByUser,
   getUserRoleInStore,
+  updateStoreBasicInfo,
 };

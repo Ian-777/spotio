@@ -455,9 +455,94 @@ const getMyStores = async (req, res) => {
   }
 };
 
+const updateStore = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const {
+      name,
+      address,
+      description,
+      phone,
+      whatsapp,
+      email,
+      website,
+    } = req.body;
+
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        message:
+          "El nombre del establecimiento es obligatorio.",
+      });
+    }
+
+
+    await storesModel.updateStoreBasicInfo(
+      Number(store_id),
+      {
+        name: name.trim(),
+        address,
+        description,
+        phone,
+        whatsapp,
+        email,
+        website,
+      }
+    );
+
+
+    const store =
+      await storesModel.getStoreById(
+        Number(store_id)
+      );
+
+    store.status = getStoreStatus(store.hours);
+
+    store.whatsapp_link =
+      store.whatsapp
+        ? `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
+        : null;
+
+    store.price_label =
+      store.price_level === 1
+        ? "$"
+        : store.price_level === 2
+          ? "$$"
+          : store.price_level === 3
+            ? "$$$"
+            : store.price_level === 4
+              ? "$$$$"
+              : null;
+
+
+    res.json({
+      message:
+        "Establecimiento actualizado correctamente.",
+      store,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error updateStore:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar establecimiento.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
   createStore,
   getMyStores,
+  updateStore,
 };
