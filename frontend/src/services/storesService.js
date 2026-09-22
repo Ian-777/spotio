@@ -61,3 +61,22 @@ export async function getSubcategories(
 
   return await response.json();
 }
+
+export async function getMyStores(token) {
+  const response = await fetch(
+    `${API_URL}/stores/mine`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "No se pudieron obtener tus establecimientos."
+    );
+  }
+
+  return await response.json();
+}

@@ -40,6 +40,7 @@ import FavoritesScreen from "../screens/FavoritesScreen";
 import StoreDetailsScreen from "../screens/StoreDetailsScreen";
 import RegisterStoreScreen from "../screens/RegisterStoreScreen";
 import ProfileScreen from "../screens/ProfileScreen";
+import MyStoresScreen from "../screens/MyStoresScreen";
 
 
 const Stack =
@@ -390,6 +391,18 @@ export default function AppNavigator() {
 
                 headerShown:
                   false,
+              }}
+            />
+
+
+            <Stack.Screen
+              name="MyStores"
+              component={
+                MyStoresScreen
+              }
+              options={{
+                title:
+                  "Mis establecimientos",
               }}
             />
 

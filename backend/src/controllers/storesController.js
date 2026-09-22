@@ -318,7 +318,7 @@ const createStore = async (req, res) => {
     // CREAR ESTABLECIMIENTO
     // =========================
 
-        const store =
+    const store =
       await storesModel.createStore({
 
         name:

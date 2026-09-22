@@ -42,3 +42,16 @@ oz@gmail.com
 
 ian.fer@gmail.com
 123456789
+
+
+
+
+
+
+
+
+
+Nota: fíjate que este servicio usa ${API_URL}/api/cities, etc. — con prefijo /api. Pero storesRoutes está montado en /stores sin ese prefijo (lo vimos desde el análisis inicial). Por eso aquí uso ${API_URL}/stores/mine, sin /api, igual que hace StepSevenConfirm.js con ${API_URL}/stores. Es la inconsistencia que ya señalé al principio — no la corrijo ahora porque no es parte de esta tarea, solo la respeto para que la llamada funcione.
+
+
+Editar, horarios, fotos, redes sociales, eventos, y gestión de administradores — todas estas acciones necesitan responder la misma pregunta antes de ejecutar nada: "¿el usuario autenticado tiene permiso sobre este store_id concreto?". Hoy authMiddleware solo verifica quién es el usuario (req.user.user_id), pero no verifica si tiene derecho a tocar un establecimiento específico. Sin esa pieza, cualquier usuario logueado podría editar el establecimiento de otro con solo cambiar el store_id en la URL — el mismo tipo de hueco que ya detectamos (y dejamos intacto, por no ser parte del alcance) en favoritesRoutes.

@@ -177,6 +177,70 @@ export default function ProfileScreen({
           </TouchableOpacity>
 
 
+          {/* MIS ESTABLECIMIENTOS */}
+
+          <TouchableOpacity
+            style={styles.option}
+            activeOpacity={0.8}
+            onPress={() =>
+              navigation.navigate(
+                "MyStores"
+              )
+            }
+          >
+
+            <View
+              style={[
+                styles.iconBox,
+                {
+                  backgroundColor:
+                    "rgba(124,58,237,0.12)",
+                },
+              ]}
+            >
+
+              <Ionicons
+                name="business-outline"
+                size={22}
+                color={
+                  ACCENT_COLOR
+                }
+              />
+
+            </View>
+
+
+            <View
+              style={styles.optionContent}
+            >
+
+              <Text
+                style={styles.optionTitle}
+              >
+                Mis establecimientos
+              </Text>
+
+              <Text
+                style={styles.optionSubtitle}
+              >
+                Administra tus lugares en Spotio
+              </Text>
+
+            </View>
+
+
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color="#666"
+            />
+
+          </TouchableOpacity>
+
+
+          
+
+
           {/* REGISTRAR ESTABLECIMIENTO */}
 
           <TouchableOpacity
