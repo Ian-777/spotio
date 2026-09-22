@@ -1734,6 +1734,93 @@ const replaceStoreSocialLinks = async (store_id, socialLinks) => {
   }
 };
 
+//GESTION DE ROLES DE USUARIOS EN LA TIENDA
+const getStoreUsers = async (store_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        su.role,
+        su.created_at
+      FROM store_users su
+      JOIN users u
+        ON su.user_id = u.user_id
+      WHERE su.store_id = $1
+      ORDER BY
+        CASE su.role
+          WHEN 'owner' THEN 1
+          WHEN 'manager' THEN 2
+          WHEN 'editor' THEN 3
+        END,
+        u.name;
+    `,
+    [store_id]
+  );
+
+  return result.rows;
+
+};
+
+
+const addStoreUser = async (store_id, user_id, role) => {
+
+  await pool.query(
+    `
+      INSERT INTO store_users (
+        store_id,
+        user_id,
+        role
+      )
+
+      VALUES (
+        $1,
+        $2,
+        $3
+      );
+    `,
+    [store_id, user_id, role]
+  );
+
+};
+
+
+const updateStoreUserRole = async (store_id, user_id, role) => {
+
+  const result = await pool.query(
+    `
+      UPDATE store_users
+      SET role = $1
+      WHERE store_id = $2
+        AND user_id = $3
+      RETURNING *;
+    `,
+    [role, store_id, user_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const removeStoreUser = async (store_id, user_id) => {
+
+  const result = await pool.query(
+    `
+      DELETE FROM store_users
+      WHERE store_id = $1
+        AND user_id = $2
+      RETURNING *;
+    `,
+    [store_id, user_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1749,4 +1836,8 @@ module.exports = {
   getImageById,
   deleteStoreImageById,
   replaceStoreSocialLinks,
+  getStoreUsers,
+  addStoreUser,
+  updateStoreUserRole,
+  removeStoreUser,
 };

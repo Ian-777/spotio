@@ -14,6 +14,10 @@ const {
   uploadStoreGalleryImages,
   deleteStorePhoto,
   updateStoreSocialLinks,
+  listStoreAdmins,
+  addStoreAdmin,
+  updateStoreAdminRole,
+  removeStoreAdmin,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -103,6 +107,38 @@ router.put(
   authMiddleware,
   requireStoreRole(["owner"]),
   updateStoreSocialLinks
+);
+
+
+router.get(
+  "/:store_id/admins",
+  authMiddleware,
+  requireStoreRole(["owner", "manager", "editor"]),
+  listStoreAdmins
+);
+
+
+router.post(
+  "/:store_id/admins",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  addStoreAdmin
+);
+
+
+router.put(
+  "/:store_id/admins/:user_id",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  updateStoreAdminRole
+);
+
+
+router.delete(
+  "/:store_id/admins/:user_id",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  removeStoreAdmin
 );
 
 

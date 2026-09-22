@@ -1,4 +1,5 @@
 const storesModel = require("../models/storesModel");
+const usersModel = require("../models/usersModel");
 const {
   getStoreStatus
 } = require("../utils/hoursUtils");
@@ -864,6 +865,244 @@ const updateStoreSocialLinks = async (req, res) => {
   }
 };
 
+//gestion de roles de usuarios del establecimiento
+const listStoreAdmins = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const admins =
+      await storesModel.getStoreUsers(
+        Number(store_id)
+      );
+
+    res.json(admins);
+
+
+  } catch (error) {
+
+    console.error(
+      "Error listStoreAdmins:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al obtener los administradores.",
+    });
+
+  }
+};
+
+
+const addStoreAdmin = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const { email, role } = req.body;
+
+
+    if (!email || !email.trim()) {
+      return res.status(400).json({
+        message:
+          "El correo es obligatorio.",
+      });
+    }
+
+    if (!["manager", "editor"].includes(role)) {
+      return res.status(400).json({
+        message:
+          "El rol debe ser 'manager' o 'editor'.",
+      });
+    }
+
+
+    const user =
+      await usersModel.findUserByEmail(
+        email.trim()
+      );
+
+    if (!user) {
+      return res.status(404).json({
+        message:
+          "No existe ningún usuario registrado con ese correo.",
+      });
+    }
+
+
+    const existingRole =
+      await storesModel.getUserRoleInStore(
+        Number(store_id),
+        user.user_id
+      );
+
+    if (existingRole) {
+      return res.status(400).json({
+        message:
+          "Este usuario ya tiene un rol asignado en este establecimiento.",
+      });
+    }
+
+
+    await storesModel.addStoreUser(
+      Number(store_id),
+      user.user_id,
+      role
+    );
+
+
+    const admins =
+      await storesModel.getStoreUsers(
+        Number(store_id)
+      );
+
+
+    res.status(201).json({
+      message:
+        "Administrador agregado correctamente.",
+      admins,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error addStoreAdmin:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al agregar administrador.",
+    });
+
+  }
+};
+
+
+const updateStoreAdminRole = async (req, res) => {
+  try {
+
+    const { store_id, user_id } = req.params;
+
+    const { role } = req.body;
+
+
+    if (!["manager", "editor"].includes(role)) {
+      return res.status(400).json({
+        message:
+          "El rol debe ser 'manager' o 'editor'.",
+      });
+    }
+
+
+    const currentRole =
+      await storesModel.getUserRoleInStore(
+        Number(store_id),
+        Number(user_id)
+      );
+
+    if (!currentRole) {
+      return res.status(404).json({
+        message:
+          "Ese usuario no administra este establecimiento.",
+      });
+    }
+
+    if (currentRole === "owner") {
+      return res.status(400).json({
+        message:
+          "No puedes cambiar el rol del propietario.",
+      });
+    }
+
+
+    const updated =
+      await storesModel.updateStoreUserRole(
+        Number(store_id),
+        Number(user_id),
+        role
+      );
+
+
+    res.json({
+      message:
+        "Rol actualizado correctamente.",
+      admin: updated,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error updateStoreAdminRole:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar el rol.",
+    });
+
+  }
+};
+
+
+const removeStoreAdmin = async (req, res) => {
+  try {
+
+    const { store_id, user_id } = req.params;
+
+
+    const currentRole =
+      await storesModel.getUserRoleInStore(
+        Number(store_id),
+        Number(user_id)
+      );
+
+    if (!currentRole) {
+      return res.status(404).json({
+        message:
+          "Ese usuario no administra este establecimiento.",
+      });
+    }
+
+    if (currentRole === "owner") {
+      return res.status(400).json({
+        message:
+          "No puedes eliminar al propietario del establecimiento.",
+      });
+    }
+
+
+    await storesModel.removeStoreUser(
+      Number(store_id),
+      Number(user_id)
+    );
+
+
+    res.json({
+      message:
+        "Administrador eliminado correctamente.",
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error removeStoreAdmin:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al eliminar administrador.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -875,4 +1114,8 @@ module.exports = {
   uploadStoreGalleryImages,
   deleteStorePhoto,
   updateStoreSocialLinks,
+  listStoreAdmins,
+  addStoreAdmin,
+  updateStoreAdminRole,
+  removeStoreAdmin,
 };
