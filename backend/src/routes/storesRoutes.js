@@ -10,6 +10,9 @@ const {
   getMyStores,
   updateStore,
   updateStoreHours,
+  uploadStoreCoverImage,
+  uploadStoreGalleryImages,
+  deleteStorePhoto,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -65,6 +68,32 @@ router.put(
   authMiddleware,
   requireStoreRole(["owner"]),
   updateStoreHours
+);
+
+
+router.post(
+  "/:store_id/photos/cover",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  upload.single("coverImage"),
+  uploadStoreCoverImage
+);
+
+
+router.post(
+  "/:store_id/photos/gallery",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  upload.array("gallery", 6),
+  uploadStoreGalleryImages
+);
+
+
+router.delete(
+  "/:store_id/photos/:image_id",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  deleteStorePhoto
 );
 
 

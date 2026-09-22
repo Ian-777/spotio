@@ -3,6 +3,38 @@ const {
   getStoreStatus
 } = require("../utils/hoursUtils");
 
+const fs = require("fs");
+const path = require("path");
+
+const MAX_GALLERY_PHOTOS = 6;
+
+
+const deleteFileIfExists = (imageUrl) => {
+
+  if (!imageUrl) {
+    return;
+  }
+
+  const filename = path.basename(imageUrl);
+
+  const filePath = path.join(
+    __dirname,
+    "../uploads",
+    filename
+  );
+
+  fs.unlink(filePath, (error) => {
+    if (error) {
+      console.log(
+        "No se pudo eliminar archivo físico:",
+        filePath,
+        error.message
+      );
+    }
+  });
+
+};
+
 
 const createSlug = (name) => {
   return name
@@ -594,6 +626,188 @@ const updateStoreHours = async (req, res) => {
   }
 };
 
+const uploadStoreCoverImage = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    if (!req.file) {
+      return res.status(400).json({
+        message:
+          "Debes enviar una imagen de portada.",
+      });
+    }
+
+
+    const oldImageUrl =
+      await storesModel.replaceStoreCoverImage(
+        Number(store_id),
+        req.file
+      );
+
+
+    deleteFileIfExists(oldImageUrl);
+
+
+    res.json({
+      message:
+        "Foto de portada actualizada correctamente.",
+      coverImage: `/uploads/${req.file.filename}`,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error uploadStoreCoverImage:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar la foto de portada.",
+    });
+
+  }
+};
+
+
+const uploadStoreGalleryImages = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        message:
+          "Debes enviar al menos una imagen.",
+      });
+    }
+
+
+    const currentCount =
+      await storesModel.getGalleryImagesCount(
+        Number(store_id)
+      );
+
+
+    if (
+      currentCount + req.files.length >
+      MAX_GALLERY_PHOTOS
+    ) {
+
+      // Multer ya escribió los archivos en disco;
+      // como rechazamos la operación, hay que
+      // limpiarlos para no dejar huérfanos.
+
+      req.files.forEach((file) => {
+        deleteFileIfExists(
+          `/uploads/${file.filename}`
+        );
+      });
+
+      return res.status(400).json({
+        message: `Puedes agregar hasta ${MAX_GALLERY_PHOTOS} fotos en total. Actualmente tienes ${currentCount}.`,
+      });
+
+    }
+
+
+    await storesModel.addGalleryImages(
+      Number(store_id),
+      req.files
+    );
+
+
+    const store =
+      await storesModel.getStoreById(
+        Number(store_id)
+      );
+
+
+    res.json({
+      message:
+        "Fotos agregadas correctamente.",
+      images: store.images,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error uploadStoreGalleryImages:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al agregar fotos a la galería.",
+    });
+
+  }
+};
+
+
+const deleteStorePhoto = async (req, res) => {
+  try {
+
+    const { store_id, image_id } = req.params;
+
+    const image =
+      await storesModel.getImageById(
+        Number(image_id)
+      );
+
+
+    if (
+      !image ||
+      image.store_id !== Number(store_id)
+    ) {
+      return res.status(404).json({
+        message:
+          "Imagen no encontrada.",
+      });
+    }
+
+
+    if (image.image_type === "cover") {
+      return res.status(400).json({
+        message:
+          "No puedes eliminar la portada. Sube una nueva foto de portada para reemplazarla.",
+      });
+    }
+
+
+    const deletedImageUrl =
+      await storesModel.deleteStoreImageById(
+        Number(image_id)
+      );
+
+
+    deleteFileIfExists(deletedImageUrl);
+
+
+    res.json({
+      message:
+        "Imagen eliminada correctamente.",
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error deleteStorePhoto:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al eliminar la imagen.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -601,4 +815,7 @@ module.exports = {
   getMyStores,
   updateStore,
   updateStoreHours,
+  uploadStoreCoverImage,
+  uploadStoreGalleryImages,
+  deleteStorePhoto,
 };

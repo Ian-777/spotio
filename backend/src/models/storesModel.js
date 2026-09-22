@@ -1491,6 +1491,179 @@ const replaceStoreHours = async (store_id, hours) => {
   }
 };
 
+//EDITAR IMAGENES DE LA TIENDA
+const replaceStoreCoverImage = async (store_id, coverImage) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    const oldCoverResult = await client.query(
+      `
+        SELECT image_url
+        FROM store_images
+        WHERE store_id = $1
+          AND image_type = 'cover';
+      `,
+      [store_id]
+    );
+
+    await client.query(
+      `
+        DELETE FROM store_images
+        WHERE store_id = $1
+          AND image_type = 'cover';
+      `,
+      [store_id]
+    );
+
+    await client.query(
+      `
+        INSERT INTO store_images (
+          store_id,
+          image_url,
+          image_type,
+          is_primary
+        )
+
+        VALUES (
+          $1,
+          $2,
+          'cover',
+          true
+        );
+      `,
+      [
+        store_id,
+        `/uploads/${coverImage.filename}`,
+      ]
+    );
+
+    await client.query("COMMIT");
+
+    return oldCoverResult.rows[0]
+      ? oldCoverResult.rows[0].image_url
+      : null;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
+
+const getGalleryImagesCount = async (store_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT COUNT(*)::int AS count
+      FROM store_images
+      WHERE store_id = $1
+        AND image_type = 'gallery';
+    `,
+    [store_id]
+  );
+
+  return result.rows[0].count;
+
+};
+
+
+const addGalleryImages = async (store_id, images) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    for (const image of images) {
+
+      await client.query(
+        `
+          INSERT INTO store_images (
+            store_id,
+            image_url,
+            image_type,
+            is_primary
+          )
+
+          VALUES (
+            $1,
+            $2,
+            'gallery',
+            false
+          );
+        `,
+        [
+          store_id,
+          `/uploads/${image.filename}`,
+        ]
+      );
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
+
+const getImageById = async (image_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT
+        image_id,
+        store_id,
+        image_url,
+        image_type
+      FROM store_images
+      WHERE image_id = $1;
+    `,
+    [image_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const deleteStoreImageById = async (image_id) => {
+
+  const result = await pool.query(
+    `
+      DELETE FROM store_images
+      WHERE image_id = $1
+      RETURNING image_url;
+    `,
+    [image_id]
+  );
+
+  return result.rows[0]
+    ? result.rows[0].image_url
+    : null;
+
+};
 
 module.exports = {
   searchStores,
@@ -1501,4 +1674,9 @@ module.exports = {
   getUserRoleInStore,
   updateStoreBasicInfo,
   replaceStoreHours,
+  replaceStoreCoverImage,
+  getGalleryImagesCount,
+  addGalleryImages,
+  getImageById,
+  deleteStoreImageById,
 };
