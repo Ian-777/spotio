@@ -7,6 +7,7 @@ const {
   createStore,
   searchStores,
   getStoreById,
+  getMyStores,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -32,6 +33,13 @@ router.post(
 router.get(
   "/search",
   searchStores
+);
+
+
+router.get(
+  "/mine",
+  authMiddleware,
+  getMyStores
 );
 
 

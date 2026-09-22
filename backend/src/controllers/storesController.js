@@ -430,8 +430,34 @@ const createStore = async (req, res) => {
 };
 
 
+const getMyStores = async (req, res) => {
+  try {
+
+    const stores =
+      await storesModel.getStoresByUser(
+        req.user.user_id
+      );
+
+    res.json(stores);
+
+  } catch (error) {
+
+    console.error(
+      "Error getMyStores:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al obtener tus establecimientos",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
-  createStore
+  createStore,
+  getMyStores,
 };

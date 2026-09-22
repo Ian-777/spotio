@@ -1287,10 +1287,62 @@ const createStore = async (data) => {
   }
 };
 
+const getStoresByUser = async (user_id) => {
+
+  const query = `
+
+    SELECT
+
+      s.store_id,
+      s.name,
+      s.address,
+      s.slug,
+
+      su.role,
+
+      c.name AS city_name,
+
+      l.name AS locality_name,
+
+      (
+        SELECT image_url
+        FROM store_images
+        WHERE store_id = s.store_id
+          AND is_primary = true
+        LIMIT 1
+      ) AS cover_image
+
+    FROM store_users su
+
+    JOIN stores s
+      ON su.store_id = s.store_id
+
+    JOIN cities c
+      ON s.city_id = c.city_id
+
+    JOIN localities l
+      ON s.locality_id = l.locality_id
+
+    WHERE su.user_id = $1
+
+    ORDER BY s.name
+
+  `;
+
+  const result = await pool.query(
+    query,
+    [user_id]
+  );
+
+  return result.rows;
+
+};
+
 
 module.exports = {
   searchStores,
   getStoreById,
   getStoreBySlug,
   createStore,
+  getStoresByUser,
 };
