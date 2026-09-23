@@ -66,6 +66,11 @@ function MainTabs() {
 
         headerShown: false,
 
+        sceneStyle: {
+          paddingBottom: 12,
+          backgroundColor: "#0D0D0D",
+        },
+
         tabBarStyle: {
           position: "absolute",
 
