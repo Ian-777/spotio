@@ -23,6 +23,7 @@ import PrimaryButton from "../components/common/PrimaryButton";
 import HoursSection from "../components/storeAdmin/HoursSection";
 import PhotosSection from "../components/storeAdmin/PhotosSection";
 import SocialLinksSection from "../components/storeAdmin/SocialLinksSection";
+import TeamSection from "../components/storeAdmin/TeamSection";
 
 import {
     getStoreById,
@@ -43,7 +44,7 @@ export default function StoreAdminScreen({ route }) {
 
     const { store_id } = route.params;
 
-    const { userToken } = useContext(AuthContext);
+      const { userToken, user } = useContext(AuthContext);
 
     const [activeSection, setActiveSection] = useState("info");
 
@@ -167,11 +168,12 @@ export default function StoreAdminScreen({ route }) {
 
                     const isActive = section.key === activeSection;
 
-                              const isEnabled =
+                                        const isEnabled =
             section.key === "info" ||
             section.key === "hours" ||
             section.key === "photos" ||
-            section.key === "social";
+            section.key === "social" ||
+            section.key === "team";
 
                     return (
                         <TouchableOpacity
@@ -311,7 +313,7 @@ export default function StoreAdminScreen({ route }) {
 
       )}
 
-      {activeSection === "social" && (
+            {activeSection === "social" && (
 
         <ScrollView
           style={styles.content}
@@ -323,6 +325,24 @@ export default function StoreAdminScreen({ route }) {
             storeId={store_id}
             userToken={userToken}
             initialSocialLinks={store?.social_links}
+          />
+
+        </ScrollView>
+
+      )}
+
+      {activeSection === "team" && (
+
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <TeamSection
+            storeId={store_id}
+            userToken={userToken}
+            currentUserId={user?.user_id}
           />
 
         </ScrollView>

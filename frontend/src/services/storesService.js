@@ -301,3 +301,117 @@ export async function updateStoreSocialLinks(
 
   return data;
 }
+
+export async function getStoreAdmins(token, store_id) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/admins`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener los administradores."
+    );
+  }
+
+  return data;
+}
+
+export async function addStoreAdmin(
+  token,
+  store_id,
+  email,
+  role
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/admins`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({ email, role }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo agregar al administrador."
+    );
+  }
+
+  return data;
+}
+
+export async function updateStoreAdminRole(
+  token,
+  store_id,
+  user_id,
+  role
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/admins/${user_id}`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({ role }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo actualizar el rol."
+    );
+  }
+
+  return data;
+}
+
+export async function removeStoreAdmin(
+  token,
+  store_id,
+  user_id
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/admins/${user_id}`,
+    {
+      method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo eliminar al administrador."
+    );
+  }
+
+  return data;
+}
