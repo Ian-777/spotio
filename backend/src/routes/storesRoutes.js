@@ -18,6 +18,7 @@ const {
   addStoreAdmin,
   updateStoreAdminRole,
   removeStoreAdmin,
+  listStoreEvents,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -139,6 +140,14 @@ router.delete(
   authMiddleware,
   requireStoreRole(["owner"]),
   removeStoreAdmin
+);
+
+
+router.get(
+  "/:store_id/events",
+  authMiddleware,
+  requireStoreRole(["owner", "manager", "editor"]),
+  listStoreEvents
 );
 
 

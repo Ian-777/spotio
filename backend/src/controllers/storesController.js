@@ -1,5 +1,6 @@
 const storesModel = require("../models/storesModel");
 const usersModel = require("../models/usersModel");
+const eventsModel = require("../models/eventsModel");
 const {
   getStoreStatus
 } = require("../utils/hoursUtils");
@@ -1103,6 +1104,35 @@ const removeStoreAdmin = async (req, res) => {
   }
 };
 
+//EVENTOS
+const listStoreEvents = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const events =
+      await eventsModel.getEventsByStore(
+        Number(store_id)
+      );
+
+    res.json(events);
+
+
+  } catch (error) {
+
+    console.error(
+      "Error listStoreEvents:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al obtener los eventos del establecimiento.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1118,4 +1148,5 @@ module.exports = {
   addStoreAdmin,
   updateStoreAdminRole,
   removeStoreAdmin,
+  listStoreEvents,
 };

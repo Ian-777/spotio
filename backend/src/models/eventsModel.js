@@ -230,6 +230,77 @@ const updateEventStatus = async (event_id, status) => {
 
 };
 
+const getEventsByStore = async (store_id) => {
+
+  const result = await pool.query(`
+    SELECT
+      e.event_id,
+      e.name,
+      e.description,
+      e.image_url,
+
+      e.start_date,
+      e.start_time,
+      e.end_date,
+      e.end_time,
+
+      e.address,
+
+      e.city_id,
+      c.name AS city_name,
+
+      e.locality_id,
+      l.name AS locality_name,
+
+      e.neighborhood_id,
+      n.name AS neighborhood_name,
+
+      e.latitude,
+      e.longitude,
+
+      e.store_id,
+      s.name AS store_name,
+
+      e.event_type_id,
+      et.name AS event_type_name,
+      et.icon AS event_type_icon,
+
+      e.created_by,
+      e.status,
+
+      e.created_at,
+      e.updated_at
+
+    FROM events e
+
+    LEFT JOIN cities c
+      ON e.city_id = c.city_id
+
+    LEFT JOIN localities l
+      ON e.locality_id = l.locality_id
+
+    LEFT JOIN neighborhoods n
+      ON e.neighborhood_id = n.neighborhood_id
+
+    LEFT JOIN stores s
+      ON e.store_id = s.store_id
+
+    INNER JOIN event_types et
+      ON e.event_type_id = et.event_type_id
+
+    WHERE e.store_id = $1
+
+    ORDER BY
+      e.start_date DESC,
+      e.start_time DESC,
+      e.event_id DESC
+  `,
+  [store_id]);
+
+  return result.rows;
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -237,4 +308,5 @@ module.exports = {
   deleteEventById,
   getPendingEvents,
   updateEventStatus,
+  getEventsByStore,
 };
