@@ -5,6 +5,8 @@ import {
   TextInput,
   FlatList,
   TouchableOpacity,
+  TouchableWithoutFeedback,
+  Keyboard,
   StyleSheet,
   ActivityIndicator,
   Image,
@@ -19,9 +21,31 @@ import ExploreCategoriesSection from "../components/home/ExploreCategoriesSectio
 export default function SearchScreen({ navigation, route }) {
   const initialQuery = route?.params?.query || "";
 
-  const [query, setQuery] = useState(initialQuery);
+    const [query, setQuery] = useState(initialQuery);
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  const suggestions = stores.slice(0, 5);
+
+  const showSuggestions =
+    isFocused &&
+    query.trim().length >= 2 &&
+    suggestions.length > 0;
+
+  function handleSuggestionPress(store) {
+    setIsFocused(false);
+    Keyboard.dismiss();
+
+    navigation.navigate("StoreDetails", {
+      store,
+    });
+  }
+
+  function dismissSuggestions() {
+    setIsFocused(false);
+    Keyboard.dismiss();
+  }
 
   // =====================================================
   // BÚSQUEDA
@@ -148,7 +172,8 @@ export default function SearchScreen({ navigation, route }) {
     );
   };
 
-  return (
+    return (
+    <TouchableWithoutFeedback onPress={dismissSuggestions}>
     <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="light-content" backgroundColor="#0D0D0D" />
 
@@ -163,14 +188,68 @@ export default function SearchScreen({ navigation, route }) {
             {/* =========================
                 BUSCADOR
             ========================= */}
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={"Buscar lugares, barrios, categorías..."}
-              placeholderTextColor="#777"
-              autoFocus
-              style={styles.input}
-            />
+                        <View style={styles.searchWrapper}>
+
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={"Buscar lugares, barrios, categorías..."}
+                placeholderTextColor="#777"
+                autoFocus
+                onFocus={() => setIsFocused(true)}
+                style={styles.input}
+              />
+
+              {showSuggestions && (
+
+                <View style={styles.suggestionsContainer}>
+
+                  {suggestions.map((item) => (
+
+                    <TouchableOpacity
+                      key={String(item.store_id)}
+                      style={styles.suggestionItem}
+                      activeOpacity={0.7}
+                      onPress={() => handleSuggestionPress(item)}
+                    >
+
+                      <Ionicons
+                        name="storefront-outline"
+                        size={18}
+                        color="#7C3AED"
+                      />
+
+                      <View style={styles.suggestionTextContainer}>
+
+                        <Text
+                          style={styles.suggestionName}
+                          numberOfLines={1}
+                        >
+                          {item.name}
+                        </Text>
+
+                        {item.category_name && (
+
+                          <Text
+                            style={styles.suggestionCategory}
+                            numberOfLines={1}
+                          >
+                            {item.category_name}
+                          </Text>
+
+                        )}
+
+                      </View>
+
+                    </TouchableOpacity>
+
+                  ))}
+
+                </View>
+
+              )}
+
+            </View>
 
             {/* =========================
                 CATEGORÍAS
@@ -207,9 +286,10 @@ export default function SearchScreen({ navigation, route }) {
             )}
           </View>
         }
-        contentContainerStyle={styles.listContent}
+                contentContainerStyle={styles.listContent}
       />
     </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 }
 
@@ -227,6 +307,12 @@ const styles = StyleSheet.create({
     paddingBottom: 90, // Margen inferior amplio
   },
 
+    searchWrapper: {
+    position: "relative",
+    zIndex: 10,
+    marginBottom: 8,
+  },
+
   input: {
     height: 52,
     backgroundColor: "#171717",
@@ -236,7 +322,49 @@ const styles = StyleSheet.create({
     fontSize: 16,
     borderWidth: 1,
     borderColor: "#252525",
-    marginBottom: 8,
+  },
+
+  suggestionsContainer: {
+    position: "absolute",
+    top: 58,
+    left: 0,
+    right: 0,
+    backgroundColor: "#171717",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#252525",
+    overflow: "hidden",
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+  },
+
+  suggestionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#222222",
+  },
+
+  suggestionTextContainer: {
+    flex: 1,
+  },
+
+  suggestionName: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  suggestionCategory: {
+    color: "#7C3AED",
+    fontSize: 12,
+    marginTop: 2,
   },
 
   loader: {
