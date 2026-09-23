@@ -146,4 +146,38 @@ router.put(
 );
 
 
+// =====================================================
+// GET /events/types
+// Catálogo de tipos de evento
+// =====================================================
+
+router.get("/types", async (req, res) => {
+
+  try {
+
+    const result = await pool.query(`
+      SELECT event_type_id, name, icon
+      FROM event_types
+      ORDER BY name
+    `);
+
+    res.json(result.rows);
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR GET /events/types:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error obteniendo los tipos de evento.",
+    });
+
+  }
+
+});
+
+
 module.exports = router;

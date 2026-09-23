@@ -1,0 +1,80 @@
+import API_URL from "../config/api";
+
+export async function getEventTypes() {
+  const response = await fetch(
+    `${API_URL}/events/types`
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener los tipos de evento."
+    );
+  }
+
+  return data;
+}
+
+export async function createEvent(
+  token,
+  eventData,
+  imageUri
+) {
+  const formData = new FormData();
+
+  formData.append("name", eventData.name);
+  formData.append("description", eventData.description || "");
+  formData.append("start_date", eventData.start_date);
+  formData.append("start_time", eventData.start_time || "");
+  formData.append("end_date", eventData.end_date || "");
+  formData.append("end_time", eventData.end_time || "");
+  formData.append("address", eventData.address || "");
+  formData.append("event_type_id", String(eventData.event_type_id));
+
+  if (eventData.latitude !== null && eventData.latitude !== undefined) {
+    formData.append("latitude", String(eventData.latitude));
+  }
+
+  if (eventData.longitude !== null && eventData.longitude !== undefined) {
+    formData.append("longitude", String(eventData.longitude));
+  }
+
+  if (eventData.store_id) {
+    formData.append("store_id", String(eventData.store_id));
+  }
+
+  if (imageUri) {
+    formData.append("image", {
+      uri: imageUri,
+      name: "event.jpg",
+      type: "image/jpeg",
+    });
+  }
+
+  const response = await fetch(
+    `${API_URL}/events`,
+    {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo crear el evento."
+    );
+  }
+
+  return data;
+}
