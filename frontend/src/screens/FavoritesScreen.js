@@ -30,7 +30,7 @@ import {
 } from "../services/favoritesService";
 
 export default function FavoritesScreen() {
-  const { user } =
+  const { user, userToken } =
     useContext(AuthContext);
 
   const navigation = useNavigation();
@@ -44,12 +44,12 @@ export default function FavoritesScreen() {
     }, [])
   );
 
-  const loadFavorites =
+    const loadFavorites =
     async () => {
       try {
         const data =
           await getFavorites(
-            user.user_id
+            userToken
           );
 
         const favoritesWithState =
@@ -72,10 +72,10 @@ export default function FavoritesScreen() {
       store_id,
       isFavorite
     ) => {
-      try {
+            try {
         if (isFavorite) {
           await removeFavorite(
-            user.user_id,
+            userToken,
             store_id
           );
 
@@ -89,7 +89,7 @@ export default function FavoritesScreen() {
 
         } else {
           await addFavorite(
-            user.user_id,
+            userToken,
             store_id
           );
 

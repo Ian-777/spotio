@@ -1,10 +1,13 @@
 import API_URL from "../config/api";
 
-export async function getFavorites(
-  user_id
-) {
+export async function getFavorites(token) {
   const response = await fetch(
-    `${API_URL}/api/favorites/${user_id}`
+    `${API_URL}/api/favorites`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
   );
 
   const data =
@@ -21,7 +24,7 @@ export async function getFavorites(
 }
 
 export async function addFavorite(
-  user_id,
+  token,
   store_id
 ) {
   const response = await fetch(
@@ -32,10 +35,10 @@ export async function addFavorite(
       headers: {
         "Content-Type":
           "application/json",
+        Authorization: `Bearer ${token}`,
       },
 
       body: JSON.stringify({
-        user_id,
         store_id,
       }),
     }
@@ -55,13 +58,17 @@ export async function addFavorite(
 }
 
 export async function removeFavorite(
-  user_id,
+  token,
   store_id
 ) {
   const response = await fetch(
-    `${API_URL}/api/favorites/${user_id}/${store_id}`,
+    `${API_URL}/api/favorites/${store_id}`,
     {
       method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }
   );
 

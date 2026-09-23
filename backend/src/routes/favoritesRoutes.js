@@ -8,12 +8,15 @@ const {
   removeFavorite,
 } = require("../controllers/favoritesController");
 
-router.post("/", addFavorite);
+const authMiddleware = require("../middlewares/authMiddleware");
 
-router.get("/:user_id", getFavorites);
+router.post("/", authMiddleware, addFavorite);
+
+router.get("/", authMiddleware, getFavorites);
 
 router.delete(
-  "/:user_id/:store_id",
+  "/:store_id",
+  authMiddleware,
   removeFavorite
 );
 

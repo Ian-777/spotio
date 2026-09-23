@@ -2,11 +2,11 @@ const favoritesModel = require("../models/favoritesModel");
 
 const addFavorite = async (req, res) => {
   try {
-    const { user_id, store_id } = req.body;
+    const { store_id } = req.body;
 
     const favorite =
       await favoritesModel.addFavorite(
-        user_id,
+        req.user.user_id,
         store_id
       );
 
@@ -22,11 +22,9 @@ const addFavorite = async (req, res) => {
 
 const getFavorites = async (req, res) => {
   try {
-    const { user_id } = req.params;
-
     const favorites =
       await favoritesModel.getFavoritesByUser(
-        user_id
+        req.user.user_id
       );
 
     res.json(favorites);
@@ -41,10 +39,10 @@ const getFavorites = async (req, res) => {
 
 const removeFavorite = async (req, res) => {
   try {
-    const { user_id, store_id } = req.params;
+    const { store_id } = req.params;
 
     await favoritesModel.removeFavorite(
-      user_id,
+      req.user.user_id,
       store_id
     );
 
