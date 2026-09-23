@@ -91,7 +91,7 @@ export async function getStoreById(store_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo obtener el establecimiento."
+      "No se pudo obtener el establecimiento."
     );
   }
 
@@ -122,7 +122,7 @@ export async function updateStoreBasicInfo(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo actualizar el establecimiento."
+      "No se pudo actualizar el establecimiento."
     );
   }
 
@@ -154,7 +154,7 @@ export async function updateStoreHours(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron actualizar los horarios."
+      "No se pudieron actualizar los horarios."
     );
   }
 
@@ -193,7 +193,7 @@ export async function uploadStoreCoverImage(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo actualizar la portada."
+      "No se pudo actualizar la portada."
     );
   }
 
@@ -234,7 +234,7 @@ export async function uploadStoreGalleryImages(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron agregar las fotos."
+      "No se pudieron agregar las fotos."
     );
   }
 
@@ -262,7 +262,7 @@ export async function deleteStorePhoto(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo eliminar la foto."
+      "No se pudo eliminar la foto."
     );
   }
 
@@ -295,7 +295,7 @@ export async function updateStoreSocialLinks(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron actualizar las redes sociales."
+      "No se pudieron actualizar las redes sociales."
     );
   }
 
@@ -317,7 +317,7 @@ export async function getStoreAdmins(token, store_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los administradores."
+      "No se pudieron obtener los administradores."
     );
   }
 
@@ -349,7 +349,7 @@ export async function addStoreAdmin(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo agregar al administrador."
+      "No se pudo agregar al administrador."
     );
   }
 
@@ -381,7 +381,7 @@ export async function updateStoreAdminRole(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo actualizar el rol."
+      "No se pudo actualizar el rol."
     );
   }
 
@@ -409,7 +409,7 @@ export async function removeStoreAdmin(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo eliminar al administrador."
+      "No se pudo eliminar al administrador."
     );
   }
 
@@ -431,7 +431,7 @@ export async function getStoreEvents(token, store_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los eventos."
+      "No se pudieron obtener los eventos."
     );
   }
 

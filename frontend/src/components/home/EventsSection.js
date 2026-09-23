@@ -147,7 +147,7 @@ export default function EventsSection({
   }
 
 
-    // =====================================================
+  // =====================================================
   // SIN EVENTOS
   // =====================================================
 
@@ -232,7 +232,7 @@ export default function EventsSection({
         </View>
 
 
-                <TouchableOpacity
+        <TouchableOpacity
           activeOpacity={0.7}
         >
 
@@ -777,7 +777,7 @@ const styles =
     },
 
 
-        location: {
+    location: {
       color: "#777",
 
       fontSize: 12,

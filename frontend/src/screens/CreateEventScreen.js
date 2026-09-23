@@ -1,53 +1,53 @@
 import {
-  useContext,
+    useContext,
 } from "react";
 
 import {
-  View,
-  StyleSheet,
+    View,
+    StyleSheet,
 } from "react-native";
 
 import {
-  useNavigation,
+    useNavigation,
 } from "@react-navigation/native";
 
 import {
-  AuthContext,
+    AuthContext,
 } from "../context/AuthContext";
 
 import EventForm from "../components/events/EventForm";
 
 export default function CreateEventScreen() {
 
-  const { userToken } = useContext(AuthContext);
+    const { userToken } = useContext(AuthContext);
 
-  const navigation = useNavigation();
+    const navigation = useNavigation();
 
-  function handleSuccess() {
-    navigation.goBack();
-  }
+    function handleSuccess() {
+        navigation.goBack();
+    }
 
-  return (
+    return (
 
-    <View style={styles.container}>
+        <View style={styles.container}>
 
-      <EventForm
-        userToken={userToken}
-        onSuccess={handleSuccess}
-      />
+            <EventForm
+                userToken={userToken}
+                onSuccess={handleSuccess}
+            />
 
-    </View>
+        </View>
 
-  );
+    );
 
 }
 
 const styles = StyleSheet.create({
 
-  container: {
-    flex: 1,
-    backgroundColor: "#0D0D0D",
-    padding: 20,
-  },
+    container: {
+        flex: 1,
+        backgroundColor: "#0D0D0D",
+        padding: 20,
+    },
 
 });
