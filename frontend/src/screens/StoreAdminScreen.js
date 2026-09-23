@@ -24,6 +24,7 @@ import HoursSection from "../components/storeAdmin/HoursSection";
 import PhotosSection from "../components/storeAdmin/PhotosSection";
 import SocialLinksSection from "../components/storeAdmin/SocialLinksSection";
 import TeamSection from "../components/storeAdmin/TeamSection";
+import EventsSection from "../components/storeAdmin/EventsSection";
 
 import {
     getStoreById,
@@ -33,11 +34,12 @@ import {
 const ACCENT_COLOR = "#7C3AED";
 
 const SECTIONS = [
-    { key: "info", label: "Información" },
-    { key: "hours", label: "Horarios" },
-    { key: "photos", label: "Fotos" },
-    { key: "social", label: "Redes" },
-    { key: "team", label: "Equipo" },
+  { key: "info", label: "Información" },
+  { key: "hours", label: "Horarios" },
+  { key: "photos", label: "Fotos" },
+  { key: "social", label: "Redes" },
+  { key: "team", label: "Equipo" },
+  { key: "events", label: "Eventos" },
 ];
 
 export default function StoreAdminScreen({ route }) {
@@ -168,12 +170,7 @@ export default function StoreAdminScreen({ route }) {
 
                     const isActive = section.key === activeSection;
 
-                    const isEnabled =
-                        section.key === "info" ||
-                        section.key === "hours" ||
-                        section.key === "photos" ||
-                        section.key === "social" ||
-                        section.key === "team";
+                              const isEnabled = true;
 
                     return (
                         <TouchableOpacity
@@ -331,26 +328,43 @@ export default function StoreAdminScreen({ route }) {
 
             )}
 
-            {activeSection === "team" && (
+                  {activeSection === "team" && (
 
-                <ScrollView
-                    style={styles.content}
-                    contentContainerStyle={styles.contentContainer}
-                    showsVerticalScrollIndicator={false}
-                >
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
 
-                    <TeamSection
-                        storeId={store_id}
-                        userToken={userToken}
-                        currentUserId={user?.user_id}
-                    />
+          <TeamSection
+            storeId={store_id}
+            userToken={userToken}
+            currentUserId={user?.user_id}
+          />
 
-                </ScrollView>
+        </ScrollView>
 
-            )}
+      )}
 
-        </View>
-    );
+      {activeSection === "events" && (
+
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <EventsSection
+            storeId={store_id}
+            userToken={userToken}
+          />
+
+        </ScrollView>
+
+      )}
+
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

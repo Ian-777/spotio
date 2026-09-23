@@ -415,3 +415,25 @@ export async function removeStoreAdmin(
 
   return data;
 }
+
+export async function getStoreEvents(token, store_id) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/events`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener los eventos."
+    );
+  }
+
+  return data;
+}
