@@ -7,6 +7,7 @@ const path = require("path");
 const citiesRoutes = require("./routes/citiesRoutes");
 const localitiesRoutes = require("./routes/localitiesRoutes");
 const categoriesRoutes = require("./routes/categoriesRoutes");
+const tagsRoutes = require("./routes/tagsRoutes");
 const neighborhoodsRoutes = require("./routes/neighborhoodsRoutes");
 const subcategoriesRoutes = require("./routes/subcategoriesRoutes");
 const storesRoutes = require("./routes/storesRoutes");
@@ -41,6 +42,7 @@ app.use(
 app.use("/api/cities", citiesRoutes);
 app.use("/api/localities", localitiesRoutes);
 app.use("/api/categories", categoriesRoutes);
+app.use("/api/tags", tagsRoutes);
 app.use("/api/neighborhoods", neighborhoodsRoutes);
 app.use("/api/subcategories", subcategoriesRoutes);
 app.use("/stores", storesRoutes);

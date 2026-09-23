@@ -437,3 +437,18 @@ export async function getStoreEvents(token, store_id) {
 
   return data;
 }
+
+
+export async function getTags() {
+  const response = await fetch(
+    `${API_URL}/api/tags`
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "No se pudieron obtener las características."
+    );
+  }
+
+  return await response.json();
+}

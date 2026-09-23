@@ -24,6 +24,7 @@ import {
 
 import {
     getSubcategories,
+    getTags,
 } from "../../services/storesService";
 
 import PrimaryButton from "../common/PrimaryButton";
@@ -47,14 +48,21 @@ export default function StepTwoCategories() {
     const [loadingCategories, setLoadingCategories] =
         useState(true);
 
-    const [loadingSubcategories, setLoadingSubcategories] =
+        const [loadingSubcategories, setLoadingSubcategories] =
         useState(false);
 
-    useEffect(() => {
+    const [tags, setTags] =
+        useState([]);
+
+    const [loadingTags, setLoadingTags] =
+        useState(true);
+
+        useEffect(() => {
         loadCategories();
+        loadTags();
     }, []);
 
-    async function loadCategories() {
+        async function loadCategories() {
 
         try {
 
@@ -85,6 +93,56 @@ export default function StepTwoCategories() {
 
     }
 
+    async function loadTags() {
+
+        try {
+
+            setLoadingTags(true);
+
+            const data =
+                await getTags();
+
+            setTags(data);
+
+        } catch (error) {
+
+            console.log(
+                "ERROR TAGS:",
+                error
+            );
+
+        } finally {
+
+            setLoadingTags(false);
+
+        }
+
+    }
+
+    function handleTagPress(tag) {
+
+        const current =
+            storeData.tags || [];
+
+        const exists =
+            current.includes(tag.tag_id);
+
+        const updated =
+            exists
+                ? current.filter(
+                    (id) => id !== tag.tag_id
+                )
+                : [
+                    ...current,
+                    tag.tag_id,
+                ];
+
+        updateStoreData({
+            tags: updated,
+        });
+
+    }
+
     async function handleCategoryPress(
         category
     ) {
@@ -108,10 +166,9 @@ export default function StepTwoCategories() {
                     category.category_id,
                 ];
 
-        updateStoreData({
+                updateStoreData({
             categories: updated,
             subcategories: [],
-            tags: [],
         });
 
         await loadSubcategoriesForCategories(
@@ -456,9 +513,75 @@ export default function StepTwoCategories() {
 
                     )}
 
-                </View>
+                                </View>
 
             )}
+
+            <View style={styles.tagsSection}>
+
+                <Text style={styles.sectionTitle}>
+                    Características (opcional)
+                </Text>
+
+                <Text style={styles.sectionSubtitle}>
+                    Selecciona lo que aplique a tu establecimiento.
+                </Text>
+
+                {loadingTags ? (
+
+                    <ActivityIndicator
+                        size="small"
+                        color="#8B5CF6"
+                    />
+
+                ) : (
+
+                    <View style={styles.tagsContainer}>
+
+                        {tags.map(
+                            (tag) => {
+
+                                const selected =
+                                    storeData.tags?.includes(
+                                        tag.tag_id
+                                    );
+
+                                return (
+
+                                    <TouchableOpacity
+                                        key={tag.tag_id}
+                                        style={[
+                                            styles.tagChip,
+                                            selected &&
+                                            styles.tagChipSelected,
+                                        ]}
+                                        onPress={() =>
+                                            handleTagPress(tag)
+                                        }
+                                    >
+
+                                        <Text
+                                            style={[
+                                                styles.tagChipText,
+                                                selected &&
+                                                styles.tagChipTextSelected,
+                                            ]}
+                                        >
+                                            {tag.name}
+                                        </Text>
+
+                                    </TouchableOpacity>
+
+                                );
+
+                            }
+                        )}
+
+                    </View>
+
+                )}
+
+            </View>
 
             <View style={styles.continueButtonContainer}>
 
@@ -591,10 +714,44 @@ const styles =
             paddingBottom: 70,
         },
 
-        continueButtonContainer: {
+                continueButtonContainer: {
             marginTop: 10,
             marginHorizontal: 4,
             marginBottom: 50,
+        },
+
+        tagsSection: {
+            marginTop: 28,
+        },
+
+        tagsContainer: {
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 10,
+        },
+
+        tagChip: {
+            backgroundColor: "#1A1A1A",
+            borderWidth: 1,
+            borderColor: "#2B2B2B",
+            borderRadius: 20,
+            paddingHorizontal: 14,
+            paddingVertical: 9,
+        },
+
+        tagChipSelected: {
+            backgroundColor: "#27203D",
+            borderColor: "#8B5CF6",
+        },
+
+        tagChipText: {
+            color: "#FFFFFF",
+            fontSize: 13,
+        },
+
+        tagChipTextSelected: {
+            color: "#FFFFFF",
+            fontWeight: "700",
         },
 
     });
