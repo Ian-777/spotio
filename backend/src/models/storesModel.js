@@ -690,6 +690,9 @@ JSONB_AGG(
 
 JSONB_BUILD_OBJECT(
 
+'image_id',
+image_id,
+
 'image_url',
 image_url,
 
@@ -700,6 +703,10 @@ image_type,
 is_primary
 
 )
+
+ORDER BY
+is_primary DESC,
+image_id
 
 ) images
 

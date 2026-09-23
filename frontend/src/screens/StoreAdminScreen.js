@@ -21,6 +21,7 @@ import {
 import InputField from "../components/common/InputField";
 import PrimaryButton from "../components/common/PrimaryButton";
 import HoursSection from "../components/storeAdmin/HoursSection";
+import PhotosSection from "../components/storeAdmin/PhotosSection";
 
 import {
     getStoreById,
@@ -167,7 +168,8 @@ export default function StoreAdminScreen({ route }) {
 
                     const isEnabled =
                         section.key === "info" ||
-                        section.key === "hours";
+                        section.key === "hours" ||
+                        section.key === "photos";
 
                     return (
                         <TouchableOpacity
@@ -270,26 +272,45 @@ export default function StoreAdminScreen({ route }) {
 
             )}
 
-            {activeSection === "hours" && (
+                  {activeSection === "hours" && (
 
-                <ScrollView
-                    style={styles.content}
-                    contentContainerStyle={styles.contentContainer}
-                    showsVerticalScrollIndicator={false}
-                >
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
 
-                    <HoursSection
-                        storeId={store_id}
-                        userToken={userToken}
-                        initialHours={store?.hours}
-                    />
+          <HoursSection
+            storeId={store_id}
+            userToken={userToken}
+            initialHours={store?.hours}
+          />
 
-                </ScrollView>
+        </ScrollView>
 
-            )}
+      )}
 
-        </View>
-    );
+      {activeSection === "photos" && (
+
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <PhotosSection
+            storeId={store_id}
+            userToken={userToken}
+            images={store?.images}
+            onChanged={loadStore}
+          />
+
+        </ScrollView>
+
+      )}
+
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

@@ -160,3 +160,111 @@ export async function updateStoreHours(
 
   return data;
 }
+
+export async function uploadStoreCoverImage(
+  token,
+  store_id,
+  imageUri
+) {
+  const formData = new FormData();
+
+  formData.append("coverImage", {
+    uri: imageUri,
+    name: "cover.jpg",
+    type: "image/jpeg",
+  });
+
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/photos/cover`,
+    {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo actualizar la portada."
+    );
+  }
+
+  return data;
+}
+
+export async function uploadStoreGalleryImages(
+  token,
+  store_id,
+  imageUris
+) {
+  const formData = new FormData();
+
+  imageUris.forEach((uri, index) => {
+    formData.append("gallery", {
+      uri,
+      name: `gallery-${index}.jpg`,
+      type: "image/jpeg",
+    });
+  });
+
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/photos/gallery`,
+    {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron agregar las fotos."
+    );
+  }
+
+  return data;
+}
+
+export async function deleteStorePhoto(
+  token,
+  store_id,
+  image_id
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/photos/${image_id}`,
+    {
+      method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo eliminar la foto."
+    );
+  }
+
+  return data;
+}
