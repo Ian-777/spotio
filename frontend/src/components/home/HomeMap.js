@@ -37,7 +37,7 @@ export default function HomeMap({
   onStorePress,
 }) {
 
-    const pulseAnim = useRef(
+  const pulseAnim = useRef(
     new Animated.Value(0)
   ).current;
 
@@ -126,52 +126,52 @@ export default function HomeMap({
             MI UBICACIÓN — SPOTIO
         ========================= */}
         <Marker
-  coordinate={{
-    latitude: Number(location.latitude),
-    longitude: Number(location.longitude),
-  }}
-  anchor={{
-    x: 0.5,
-    y: 0.5,
-  }}
-  tracksViewChanges={true}
->
-  <View style={styles.myLocationMarker}>
+          coordinate={{
+            latitude: Number(location.latitude),
+            longitude: Number(location.longitude),
+          }}
+          anchor={{
+            x: 0.5,
+            y: 0.5,
+          }}
+          tracksViewChanges={true}
+        >
+          <View style={styles.myLocationMarker}>
 
-    <Animated.View
-      style={[
-        styles.myLocationPulse,
-        {
-          opacity: pulseAnim.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0.45, 0],
-          }),
+            <Animated.View
+              style={[
+                styles.myLocationPulse,
+                {
+                  opacity: pulseAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.45, 0],
+                  }),
 
-          transform: [
-            {
-              scale: pulseAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [1, 1.8],
-              }),
-            },
-          ],
-        },
-      ]}
-    />
+                  transform: [
+                    {
+                      scale: pulseAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 1.8],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            />
 
-    <View style={styles.myLocationIcon}>
+            <View style={styles.myLocationIcon}>
 
-      <Image
-        source={require(
-          "../../../assets/spotio-map-marker.png"
-        )}
-        style={styles.myLocationImage}
-      />
+              <Image
+                source={require(
+                  "../../../assets/spotio-map-marker.png"
+                )}
+                style={styles.myLocationImage}
+              />
 
-    </View>
+            </View>
 
-  </View>
-</Marker>
+          </View>
+        </Marker>
 
         {/* =========================
             MARCADORES
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
     height: 150,
   },
 
-    // =========================
+  // =========================
   // MI UBICACIÓN — SPOTIO
   // =========================
 
