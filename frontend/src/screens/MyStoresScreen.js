@@ -16,7 +16,8 @@ import {
 } from "react-native";
 
 import {
-    useFocusEffect,
+  useFocusEffect,
+  useNavigation,
 } from "@react-navigation/native";
 
 import {
@@ -33,7 +34,9 @@ const ACCENT_COLOR = "#7C3AED";
 
 export default function MyStoresScreen() {
 
-    const { userToken } = useContext(AuthContext);
+  const { userToken } = useContext(AuthContext);
+
+  const navigation = useNavigation();
 
     const [stores, setStores] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -63,9 +66,11 @@ export default function MyStoresScreen() {
         }, [loadStores])
     );
 
-    function handlePressStore(store) {
-        console.log("STORE SELECCIONADO:", store.store_id);
-    }
+      function handlePressStore(store) {
+    navigation.navigate("StoreAdmin", {
+      store_id: store.store_id,
+    });
+  }
 
     if (loading) {
         return (

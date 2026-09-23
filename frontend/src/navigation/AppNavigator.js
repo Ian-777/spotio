@@ -41,6 +41,7 @@ import StoreDetailsScreen from "../screens/StoreDetailsScreen";
 import RegisterStoreScreen from "../screens/RegisterStoreScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import MyStoresScreen from "../screens/MyStoresScreen";
+import StoreAdminScreen from "../screens/StoreAdminScreen";
 
 
 const Stack =
@@ -400,7 +401,7 @@ export default function AppNavigator() {
             />
 
 
-            <Stack.Screen
+                        <Stack.Screen
               name="MyStores"
               component={
                 MyStoresScreen
@@ -408,6 +409,18 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Mis establecimientos",
+              }}
+            />
+
+
+            <Stack.Screen
+              name="StoreAdmin"
+              component={
+                StoreAdminScreen
+              }
+              options={{
+                title:
+                  "Administrar establecimiento",
               }}
             />
 

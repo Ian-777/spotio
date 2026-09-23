@@ -80,3 +80,51 @@ export async function getMyStores(token) {
 
   return await response.json();
 }
+
+export async function getStoreById(store_id) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}`
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo obtener el establecimiento."
+    );
+  }
+
+  return data;
+}
+
+export async function updateStoreBasicInfo(
+  token,
+  store_id,
+  storeData
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify(storeData),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo actualizar el establecimiento."
+    );
+  }
+
+  return data;
+}
