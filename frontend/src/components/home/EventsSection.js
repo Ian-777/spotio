@@ -26,6 +26,7 @@ const ACCENT_COLOR =
 
 export default function EventsSection({
   onEventPress,
+  navigation,
 }) {
 
   const [
@@ -146,13 +147,51 @@ export default function EventsSection({
   }
 
 
-  // =====================================================
+    // =====================================================
   // SIN EVENTOS
   // =====================================================
 
   if (!events.length) {
 
-    return null;
+    return (
+
+      <View style={styles.container}>
+
+        <View style={styles.header}>
+
+          <View>
+
+            <Text style={styles.title}>
+              Próximos eventos
+            </Text>
+
+            <Text style={styles.subtitle}>
+              Aún no hay eventos cerca de ti
+            </Text>
+
+          </View>
+
+        </View>
+
+        <TouchableOpacity
+          style={styles.createEventButton}
+          activeOpacity={0.85}
+          onPress={() => navigation?.navigate("CreateEvent")}
+        >
+
+          <Text style={styles.createEventButtonText}>
+            🎉 Crea tu propio evento
+          </Text>
+
+          <Text style={styles.createEventButtonSubtitle}>
+            Organiza algo espontáneo y compártelo con todos
+          </Text>
+
+        </TouchableOpacity>
+
+      </View>
+
+    );
 
   }
 
@@ -193,7 +232,7 @@ export default function EventsSection({
         </View>
 
 
-        <TouchableOpacity
+                <TouchableOpacity
           activeOpacity={0.7}
         >
 
@@ -206,6 +245,27 @@ export default function EventsSection({
         </TouchableOpacity>
 
       </View>
+
+
+      {/* =========================
+          CREAR EVENTO
+      ========================= */}
+
+      <TouchableOpacity
+        style={styles.createEventButton}
+        activeOpacity={0.85}
+        onPress={() => navigation?.navigate("CreateEvent")}
+      >
+
+        <Text style={styles.createEventButtonText}>
+          🎉 Crea tu propio evento
+        </Text>
+
+        <Text style={styles.createEventButtonSubtitle}>
+          Organiza algo espontáneo y compártelo con todos
+        </Text>
+
+      </TouchableOpacity>
 
 
       {/* =========================
@@ -717,12 +777,45 @@ const styles =
     },
 
 
-    location: {
+        location: {
       color: "#777",
 
       fontSize: 12,
 
       flex: 1,
+    },
+
+
+    createEventButton: {
+      backgroundColor: "rgba(124,58,237,0.12)",
+
+      borderRadius: 16,
+
+      borderWidth: 1,
+
+      borderColor: "#7C3AED",
+
+      paddingVertical: 16,
+
+      paddingHorizontal: 18,
+
+      marginBottom: 16,
+    },
+
+    createEventButtonText: {
+      color: "#FFFFFF",
+
+      fontSize: 15,
+
+      fontWeight: "700",
+    },
+
+    createEventButtonSubtitle: {
+      color: "#A1A1AA",
+
+      fontSize: 13,
+
+      marginTop: 4,
     },
 
   });

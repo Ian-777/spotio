@@ -112,7 +112,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.dragHandleInactive} />
           </View>
 
-          
+
 
           {loadingStores && (
             <ActivityIndicator
@@ -140,6 +140,7 @@ export default function HomeScreen({ navigation }) {
           />
 
           <EventsSection
+            navigation={navigation}
             onEventPress={(event) => console.log("🎟️ EVENT PRESS:", event)}
           />
         </View>
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#2A2A38",
   },
 
-  loader: {
+    loader: {
     marginVertical: 20,
   },
 });
