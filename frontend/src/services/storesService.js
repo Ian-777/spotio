@@ -268,3 +268,36 @@ export async function deleteStorePhoto(
 
   return data;
 }
+
+export async function updateStoreSocialLinks(
+  token,
+  store_id,
+  socialLinks
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/social-links`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({
+        social_links: socialLinks,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron actualizar las redes sociales."
+    );
+  }
+
+  return data;
+}

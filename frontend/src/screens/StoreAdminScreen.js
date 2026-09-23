@@ -22,6 +22,7 @@ import InputField from "../components/common/InputField";
 import PrimaryButton from "../components/common/PrimaryButton";
 import HoursSection from "../components/storeAdmin/HoursSection";
 import PhotosSection from "../components/storeAdmin/PhotosSection";
+import SocialLinksSection from "../components/storeAdmin/SocialLinksSection";
 
 import {
     getStoreById,
@@ -166,10 +167,11 @@ export default function StoreAdminScreen({ route }) {
 
                     const isActive = section.key === activeSection;
 
-                    const isEnabled =
-                        section.key === "info" ||
-                        section.key === "hours" ||
-                        section.key === "photos";
+                              const isEnabled =
+            section.key === "info" ||
+            section.key === "hours" ||
+            section.key === "photos" ||
+            section.key === "social";
 
                     return (
                         <TouchableOpacity
@@ -290,7 +292,7 @@ export default function StoreAdminScreen({ route }) {
 
       )}
 
-      {activeSection === "photos" && (
+            {activeSection === "photos" && (
 
         <ScrollView
           style={styles.content}
@@ -303,6 +305,24 @@ export default function StoreAdminScreen({ route }) {
             userToken={userToken}
             images={store?.images}
             onChanged={loadStore}
+          />
+
+        </ScrollView>
+
+      )}
+
+      {activeSection === "social" && (
+
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <SocialLinksSection
+            storeId={store_id}
+            userToken={userToken}
+            initialSocialLinks={store?.social_links}
           />
 
         </ScrollView>
