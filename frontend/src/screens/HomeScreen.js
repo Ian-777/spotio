@@ -61,10 +61,6 @@ export default function HomeScreen({ navigation }) {
     navigation.navigate("StoreDetails", { store });
   };
 
-  const handleSeeAllPress = () => {
-    navigation.navigate("MainTabs", { screen: "Buscar" });
-  };
-
   // =====================================================
   // LOADING LOCATION
   // =====================================================
@@ -116,13 +112,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.dragHandleInactive} />
           </View>
 
-          {/* Encabezado: "Cerca de ti" y "Ver todo" */}
-          <View style={styles.headerRow}>
-            <Text style={styles.sectionTitle}>Cerca de ti</Text>
-            <TouchableOpacity onPress={handleSeeAllPress} activeOpacity={0.7}>
-              <Text style={styles.seeAllText}>Ver todo</Text>
-            </TouchableOpacity>
-          </View>
+          
 
           {loadingStores && (
             <ActivityIndicator
@@ -212,26 +202,6 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: "#2A2A38",
-  },
-
-  /* Fila del Titulo + Ver todo */
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 16,
-  },
-
-  sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "700",
-  },
-
-  seeAllText: {
-    color: "#A78BFA", // Morado claro suave
-    fontSize: 15,
-    fontWeight: "600",
   },
 
   loader: {
