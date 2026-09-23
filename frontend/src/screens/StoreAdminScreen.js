@@ -1,329 +1,354 @@
 import {
-  useContext,
-  useEffect,
-  useState,
+    useContext,
+    useEffect,
+    useState,
 } from "react";
 
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  ActivityIndicator,
+    View,
+    Text,
+    ScrollView,
+    StyleSheet,
+    TouchableOpacity,
+    Alert,
+    ActivityIndicator,
 } from "react-native";
 
 import {
-  AuthContext,
+    AuthContext,
 } from "../context/AuthContext";
 
 import InputField from "../components/common/InputField";
 import PrimaryButton from "../components/common/PrimaryButton";
+import HoursSection from "../components/storeAdmin/HoursSection";
 
 import {
-  getStoreById,
-  updateStoreBasicInfo,
+    getStoreById,
+    updateStoreBasicInfo,
 } from "../services/storesService";
 
 const ACCENT_COLOR = "#7C3AED";
 
 const SECTIONS = [
-  { key: "info", label: "Información" },
-  { key: "hours", label: "Horarios" },
-  { key: "photos", label: "Fotos" },
-  { key: "social", label: "Redes" },
-  { key: "team", label: "Equipo" },
+    { key: "info", label: "Información" },
+    { key: "hours", label: "Horarios" },
+    { key: "photos", label: "Fotos" },
+    { key: "social", label: "Redes" },
+    { key: "team", label: "Equipo" },
 ];
 
 export default function StoreAdminScreen({ route }) {
 
-  const { store_id } = route.params;
+    const { store_id } = route.params;
 
-  const { userToken } = useContext(AuthContext);
+    const { userToken } = useContext(AuthContext);
 
-  const [activeSection, setActiveSection] = useState("info");
+    const [activeSection, setActiveSection] = useState("info");
 
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    name: "",
-    address: "",
-    description: "",
-    phone: "",
-    whatsapp: "",
-    email: "",
-    website: "",
-  });
+    const [store, setStore] = useState(null);
 
-  useEffect(() => {
-    loadStore();
-  }, []);
+    const [form, setForm] = useState({
+        name: "",
+        address: "",
+        description: "",
+        phone: "",
+        whatsapp: "",
+        email: "",
+        website: "",
+    });
 
-  async function loadStore() {
-    try {
-      setLoading(true);
+    useEffect(() => {
+        loadStore();
+    }, []);
 
-      const store = await getStoreById(store_id);
+    async function loadStore() {
+        try {
+            setLoading(true);
 
-      setForm({
-        name: store.name || "",
-        address: store.address || "",
-        description: store.description || "",
-        phone: store.contact?.phone || store.phone || "",
-        whatsapp: store.contact?.whatsapp || store.whatsapp || "",
-        email: store.contact?.email || store.email || "",
-        website: store.contact?.website || store.website || "",
-      });
+            const storeData = await getStoreById(store_id);
 
-    } catch (error) {
-      console.log("ERROR LOAD STORE:", error);
+            setStore(storeData);
 
-      Alert.alert(
-        "Error",
-        "No fue posible cargar el establecimiento."
-      );
+            setForm({
+                name: storeData.name || "",
+                address: storeData.address || "",
+                description: storeData.description || "",
+                phone: storeData.contact?.phone || storeData.phone || "",
+                whatsapp: storeData.contact?.whatsapp || storeData.whatsapp || "",
+                email: storeData.contact?.email || storeData.email || "",
+                website: storeData.contact?.website || storeData.website || "",
+            });
 
-    } finally {
-      setLoading(false);
-    }
-  }
+        } catch (error) {
+            console.log("ERROR LOAD STORE:", error);
 
-  function updateForm(values) {
-    setForm((prev) => ({
-      ...prev,
-      ...values,
-    }));
-  }
+            Alert.alert(
+                "Error",
+                "No fue posible cargar el establecimiento."
+            );
 
-  async function handleSave() {
-
-    if (!form.name.trim()) {
-      Alert.alert(
-        "Nombre",
-        "El nombre del establecimiento es obligatorio."
-      );
-      return;
+        } finally {
+            setLoading(false);
+        }
     }
 
-    try {
-      setSaving(true);
-
-      await updateStoreBasicInfo(
-        userToken,
-        store_id,
-        form
-      );
-
-      Alert.alert(
-        "Listo",
-        "La información fue actualizada correctamente."
-      );
-
-    } catch (error) {
-      console.log("ERROR SAVE STORE:", error);
-
-      Alert.alert(
-        "Error",
-        error.message ||
-          "No fue posible guardar los cambios."
-      );
-
-    } finally {
-      setSaving(false);
+    function updateForm(values) {
+        setForm((prev) => ({
+            ...prev,
+            ...values,
+        }));
     }
 
-  }
+    async function handleSave() {
 
-  if (loading) {
+        if (!form.name.trim()) {
+            Alert.alert(
+                "Nombre",
+                "El nombre del establecimiento es obligatorio."
+            );
+            return;
+        }
+
+        try {
+            setSaving(true);
+
+            await updateStoreBasicInfo(
+                userToken,
+                store_id,
+                form
+            );
+
+            Alert.alert(
+                "Listo",
+                "La información fue actualizada correctamente."
+            );
+
+        } catch (error) {
+            console.log("ERROR SAVE STORE:", error);
+
+            Alert.alert(
+                "Error",
+                error.message ||
+                "No fue posible guardar los cambios."
+            );
+
+        } finally {
+            setSaving(false);
+        }
+
+    }
+
+    if (loading) {
+        return (
+            <View style={styles.centerContainer}>
+                <ActivityIndicator
+                    size="large"
+                    color={ACCENT_COLOR}
+                />
+            </View>
+        );
+    }
+
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator
-          size="large"
-          color={ACCENT_COLOR}
-        />
-      </View>
-    );
-  }
+        <View style={styles.container}>
 
-  return (
-    <View style={styles.container}>
-
-      {/* =========================
+            {/* =========================
           TABS DE SECCIÓN
       ========================= */}
 
-      <View style={styles.tabsContainer}>
+            <View style={styles.tabsContainer}>
 
-        {SECTIONS.map((section) => {
+                {SECTIONS.map((section) => {
 
-          const isActive = section.key === activeSection;
+                    const isActive = section.key === activeSection;
 
-          const isEnabled = section.key === "info";
+                    const isEnabled =
+                        section.key === "info" ||
+                        section.key === "hours";
 
-          return (
-            <TouchableOpacity
-              key={section.key}
-              style={[
-                styles.tab,
-                isActive && styles.tabActive,
-              ]}
-              disabled={!isEnabled}
-              onPress={() => setActiveSection(section.key)}
-            >
+                    return (
+                        <TouchableOpacity
+                            key={section.key}
+                            style={[
+                                styles.tab,
+                                isActive && styles.tabActive,
+                            ]}
+                            disabled={!isEnabled}
+                            onPress={() => setActiveSection(section.key)}
+                        >
 
-              <Text
-                style={[
-                  styles.tabText,
-                  isActive && styles.tabTextActive,
-                  !isEnabled && styles.tabTextDisabled,
-                ]}
-              >
-                {section.label}
-                {!isEnabled ? " (pronto)" : ""}
-              </Text>
+                            <Text
+                                style={[
+                                    styles.tabText,
+                                    isActive && styles.tabTextActive,
+                                    !isEnabled && styles.tabTextDisabled,
+                                ]}
+                            >
+                                {section.label}
+                                {!isEnabled ? " (pronto)" : ""}
+                            </Text>
 
-            </TouchableOpacity>
-          );
+                        </TouchableOpacity>
+                    );
 
-        })}
+                })}
 
-      </View>
+            </View>
 
-      {/* =========================
+            {/* =========================
           CONTENIDO
       ========================= */}
 
-      {activeSection === "info" && (
+            {activeSection === "info" && (
 
-        <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentContainer}
-          showsVerticalScrollIndicator={false}
-        >
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
 
-          <InputField
-            label="Nombre"
-            placeholder="Nombre del establecimiento"
-            value={form.name}
-            onChangeText={(text) => updateForm({ name: text })}
-          />
+                    <InputField
+                        label="Nombre"
+                        placeholder="Nombre del establecimiento"
+                        value={form.name}
+                        onChangeText={(text) => updateForm({ name: text })}
+                    />
 
-          <InputField
-            label="Dirección"
-            placeholder="Dirección"
-            value={form.address}
-            onChangeText={(text) => updateForm({ address: text })}
-          />
+                    <InputField
+                        label="Dirección"
+                        placeholder="Dirección"
+                        value={form.address}
+                        onChangeText={(text) => updateForm({ address: text })}
+                    />
 
-          <InputField
-            label="Descripción"
-            placeholder="Describe tu establecimiento"
-            multiline
-            value={form.description}
-            onChangeText={(text) => updateForm({ description: text })}
-          />
+                    <InputField
+                        label="Descripción"
+                        placeholder="Describe tu establecimiento"
+                        multiline
+                        value={form.description}
+                        onChangeText={(text) => updateForm({ description: text })}
+                    />
 
-          <InputField
-            label="Teléfono"
-            placeholder="Teléfono"
-            value={form.phone}
-            onChangeText={(text) => updateForm({ phone: text })}
-          />
+                    <InputField
+                        label="Teléfono"
+                        placeholder="Teléfono"
+                        value={form.phone}
+                        onChangeText={(text) => updateForm({ phone: text })}
+                    />
 
-          <InputField
-            label="WhatsApp"
-            placeholder="WhatsApp"
-            value={form.whatsapp}
-            onChangeText={(text) => updateForm({ whatsapp: text })}
-          />
+                    <InputField
+                        label="WhatsApp"
+                        placeholder="WhatsApp"
+                        value={form.whatsapp}
+                        onChangeText={(text) => updateForm({ whatsapp: text })}
+                    />
 
-          <InputField
-            label="Correo"
-            placeholder="Correo de contacto"
-            value={form.email}
-            onChangeText={(text) => updateForm({ email: text })}
-          />
+                    <InputField
+                        label="Correo"
+                        placeholder="Correo de contacto"
+                        value={form.email}
+                        onChangeText={(text) => updateForm({ email: text })}
+                    />
 
-          <InputField
-            label="Sitio web"
-            placeholder="Sitio web"
-            value={form.website}
-            onChangeText={(text) => updateForm({ website: text })}
-          />
+                    <InputField
+                        label="Sitio web"
+                        placeholder="Sitio web"
+                        value={form.website}
+                        onChangeText={(text) => updateForm({ website: text })}
+                    />
 
-          <PrimaryButton
-            title={saving ? "Guardando..." : "Guardar cambios"}
-            onPress={handleSave}
-            disabled={saving}
-          />
+                    <PrimaryButton
+                        title={saving ? "Guardando..." : "Guardar cambios"}
+                        onPress={handleSave}
+                        disabled={saving}
+                    />
 
-        </ScrollView>
+                </ScrollView>
 
-      )}
+            )}
 
-    </View>
-  );
+            {activeSection === "hours" && (
+
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
+
+                    <HoursSection
+                        storeId={store_id}
+                        userToken={userToken}
+                        initialHours={store?.hours}
+                    />
+
+                </ScrollView>
+
+            )}
+
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0D0D0D",
-  },
+    container: {
+        flex: 1,
+        backgroundColor: "#0D0D0D",
+    },
 
-  centerContainer: {
-    flex: 1,
-    backgroundColor: "#0D0D0D",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    centerContainer: {
+        flex: 1,
+        backgroundColor: "#0D0D0D",
+        justifyContent: "center",
+        alignItems: "center",
+    },
 
-  tabsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 10,
-    gap: 8,
-  },
+    tabsContainer: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        paddingHorizontal: 16,
+        paddingTop: 14,
+        paddingBottom: 10,
+        gap: 8,
+    },
 
-  tab: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: "#171717",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
-  },
+    tab: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 10,
+        backgroundColor: "#171717",
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.06)",
+    },
 
-  tabActive: {
-    backgroundColor: "rgba(124,58,237,0.15)",
-    borderColor: ACCENT_COLOR,
-  },
+    tabActive: {
+        backgroundColor: "rgba(124,58,237,0.15)",
+        borderColor: ACCENT_COLOR,
+    },
 
-  tabText: {
-    color: "#A1A1AA",
-    fontSize: 12,
-    fontWeight: "600",
-  },
+    tabText: {
+        color: "#A1A1AA",
+        fontSize: 12,
+        fontWeight: "600",
+    },
 
-  tabTextActive: {
-    color: ACCENT_COLOR,
-  },
+    tabTextActive: {
+        color: ACCENT_COLOR,
+    },
 
-  tabTextDisabled: {
-    color: "#444444",
-  },
+    tabTextDisabled: {
+        color: "#444444",
+    },
 
-  content: {
-    flex: 1,
-  },
+    content: {
+        flex: 1,
+    },
 
-  contentContainer: {
-    padding: 20,
-    paddingBottom: 60,
-  },
+    contentContainer: {
+        padding: 20,
+        paddingBottom: 60,
+    },
 
 });

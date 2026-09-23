@@ -128,3 +128,35 @@ export async function updateStoreBasicInfo(
 
   return data;
 }
+
+
+export async function updateStoreHours(
+  token,
+  store_id,
+  hours
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/hours`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({ hours }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron actualizar los horarios."
+    );
+  }
+
+  return data;
+}
