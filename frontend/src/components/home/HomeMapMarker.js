@@ -58,7 +58,7 @@ export default function HomeMapMarker({
       }
     >
 
-            <View style={styles.marker}>
+      <View style={styles.marker}>
 
         <View style={styles.markerBadge}>
 
