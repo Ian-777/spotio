@@ -13,6 +13,10 @@ import {
   Ionicons,
 } from "@expo/vector-icons";
 
+import {
+  getCategoryIcon,
+} from "../../constants/categoryIcons";
+
 
 export default function HomeMapMarker({
   store,
@@ -54,13 +58,19 @@ export default function HomeMapMarker({
       }
     >
 
-      <View style={styles.marker}>
+            <View style={styles.marker}>
 
-        <Ionicons
-          name="location"
-          size={38}
-          color="#7C3AED"
-        />
+        <View style={styles.markerBadge}>
+
+          <Ionicons
+            name={getCategoryIcon(store.category_name)}
+            size={20}
+            color="#FFFFFF"
+          />
+
+        </View>
+
+        <View style={styles.markerTail} />
 
       </View>
 
@@ -78,6 +88,61 @@ const styles = StyleSheet.create({
     alignItems: "center",
 
     justifyContent: "center",
+
+  },
+
+  markerBadge: {
+
+    width: 32,
+
+    height: 32,
+
+    borderRadius: 18,
+
+    backgroundColor: "#7C3AED",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    borderWidth: 2,
+
+    borderColor: "#FFFFFF",
+
+    elevation: 6,
+
+    shadowColor: "#000",
+
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+
+    shadowOpacity: 0.3,
+
+    shadowRadius: 4,
+
+  },
+
+  markerTail: {
+
+    width: 0,
+
+    height: 0,
+
+    borderLeftWidth: 6,
+
+    borderRightWidth: 6,
+
+    borderTopWidth: 8,
+
+    borderLeftColor: "transparent",
+
+    borderRightColor: "transparent",
+
+    borderTopColor: "#7C3AED",
+
+    marginTop: -2,
 
   },
 
