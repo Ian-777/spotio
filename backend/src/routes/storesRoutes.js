@@ -19,6 +19,8 @@ const {
   updateStoreAdminRole,
   removeStoreAdmin,
   listStoreEvents,
+  getStoreTags,
+  updateStoreTags,
 } = require("../controllers/storesController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -148,6 +150,22 @@ router.get(
   authMiddleware,
   requireStoreRole(["owner", "manager", "editor"]),
   listStoreEvents
+);
+
+
+router.get(
+  "/:store_id/tags",
+  authMiddleware,
+  requireStoreRole(["owner", "manager", "editor"]),
+  getStoreTags
+);
+
+
+router.put(
+  "/:store_id/tags",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  updateStoreTags
 );
 
 

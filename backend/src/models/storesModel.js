@@ -1828,6 +1828,77 @@ const removeStoreUser = async (store_id, user_id) => {
 
 };
 
+const getStoreTagIds = async (store_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT tag_id
+      FROM store_tags
+      WHERE store_id = $1;
+    `,
+    [store_id]
+  );
+
+  return result.rows.map((row) => row.tag_id);
+
+};
+
+
+const replaceStoreTags = async (store_id, tagIds) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    await client.query(
+      `
+        DELETE FROM store_tags
+        WHERE store_id = $1;
+      `,
+      [store_id]
+    );
+
+    if (Array.isArray(tagIds) && tagIds.length > 0) {
+
+      for (const tag_id of tagIds) {
+
+        await client.query(
+          `
+            INSERT INTO store_tags (
+              store_id,
+              tag_id
+            )
+
+            VALUES (
+              $1,
+              $2
+            );
+          `,
+          [store_id, tag_id]
+        );
+
+      }
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1847,4 +1918,6 @@ module.exports = {
   addStoreUser,
   updateStoreUserRole,
   removeStoreUser,
+  getStoreTagIds,
+  replaceStoreTags,
 };

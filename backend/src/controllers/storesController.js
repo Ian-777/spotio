@@ -1133,6 +1133,84 @@ const listStoreEvents = async (req, res) => {
   }
 };
 
+const getStoreTags = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const tagIds =
+      await storesModel.getStoreTagIds(
+        Number(store_id)
+      );
+
+    res.json({ tag_ids: tagIds });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error getStoreTags:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al obtener las características.",
+    });
+
+  }
+};
+
+
+const updateStoreTags = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const { tag_ids } = req.body;
+
+    const parsedTagIds =
+      typeof tag_ids === "string"
+        ? JSON.parse(tag_ids)
+        : tag_ids || [];
+
+
+    if (!Array.isArray(parsedTagIds)) {
+      return res.status(400).json({
+        message:
+          "El formato de características no es válido.",
+      });
+    }
+
+
+    await storesModel.replaceStoreTags(
+      Number(store_id),
+      parsedTagIds
+    );
+
+
+    res.json({
+      message:
+        "Características actualizadas correctamente.",
+      tag_ids: parsedTagIds,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "Error updateStoreTags:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error al actualizar las características.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1149,4 +1227,6 @@ module.exports = {
   updateStoreAdminRole,
   removeStoreAdmin,
   listStoreEvents,
+  getStoreTags,
+  updateStoreTags,
 };

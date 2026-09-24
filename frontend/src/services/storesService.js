@@ -452,3 +452,58 @@ export async function getTags() {
 
   return await response.json();
 }
+
+export async function getStoreTagIds(token, store_id) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/tags`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+      "No se pudieron obtener las características."
+    );
+  }
+
+  return data.tag_ids;
+}
+
+export async function updateStoreTags(
+  token,
+  store_id,
+  tagIds
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/tags`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({
+        tag_ids: tagIds,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+      "No se pudieron actualizar las características."
+    );
+  }
+
+  return data;
+}

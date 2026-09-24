@@ -25,6 +25,7 @@ import PhotosSection from "../components/storeAdmin/PhotosSection";
 import SocialLinksSection from "../components/storeAdmin/SocialLinksSection";
 import TeamSection from "../components/storeAdmin/TeamSection";
 import EventsSection from "../components/storeAdmin/EventsSection";
+import TagsSection from "../components/storeAdmin/TagsSection";
 
 import {
     getStoreById,
@@ -38,6 +39,7 @@ const SECTIONS = [
     { key: "hours", label: "Horarios" },
     { key: "photos", label: "Fotos" },
     { key: "social", label: "Redes" },
+    { key: "tags", label: "Características" },
     { key: "team", label: "Equipo" },
     { key: "events", label: "Eventos" },
 ];
@@ -355,6 +357,23 @@ export default function StoreAdminScreen({ route }) {
                 >
 
                     <EventsSection
+                        storeId={store_id}
+                        userToken={userToken}
+                    />
+
+                </ScrollView>
+
+            )}
+
+            {activeSection === "tags" && (
+
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
+
+                    <TagsSection
                         storeId={store_id}
                         userToken={userToken}
                     />
