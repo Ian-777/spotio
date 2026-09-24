@@ -29,6 +29,14 @@ import mapDarkStyle
 
 import { LinearGradient } from "expo-linear-gradient";
 
+import {
+  CATEGORY_ICONS,
+} from "../../constants/categoryIcons";
+
+const CATEGORY_LIST = Object.entries(CATEGORY_ICONS).map(
+  ([name, icon]) => ({ name, icon })
+);
+
 
 export default function HomeMap({
   location,
@@ -65,10 +73,30 @@ export default function HomeMap({
     };
   }, [pulseAnim]);
 
-  const [
+    const [
     selectedStore,
     setSelectedStore,
   ] = useState(null);
+
+  const [
+    showCategoryPanel,
+    setShowCategoryPanel,
+  ] = useState(false);
+
+  const [
+    selectedCategory,
+    setSelectedCategory,
+  ] = useState(null);
+
+  function handleCategorySelect(categoryName) {
+
+    setSelectedCategory((prev) =>
+      prev === categoryName ? null : categoryName
+    );
+
+    setShowCategoryPanel(false);
+
+  }
 
 
   if (!location) {
@@ -372,7 +400,7 @@ export default function HomeMap({
       )}
 
 
-      {/* =========================
+            {/* =========================
           BOTÓN UBICACIÓN
       ========================= */}
 
@@ -399,6 +427,95 @@ export default function HomeMap({
         />
 
       </TouchableOpacity>
+
+
+      {/* =========================
+          BOTÓN CATEGORÍAS
+      ========================= */}
+
+      <TouchableOpacity
+
+        style={[
+          styles.categoryButton,
+          selectedCategory && styles.categoryButtonActive,
+        ]}
+
+        activeOpacity={0.85}
+
+        onPress={() =>
+          setShowCategoryPanel((prev) => !prev)
+        }
+
+      >
+
+        <Ionicons
+
+          name={
+            selectedCategory
+              ? CATEGORY_ICONS[selectedCategory]
+              : "apps"
+          }
+
+          size={21}
+
+          color="#FFFFFF"
+
+        />
+
+      </TouchableOpacity>
+
+
+      {/* =========================
+          PANEL DE CATEGORÍAS
+      ========================= */}
+
+      {showCategoryPanel && (
+
+        <View style={styles.categoryPanel}>
+
+          {CATEGORY_LIST.map((category) => {
+
+            const isSelected =
+              selectedCategory === category.name;
+
+            return (
+
+              <TouchableOpacity
+                key={category.name}
+                style={[
+                  styles.categoryOption,
+                  isSelected && styles.categoryOptionSelected,
+                ]}
+                activeOpacity={0.8}
+                onPress={() =>
+                  handleCategorySelect(category.name)
+                }
+              >
+
+                <Ionicons
+                  name={category.icon}
+                  size={18}
+                  color={isSelected ? "#FFFFFF" : "#7C3AED"}
+                />
+
+                <Text
+                  style={[
+                    styles.categoryOptionText,
+                    isSelected && styles.categoryOptionTextSelected,
+                  ]}
+                >
+                  {category.name}
+                </Text>
+
+              </TouchableOpacity>
+
+            );
+
+          })}
+
+        </View>
+
+      )}
 
 
     </View>
@@ -552,7 +669,7 @@ const styles = StyleSheet.create({
   // UBICACIÓN
   // =========================
 
-  locationButton: {
+    locationButton: {
 
     position: "absolute",
 
@@ -577,6 +694,117 @@ const styles = StyleSheet.create({
 
     borderColor:
       "rgba(124,58,237,0.35)",
+
+  },
+
+  categoryButton: {
+
+    position: "absolute",
+
+    right: 18,
+
+    bottom: 83,
+
+    width: 48,
+
+    height: 48,
+
+    borderRadius: 24,
+
+    backgroundColor:
+      "rgba(13,13,13,0.94)",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(124,58,237,0.35)",
+
+  },
+
+  categoryButtonActive: {
+
+    backgroundColor: "#7C3AED",
+
+    borderColor: "#FFFFFF",
+
+  },
+
+  categoryPanel: {
+
+    position: "absolute",
+
+    right: 18,
+
+    bottom: 137,
+
+    backgroundColor:
+      "rgba(15,15,20,0.97)",
+
+    borderRadius: 16,
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(124,58,237,0.35)",
+
+    paddingVertical: 8,
+
+    minWidth: 190,
+
+    elevation: 10,
+
+    shadowColor: "#000",
+
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+
+    shadowOpacity: 0.4,
+
+    shadowRadius: 10,
+
+  },
+
+  categoryOption: {
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 10,
+
+    paddingHorizontal: 14,
+
+    paddingVertical: 11,
+
+  },
+
+  categoryOptionSelected: {
+
+    backgroundColor: "rgba(124,58,237,0.25)",
+
+  },
+
+  categoryOptionText: {
+
+    color: "#FFFFFF",
+
+    fontSize: 14,
+
+    fontWeight: "600",
+
+  },
+
+  categoryOptionTextSelected: {
+
+    color: "#FFFFFF",
+
+    fontWeight: "700",
 
   },
 
