@@ -88,7 +88,7 @@ export default function HomeMap({
     setSelectedCategory,
   ] = useState(null);
 
-  function handleCategorySelect(categoryName) {
+    function handleCategorySelect(categoryName) {
 
     setSelectedCategory((prev) =>
       prev === categoryName ? null : categoryName
@@ -97,6 +97,14 @@ export default function HomeMap({
     setShowCategoryPanel(false);
 
   }
+
+    const filteredStores = selectedCategory
+    ? stores.filter((store) =>
+        store.categories?.some(
+          (category) => category.name === selectedCategory
+        )
+      )
+    : stores;
 
 
   if (!location) {
@@ -205,7 +213,7 @@ export default function HomeMap({
             MARCADORES
         ========================= */}
 
-        {stores.map((store) => {
+                {filteredStores.map((store) => {
 
           const latitude =
             Number(store.latitude);
