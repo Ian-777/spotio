@@ -837,15 +837,15 @@ const styles = StyleSheet.create({
 
   myLocationPulse: {
     position: "absolute",
-    width: 48,
-    height: 48,
+    width: 27,
+    height: 27,
     borderRadius: 30,
     backgroundColor: "#7C3AED",
   },
 
   myLocationIcon: {
-    width: 33,
-    height: 33,
+    width: 32,
+    height: 32,
     borderRadius: 20,
     backgroundColor: "#0D0D0D",
     borderWidth: 2,
