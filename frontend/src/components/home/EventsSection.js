@@ -232,8 +232,11 @@ export default function EventsSection({
         </View>
 
 
-        <TouchableOpacity
+                <TouchableOpacity
           activeOpacity={0.7}
+          onPress={() =>
+            navigation?.navigate("AllEvents")
+          }
         >
 
           <Text

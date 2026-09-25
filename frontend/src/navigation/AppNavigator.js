@@ -44,7 +44,7 @@ import MyStoresScreen from "../screens/MyStoresScreen";
 import StoreAdminScreen from "../screens/StoreAdminScreen";
 import CreateEventScreen from "../screens/CreateEventScreen";
 import StoreListScreen from "../screens/StoreListScreen";
-
+import AllEventsScreen from "../screens/AllEventsScreen";
 
 const Stack =
   createNativeStackNavigator();
@@ -439,7 +439,7 @@ export default function AppNavigator() {
             />
 
 
-            <Stack.Screen
+                        <Stack.Screen
               name="StoreList"
               component={
                 StoreListScreen
@@ -447,6 +447,18 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Establecimientos",
+              }}
+            />
+
+
+            <Stack.Screen
+              name="AllEvents"
+              component={
+                AllEventsScreen
+              }
+              options={{
+                title:
+                  "Eventos",
               }}
             />
 
