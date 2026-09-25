@@ -125,7 +125,7 @@ export default function StoreHeader({
 
   }
 
-    return (
+  return (
     <View>
       <View style={styles.galleryWrapper}>
 

@@ -48,7 +48,7 @@ export default function FavoritesScreen() {
     }, [])
   );
 
-      const loadFavorites =
+  const loadFavorites =
     async () => {
       try {
         const favoritesList =
@@ -101,7 +101,7 @@ export default function FavoritesScreen() {
       store_id,
       isFavorite
     ) => {
-            try {
+      try {
         if (isFavorite) {
           await removeFavorite(
             userToken,
