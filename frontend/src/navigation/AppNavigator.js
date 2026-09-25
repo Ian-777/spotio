@@ -439,7 +439,7 @@ export default function AppNavigator() {
             />
 
 
-                        <Stack.Screen
+            <Stack.Screen
               name="StoreList"
               component={
                 StoreListScreen

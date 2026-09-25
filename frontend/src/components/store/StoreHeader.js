@@ -30,7 +30,7 @@ export default function StoreHeader({
               {
                 backgroundColor:
                   store.category_name ===
-                  "Comer"
+                    "Comer"
                     ? "#3B82F6"
                     : "#7C3AED",
               },
@@ -78,5 +78,5 @@ const styles =
       fontWeight: "bold",
     },
 
-    
+
   });
