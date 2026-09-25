@@ -29,6 +29,10 @@ import {
   removeFavorite,
 } from "../services/favoritesService";
 
+import {
+  getStoreById,
+} from "../services/storesService";
+
 export default function FavoritesScreen() {
   const { user, userToken } =
     useContext(AuthContext);
@@ -44,22 +48,47 @@ export default function FavoritesScreen() {
     }, [])
   );
 
-    const loadFavorites =
+      const loadFavorites =
     async () => {
       try {
-        const data =
+        const favoritesList =
           await getFavorites(
             userToken
           );
 
-        const favoritesWithState =
-          data.map((item) => ({
-            ...item,
-            isFavorite: true,
-          }));
+        const stores = await Promise.all(
+          favoritesList.map(async (favorite) => {
+
+            try {
+
+              const store =
+                await getStoreById(
+                  favorite.store_id
+                );
+
+              return {
+                ...store,
+                favorite_id: favorite.favorite_id,
+                isFavorite: true,
+              };
+
+            } catch (error) {
+
+              console.log(
+                "ERROR LOADING FAVORITE STORE:",
+                favorite.store_id,
+                error
+              );
+
+              return null;
+
+            }
+
+          })
+        );
 
         setFavorites(
-          favoritesWithState
+          stores.filter((store) => store !== null)
         );
 
       } catch (error) {
