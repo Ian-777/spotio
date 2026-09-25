@@ -403,7 +403,7 @@ export default function AppNavigator() {
             />
 
 
-                        <Stack.Screen
+            <Stack.Screen
               name="MyStores"
               component={
                 MyStoresScreen
@@ -415,7 +415,7 @@ export default function AppNavigator() {
             />
 
 
-                        <Stack.Screen
+            <Stack.Screen
               name="StoreAdmin"
               component={
                 StoreAdminScreen
@@ -427,7 +427,7 @@ export default function AppNavigator() {
             />
 
 
-                        <Stack.Screen
+            <Stack.Screen
               name="CreateEvent"
               component={
                 CreateEventScreen

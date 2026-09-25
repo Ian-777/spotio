@@ -38,7 +38,7 @@ export default function TopRatedStoresSection({
     4. En caso de empate, priorizar más reseñas.
   */
 
-    const allRatedStores =
+  const allRatedStores =
     stores
       .filter((store) => {
 
@@ -117,7 +117,7 @@ export default function TopRatedStoresSection({
         </View>
 
 
-                <TouchableOpacity
+        <TouchableOpacity
           activeOpacity={0.7}
           onPress={() =>
             navigation?.navigate("StoreList", {
@@ -178,7 +178,7 @@ export default function TopRatedStoresSection({
 
             const imageUrl =
               image &&
-              image.startsWith("http")
+                image.startsWith("http")
                 ? image
                 : image
                   ? `${API_URL}${image}`

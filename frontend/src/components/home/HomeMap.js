@@ -73,7 +73,7 @@ export default function HomeMap({
     };
   }, [pulseAnim]);
 
-    const [
+  const [
     selectedStore,
     setSelectedStore,
   ] = useState(null);
@@ -88,7 +88,7 @@ export default function HomeMap({
     setSelectedCategory,
   ] = useState(null);
 
-    function handleCategorySelect(categoryName) {
+  function handleCategorySelect(categoryName) {
 
     setSelectedCategory((prev) =>
       prev === categoryName ? null : categoryName
@@ -98,12 +98,12 @@ export default function HomeMap({
 
   }
 
-    const filteredStores = selectedCategory
+  const filteredStores = selectedCategory
     ? stores.filter((store) =>
-        store.categories?.some(
-          (category) => category.name === selectedCategory
-        )
+      store.categories?.some(
+        (category) => category.name === selectedCategory
       )
+    )
     : stores;
 
 
@@ -213,7 +213,7 @@ export default function HomeMap({
             MARCADORES
         ========================= */}
 
-                {filteredStores.map((store) => {
+        {filteredStores.map((store) => {
 
           const latitude =
             Number(store.latitude);
@@ -408,7 +408,7 @@ export default function HomeMap({
       )}
 
 
-            {/* =========================
+      {/* =========================
           BOTÓN UBICACIÓN
       ========================= */}
 
@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
   // UBICACIÓN
   // =========================
 
-    locationButton: {
+  locationButton: {
 
     position: "absolute",
 

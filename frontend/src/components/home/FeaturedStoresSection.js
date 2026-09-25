@@ -82,7 +82,7 @@ export default function FeaturedStoresSection({
         </View>
 
 
-                <TouchableOpacity
+        <TouchableOpacity
           activeOpacity={0.7}
           onPress={() =>
             navigation?.navigate("StoreList", {
