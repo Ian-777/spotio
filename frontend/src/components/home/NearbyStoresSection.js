@@ -28,6 +28,7 @@ export default function NearbyStoreSection({
   stores = [],
   userLocation,
   onStorePress,
+  navigation,
 }) {
 
   if (!stores.length || !userLocation) {
@@ -35,7 +36,7 @@ export default function NearbyStoreSection({
   }
 
 
-  const validStores =
+  const allValidStores =
     stores
       .filter((store) => {
 
@@ -70,8 +71,10 @@ export default function NearbyStoreSection({
       .sort(
         (a, b) =>
           a.distance - b.distance
-      )
-      .slice(0, 10);
+      );
+
+  const validStores =
+    allValidStores.slice(0, 10);
 
 
   if (!validStores.length) {
@@ -102,8 +105,14 @@ export default function NearbyStoreSection({
         </View>
 
 
-        <TouchableOpacity
+                <TouchableOpacity
           activeOpacity={0.7}
+          onPress={() =>
+            navigation?.navigate("StoreList", {
+              title: "Cerca de ti",
+              stores: allValidStores,
+            })
+          }
         >
 
           <Text style={styles.seeAll}>

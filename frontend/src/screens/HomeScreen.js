@@ -123,20 +123,23 @@ export default function HomeScreen({ navigation }) {
           )}
 
           {/* Secciones de Tiendas y Eventos */}
-          <NearbyStores
+                    <NearbyStores
             stores={stores}
             userLocation={location}
             onStorePress={handleStorePress}
+            navigation={navigation}
           />
 
-          <FeaturedStoresSection
+                    <FeaturedStoresSection
             stores={stores}
             onStorePress={handleStorePress}
+            navigation={navigation}
           />
 
           <TopRatedStoresSection
             stores={stores}
             onStorePress={handleStorePress}
+            navigation={navigation}
           />
 
           <EventsSection

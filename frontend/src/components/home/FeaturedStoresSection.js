@@ -22,9 +22,10 @@ const ACCENT_COLOR = "#7C3AED";
 export default function FeaturedStoresSection({
   stores = [],
   onStorePress,
+  navigation,
 }) {
 
-  const featuredStores =
+  const allFeaturedStores =
     stores
       .filter(
         (store) =>
@@ -37,8 +38,10 @@ export default function FeaturedStoresSection({
               Number(store.longitude)
             )
           )
-      )
-      .slice(0, 5);
+      );
+
+  const featuredStores =
+    allFeaturedStores.slice(0, 5);
 
 
   if (!featuredStores.length) {
@@ -79,8 +82,14 @@ export default function FeaturedStoresSection({
         </View>
 
 
-        <TouchableOpacity
+                <TouchableOpacity
           activeOpacity={0.7}
+          onPress={() =>
+            navigation?.navigate("StoreList", {
+              title: "Destacados",
+              stores: allFeaturedStores,
+            })
+          }
         >
 
           <Text style={styles.seeAll}>
@@ -134,7 +143,7 @@ export default function FeaturedStoresSection({
 
             const imageUrl =
               image &&
-              image.startsWith("http")
+                image.startsWith("http")
                 ? image
                 : image
                   ? `${API_URL}${image}`

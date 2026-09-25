@@ -43,6 +43,7 @@ import ProfileScreen from "../screens/ProfileScreen";
 import MyStoresScreen from "../screens/MyStoresScreen";
 import StoreAdminScreen from "../screens/StoreAdminScreen";
 import CreateEventScreen from "../screens/CreateEventScreen";
+import StoreListScreen from "../screens/StoreListScreen";
 
 
 const Stack =
@@ -426,7 +427,7 @@ export default function AppNavigator() {
             />
 
 
-            <Stack.Screen
+                        <Stack.Screen
               name="CreateEvent"
               component={
                 CreateEventScreen
@@ -434,6 +435,18 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Crear evento",
+              }}
+            />
+
+
+            <Stack.Screen
+              name="StoreList"
+              component={
+                StoreListScreen
+              }
+              options={{
+                title:
+                  "Establecimientos",
               }}
             />
 

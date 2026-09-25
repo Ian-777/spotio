@@ -22,6 +22,7 @@ const ACCENT_COLOR = "#7C3AED";
 export default function TopRatedStoresSection({
   stores = [],
   onStorePress,
+  navigation,
 }) {
 
   /*
@@ -37,7 +38,7 @@ export default function TopRatedStoresSection({
     4. En caso de empate, priorizar más reseñas.
   */
 
-  const ratedStores =
+    const allRatedStores =
     stores
       .filter((store) => {
 
@@ -72,8 +73,10 @@ export default function TopRatedStoresSection({
           Number(a.total_ratings)
         );
 
-      })
-      .slice(0, 10);
+      });
+
+  const ratedStores =
+    allRatedStores.slice(0, 10);
 
 
   if (!ratedStores.length) {
@@ -114,8 +117,14 @@ export default function TopRatedStoresSection({
         </View>
 
 
-        <TouchableOpacity
+                <TouchableOpacity
           activeOpacity={0.7}
+          onPress={() =>
+            navigation?.navigate("StoreList", {
+              title: "Mejor valorados",
+              stores: allRatedStores,
+            })
+          }
         >
 
           <Text style={styles.seeAll}>
