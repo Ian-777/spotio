@@ -452,7 +452,7 @@ export default function AppNavigator() {
             />
 
 
-                        <Stack.Screen
+            <Stack.Screen
               name="AllEvents"
               component={
                 AllEventsScreen

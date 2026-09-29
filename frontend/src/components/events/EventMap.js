@@ -1,131 +1,131 @@
 import React from "react";
 
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Linking,
+    View,
+    Text,
+    StyleSheet,
+    TouchableOpacity,
+    Linking,
 } from "react-native";
 
 import MapView, {
-  Marker,
+    Marker,
 } from "react-native-maps";
 
 import mapDarkStyle from "../../styles/mapDarkStyle";
 
 export default function EventMap({
-  latitude,
-  longitude,
-  title,
+    latitude,
+    longitude,
+    title,
 }) {
 
-  function openMaps() {
+    function openMaps() {
 
-    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+        const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
 
-    Linking.openURL(url);
+        Linking.openURL(url);
 
-  }
+    }
 
-  if (!latitude || !longitude) {
-    return null;
-  }
+    if (!latitude || !longitude) {
+        return null;
+    }
 
-  return (
+    return (
 
-    <View style={styles.container}>
+        <View style={styles.container}>
 
-      <Text style={styles.title}>
-        📍 Ubicación
-      </Text>
+            <Text style={styles.title}>
+                📍 Ubicación
+            </Text>
 
-      <View style={styles.mapContainer}>
+            <View style={styles.mapContainer}>
 
-        <MapView
-          style={styles.map}
-          customMapStyle={mapDarkStyle}
-          scrollEnabled={false}
-          zoomEnabled={false}
-          rotateEnabled={false}
-          pitchEnabled={false}
-          initialRegion={{
-            latitude: Number(latitude),
-            longitude: Number(longitude),
-            latitudeDelta: 0.003,
-            longitudeDelta: 0.003,
-          }}
-        >
+                <MapView
+                    style={styles.map}
+                    customMapStyle={mapDarkStyle}
+                    scrollEnabled={false}
+                    zoomEnabled={false}
+                    rotateEnabled={false}
+                    pitchEnabled={false}
+                    initialRegion={{
+                        latitude: Number(latitude),
+                        longitude: Number(longitude),
+                        latitudeDelta: 0.003,
+                        longitudeDelta: 0.003,
+                    }}
+                >
 
-          <Marker
-            coordinate={{
-              latitude: Number(latitude),
-              longitude: Number(longitude),
-            }}
-            title={title}
-            pinColor="#7C3AED"
-          />
+                    <Marker
+                        coordinate={{
+                            latitude: Number(latitude),
+                            longitude: Number(longitude),
+                        }}
+                        title={title}
+                        pinColor="#7C3AED"
+                    />
 
-        </MapView>
+                </MapView>
 
-      </View>
+            </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={openMaps}
-      >
+            <TouchableOpacity
+                style={styles.button}
+                onPress={openMaps}
+            >
 
-        <Text style={styles.buttonText}>
-          Cómo llegar
-        </Text>
+                <Text style={styles.buttonText}>
+                    Cómo llegar
+                </Text>
 
-      </TouchableOpacity>
+            </TouchableOpacity>
 
-    </View>
+        </View>
 
-  );
+    );
 
 }
 
 const styles = StyleSheet.create({
 
-  container: {
-    backgroundColor: "#181818",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-  },
+    container: {
+        backgroundColor: "#181818",
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 20,
+    },
 
-  title: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 15,
-  },
+    title: {
+        color: "#FFFFFF",
+        fontSize: 18,
+        fontWeight: "bold",
+        marginBottom: 15,
+    },
 
-  mapContainer: {
-    width: "100%",
-    height: 220,
-    borderRadius: 14,
-    overflow: "hidden",
-  },
+    mapContainer: {
+        width: "100%",
+        height: 220,
+        borderRadius: 14,
+        overflow: "hidden",
+    },
 
-  map: {
-    flex: 1,
-  },
+    map: {
+        flex: 1,
+    },
 
-  button: {
-    marginTop: 15,
-    backgroundColor: "#7C3AED",
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
+    button: {
+        marginTop: 15,
+        backgroundColor: "#7C3AED",
+        borderRadius: 10,
+        paddingVertical: 12,
+        alignItems: "center",
+    },
 
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 15,
-  },
+    buttonText: {
+        color: "#FFFFFF",
+        fontWeight: "bold",
+        fontSize: 15,
+    },
 
 });

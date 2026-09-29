@@ -296,7 +296,7 @@ export default function EventsSection({
 
             return (
 
-                            <TouchableOpacity
+              <TouchableOpacity
                 key={`event-${event.event_id}`}
                 style={styles.card}
                 activeOpacity={0.9}

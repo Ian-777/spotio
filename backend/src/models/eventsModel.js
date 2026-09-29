@@ -295,7 +295,7 @@ const getEventsByStore = async (store_id) => {
       e.start_time DESC,
       e.event_id DESC
   `,
-  [store_id]);
+    [store_id]);
 
   return result.rows;
 
@@ -362,7 +362,7 @@ const getEventDetails = async (event_id) => {
 
     WHERE e.event_id = $1
   `,
-  [event_id]);
+    [event_id]);
 
   return result.rows[0] || null;
 

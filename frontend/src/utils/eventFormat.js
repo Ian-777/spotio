@@ -1,52 +1,52 @@
 export function formatEventDate(date) {
 
-  if (!date) {
-    return "Fecha por confirmar";
-  }
-
-  try {
-
-    const parsed = new Date(date);
-
-    if (Number.isNaN(parsed.getTime())) {
-      return "Fecha por confirmar";
+    if (!date) {
+        return "Fecha por confirmar";
     }
 
-    return parsed.toLocaleDateString("es-CO", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "America/Bogota",
-    });
+    try {
 
-  } catch {
+        const parsed = new Date(date);
 
-    return "Fecha por confirmar";
+        if (Number.isNaN(parsed.getTime())) {
+            return "Fecha por confirmar";
+        }
 
-  }
+        return parsed.toLocaleDateString("es-CO", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "America/Bogota",
+        });
+
+    } catch {
+
+        return "Fecha por confirmar";
+
+    }
 
 }
 
 export function formatEventTime(time) {
 
-  if (!time) {
-    return "";
-  }
+    if (!time) {
+        return "";
+    }
 
-  const parts = String(time).split(":");
+    const parts = String(time).split(":");
 
-  if (parts.length < 2) {
-    return time;
-  }
+    if (parts.length < 2) {
+        return time;
+    }
 
-  let hour = Number(parts[0]);
+    let hour = Number(parts[0]);
 
-  const minutes = parts[1];
+    const minutes = parts[1];
 
-  const period = hour >= 12 ? "PM" : "AM";
+    const period = hour >= 12 ? "PM" : "AM";
 
-  hour = hour % 12 || 12;
+    hour = hour % 12 || 12;
 
-  return `${hour}:${minutes} ${period}`;
+    return `${hour}:${minutes} ${period}`;
 
 }

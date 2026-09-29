@@ -10,7 +10,7 @@ export async function getEventTypes() {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los tipos de evento."
+      "No se pudieron obtener los tipos de evento."
     );
   }
 
@@ -72,7 +72,7 @@ export async function createEvent(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo crear el evento."
+      "No se pudo crear el evento."
     );
   }
 
@@ -90,7 +90,7 @@ export async function getEventDetails(event_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo obtener el evento."
+      "No se pudo obtener el evento."
     );
   }
 
