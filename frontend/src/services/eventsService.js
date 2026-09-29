@@ -78,3 +78,21 @@ export async function createEvent(
 
   return data;
 }
+
+
+export async function getEventDetails(event_id) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}`
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo obtener el evento."
+    );
+  }
+
+  return data;
+}

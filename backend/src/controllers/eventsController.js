@@ -481,10 +481,50 @@ const moderateEvent = async (req, res) => {
   }
 };
 
+const getEventDetails = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const event =
+      await eventsModel.getEventDetails(
+        Number(event_id)
+      );
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+    if (event.status !== "approved") {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+    res.json(event);
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR getEventDetails:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al obtener el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
   deleteEvent,
   getPendingEvents,
   moderateEvent,
+  getEventDetails,
 };

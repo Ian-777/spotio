@@ -22,7 +22,7 @@ import API_URL from "../config/api";
 
 const ACCENT_COLOR = "#7C3AED";
 
-export default function AllEventsScreen() {
+export default function AllEventsScreen({ navigation }) {
 
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -128,7 +128,15 @@ export default function AllEventsScreen() {
 
         return (
 
-            <View style={styles.card}>
+            <TouchableOpacity
+                style={styles.card}
+                activeOpacity={0.85}
+                onPress={() =>
+                    navigation.navigate("EventDetails", {
+                        eventId: item.event_id,
+                    })
+                }
+            >
 
                 <View style={styles.imageContainer}>
 
@@ -230,7 +238,7 @@ export default function AllEventsScreen() {
 
                 </View>
 
-            </View>
+            </TouchableOpacity>
 
         );
 

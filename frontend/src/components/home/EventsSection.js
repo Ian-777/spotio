@@ -296,11 +296,15 @@ export default function EventsSection({
 
             return (
 
-              <TouchableOpacity
+                            <TouchableOpacity
                 key={`event-${event.event_id}`}
                 style={styles.card}
                 activeOpacity={0.9}
                 onPress={() => {
+
+                  navigation?.navigate("EventDetails", {
+                    eventId: event.event_id,
+                  });
 
                   if (
                     onEventPress

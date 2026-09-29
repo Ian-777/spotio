@@ -14,6 +14,7 @@ const {
   deleteEvent,
   getPendingEvents,
   moderateEvent,
+  getEventDetails,
 } = require("../controllers/eventsController");
 
 
@@ -143,6 +144,12 @@ router.put(
   authMiddleware,
   requireAdmin,
   moderateEvent
+);
+
+
+router.get(
+  "/:event_id",
+  getEventDetails
 );
 
 
