@@ -1,9 +1,6 @@
 const express = require("express");
-
 const router = express.Router();
-
 const pool = require("../config/db");
-
 const upload = require("../config/multer");
 const authMiddleware = require("../middlewares/authMiddleware");
 const requireAdmin = require("../middlewares/requireAdmin");
@@ -15,6 +12,8 @@ const {
   getPendingEvents,
   moderateEvent,
   getEventDetails,
+  uploadEventImages,
+  deleteEventImage,
 } = require("../controllers/eventsController");
 
 
@@ -150,6 +149,20 @@ router.put(
 router.get(
   "/:event_id",
   getEventDetails
+);
+
+router.post(
+  "/:event_id/images",
+  authMiddleware,
+  upload.array("images", 6),
+  uploadEventImages
+);
+
+
+router.delete(
+  "/:event_id/images/:image_id",
+  authMiddleware,
+  deleteEventImage
 );
 
 

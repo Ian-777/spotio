@@ -1,6 +1,7 @@
 import React, {
     useEffect,
     useState,
+    useContext,
 } from "react";
 
 import {
@@ -38,6 +39,12 @@ import {
 } from "../context/LocationContext";
 
 import {
+    AuthContext,
+} from "../context/AuthContext";
+
+import EventGallery from "../components/events/EventGallery";
+
+import {
     getDistance,
     formatDistance,
 } from "../utils/distance";
@@ -49,9 +56,8 @@ const ACCENT_COLOR = "#7C3AED";
 export default function EventDetailsScreen({ route, navigation }) {
 
     const { eventId } = route.params;
-
     const { location } = useLocation();
-
+    const { userToken } = useContext(AuthContext);
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [loadingStore, setLoadingStore] = useState(false);
@@ -345,6 +351,13 @@ export default function EventDetailsScreen({ route, navigation }) {
                         </TouchableOpacity>
 
                     )}
+
+                    <EventGallery
+                        eventId={event.event_id}
+                        userToken={userToken}
+                        images={event.images}
+                        onChanged={loadEvent}
+                    />
 
                     <EventMap
                         latitude={event.latitude}

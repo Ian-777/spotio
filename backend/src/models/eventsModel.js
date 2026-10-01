@@ -337,11 +337,16 @@ const getEventDetails = async (event_id) => {
       et.name AS event_type_name,
       et.icon AS event_type_icon,
 
-      e.created_by,
+            e.created_by,
       e.status,
 
       e.created_at,
-      e.updated_at
+      e.updated_at,
+
+      COALESCE(
+        img.images,
+        '[]'::jsonb
+      ) AS images
 
     FROM events e
 
@@ -360,11 +365,124 @@ const getEventDetails = async (event_id) => {
     INNER JOIN event_types et
       ON e.event_type_id = et.event_type_id
 
+    LEFT JOIN (
+      SELECT
+        event_id,
+        JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'event_image_id', event_image_id,
+            'image_url', image_url
+          )
+          ORDER BY event_image_id
+        ) AS images
+      FROM event_images
+      GROUP BY event_id
+    ) img
+      ON e.event_id = img.event_id
+
     WHERE e.event_id = $1
   `,
-    [event_id]);
+  [event_id]);
 
   return result.rows[0] || null;
+
+};
+
+
+const addEventImages = async (event_id, files) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    for (const file of files) {
+
+      await client.query(
+        `
+          INSERT INTO event_images (
+            event_id,
+            image_url
+          )
+
+          VALUES (
+            $1,
+            $2
+          );
+        `,
+        [
+          event_id,
+          `/uploads/${file.filename}`,
+        ]
+      );
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
+
+const getEventImages = async (event_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT event_image_id, image_url
+      FROM event_images
+      WHERE event_id = $1
+      ORDER BY event_image_id;
+    `,
+    [event_id]
+  );
+
+  return result.rows;
+
+};
+
+
+const getEventImageById = async (event_image_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT event_image_id, event_id, image_url
+      FROM event_images
+      WHERE event_image_id = $1;
+    `,
+    [event_image_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const deleteEventImageById = async (event_image_id) => {
+
+  const result = await pool.query(
+    `
+      DELETE FROM event_images
+      WHERE event_image_id = $1
+      RETURNING image_url;
+    `,
+    [event_image_id]
+  );
+
+  return result.rows[0]
+    ? result.rows[0].image_url
+    : null;
 
 };
 
@@ -377,4 +495,8 @@ module.exports = {
   updateEventStatus,
   getEventsByStore,
   getEventDetails,
+  addEventImages,
+  getEventImages,
+  getEventImageById,
+  deleteEventImageById,
 };

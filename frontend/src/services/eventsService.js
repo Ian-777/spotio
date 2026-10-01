@@ -96,3 +96,73 @@ export async function getEventDetails(event_id) {
 
   return data;
 }
+
+
+export async function uploadEventImages(
+  token,
+  event_id,
+  imageUris
+) {
+  const formData = new FormData();
+
+  imageUris.forEach((uri, index) => {
+    formData.append("images", {
+      uri,
+      name: `event-gallery-${index}.jpg`,
+      type: "image/jpeg",
+    });
+  });
+
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/images`,
+    {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron agregar las fotos."
+    );
+  }
+
+  return data;
+}
+
+export async function deleteEventImage(
+  token,
+  event_id,
+  image_id
+) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/images/${image_id}`,
+    {
+      method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo eliminar la foto."
+    );
+  }
+
+  return data;
+}

@@ -520,6 +520,175 @@ const getEventDetails = async (req, res) => {
   }
 };
 
+
+const MAX_EVENT_GALLERY_PHOTOS = 6;
+
+
+const uploadEventImages = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para agregar fotos a este evento.",
+      });
+    }
+
+
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        message: "Debes enviar al menos una imagen.",
+      });
+    }
+
+
+    const currentImages =
+      await eventsModel.getEventImages(
+        Number(event_id)
+      );
+
+    if (
+      currentImages.length + req.files.length >
+      MAX_EVENT_GALLERY_PHOTOS
+    ) {
+
+      req.files.forEach((file) => {
+        deleteFileIfExists(`/uploads/${file.filename}`);
+      });
+
+      return res.status(400).json({
+        message: `Puedes agregar hasta ${MAX_EVENT_GALLERY_PHOTOS} fotos en total. Actualmente tienes ${currentImages.length}.`,
+      });
+
+    }
+
+
+    await eventsModel.addEventImages(
+      Number(event_id),
+      req.files
+    );
+
+
+    const images =
+      await eventsModel.getEventImages(
+        Number(event_id)
+      );
+
+
+    res.json({
+      message: "Fotos agregadas correctamente.",
+      images,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR uploadEventImages:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al agregar fotos al evento.",
+    });
+
+  }
+};
+
+
+const deleteEventImage = async (req, res) => {
+  try {
+
+    const { event_id, image_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para eliminar fotos de este evento.",
+      });
+    }
+
+
+    const image =
+      await eventsModel.getEventImageById(
+        Number(image_id)
+      );
+
+    if (
+      !image ||
+      image.event_id !== Number(event_id)
+    ) {
+      return res.status(404).json({
+        message: "Imagen no encontrada.",
+      });
+    }
+
+
+    const deletedUrl =
+      await eventsModel.deleteEventImageById(
+        Number(image_id)
+      );
+
+    deleteFileIfExists(deletedUrl);
+
+
+    res.json({
+      message: "Imagen eliminada correctamente.",
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR deleteEventImage:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al eliminar la imagen.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -527,4 +696,6 @@ module.exports = {
   getPendingEvents,
   moderateEvent,
   getEventDetails,
+  uploadEventImages,
+  deleteEventImage,
 };
