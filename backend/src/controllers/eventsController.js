@@ -689,6 +689,160 @@ const deleteEventImage = async (req, res) => {
   }
 };
 
+
+const createEventComment = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const { comment } = req.body;
+
+    if (!comment || !comment.trim()) {
+      return res.status(400).json({
+        message: "El comentario no puede estar vacío.",
+      });
+    }
+
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+
+    const newComment =
+      await eventsModel.addEventComment(
+        Number(event_id),
+        req.user.user_id,
+        comment.trim()
+      );
+
+
+    res.status(201).json(newComment);
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR createEventComment:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al publicar el comentario.",
+    });
+
+  }
+};
+
+
+const listEventComments = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const comments =
+      await eventsModel.getEventComments(
+        Number(event_id)
+      );
+
+    res.json(comments);
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR listEventComments:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al obtener los comentarios.",
+    });
+
+  }
+};
+
+
+const removeEventComment = async (req, res) => {
+  try {
+
+    const { event_id, comment_id } = req.params;
+
+    const comment =
+      await eventsModel.getEventCommentById(
+        Number(comment_id)
+      );
+
+    if (
+      !comment ||
+      comment.event_id !== Number(event_id)
+    ) {
+      return res.status(404).json({
+        message: "Comentario no encontrado.",
+      });
+    }
+
+
+    const isAuthor =
+      comment.user_id === req.user.user_id;
+
+    let allowed = isAuthor;
+
+    if (!allowed) {
+
+      const existingEvent =
+        await eventsModel.getEventById(
+          Number(event_id)
+        );
+
+      if (existingEvent) {
+        allowed = await canManageEvent(
+          existingEvent,
+          req.user.user_id
+        );
+      }
+
+    }
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para eliminar este comentario.",
+      });
+    }
+
+
+    await eventsModel.deleteEventComment(
+      Number(comment_id)
+    );
+
+
+    res.json({
+      message: "Comentario eliminado correctamente.",
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR removeEventComment:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al eliminar el comentario.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -698,4 +852,7 @@ module.exports = {
   getEventDetails,
   uploadEventImages,
   deleteEventImage,
+  createEventComment,
+  listEventComments,
+  removeEventComment,
 };

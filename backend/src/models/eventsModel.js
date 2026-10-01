@@ -486,6 +486,89 @@ const deleteEventImageById = async (event_image_id) => {
 
 };
 
+
+const addEventComment = async (event_id, user_id, comment) => {
+
+  const result = await pool.query(
+    `
+      INSERT INTO event_comments (
+        event_id,
+        user_id,
+        comment
+      )
+
+      VALUES (
+        $1,
+        $2,
+        $3
+      )
+
+      RETURNING *;
+    `,
+    [event_id, user_id, comment]
+  );
+
+  return result.rows[0];
+
+};
+
+
+const getEventComments = async (event_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT
+        ec.comment_id,
+        ec.comment,
+        ec.created_at,
+        ec.user_id,
+        u.name AS user_name
+
+      FROM event_comments ec
+
+      JOIN users u
+        ON ec.user_id = u.user_id
+
+      WHERE ec.event_id = $1
+
+      ORDER BY ec.created_at DESC;
+    `,
+    [event_id]
+  );
+
+  return result.rows;
+
+};
+
+
+const getEventCommentById = async (comment_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT comment_id, event_id, user_id
+      FROM event_comments
+      WHERE comment_id = $1;
+    `,
+    [comment_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const deleteEventComment = async (comment_id) => {
+
+  await pool.query(
+    `
+      DELETE FROM event_comments
+      WHERE comment_id = $1;
+    `,
+    [comment_id]
+  );
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -499,4 +582,8 @@ module.exports = {
   getEventImages,
   getEventImageById,
   deleteEventImageById,
+  addEventComment,
+  getEventComments,
+  getEventCommentById,
+  deleteEventComment,
 };

@@ -14,6 +14,9 @@ const {
   getEventDetails,
   uploadEventImages,
   deleteEventImage,
+  createEventComment,
+  listEventComments,
+  removeEventComment,
 } = require("../controllers/eventsController");
 
 
@@ -163,6 +166,25 @@ router.delete(
   "/:event_id/images/:image_id",
   authMiddleware,
   deleteEventImage
+);
+
+router.get(
+  "/:event_id/comments",
+  listEventComments
+);
+
+
+router.post(
+  "/:event_id/comments",
+  authMiddleware,
+  createEventComment
+);
+
+
+router.delete(
+  "/:event_id/comments/:comment_id",
+  authMiddleware,
+  removeEventComment
 );
 
 

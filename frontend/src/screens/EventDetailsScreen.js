@@ -16,9 +16,7 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-
 import { Ionicons } from "@expo/vector-icons";
-
 import API_URL from "../config/api";
 
 import {
@@ -43,6 +41,7 @@ import {
 } from "../context/AuthContext";
 
 import EventGallery from "../components/events/EventGallery";
+import EventComments from "../components/events/EventComments";
 
 import {
     getDistance,
@@ -57,7 +56,7 @@ export default function EventDetailsScreen({ route, navigation }) {
 
     const { eventId } = route.params;
     const { location } = useLocation();
-    const { userToken } = useContext(AuthContext);
+    const { userToken, user } = useContext(AuthContext);
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [loadingStore, setLoadingStore] = useState(false);
@@ -363,6 +362,12 @@ export default function EventDetailsScreen({ route, navigation }) {
                         latitude={event.latitude}
                         longitude={event.longitude}
                         title={event.name}
+                    />
+
+                    <EventComments
+                        eventId={event.event_id}
+                        userToken={userToken}
+                        currentUserId={user?.user_id}
                     />
 
                 </View>

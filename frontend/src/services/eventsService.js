@@ -166,3 +166,80 @@ export async function deleteEventImage(
 
   return data;
 }
+
+
+export async function getEventComments(event_id) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/comments`
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener los comentarios."
+    );
+  }
+
+  return data;
+}
+
+export async function createEventComment(
+  token,
+  event_id,
+  comment
+) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/comments`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({ comment }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo publicar el comentario."
+    );
+  }
+
+  return data;
+}
+
+export async function deleteEventComment(
+  token,
+  event_id,
+  comment_id
+) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/comments/${comment_id}`,
+    {
+      method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo eliminar el comentario."
+    );
+  }
+
+  return data;
+}
