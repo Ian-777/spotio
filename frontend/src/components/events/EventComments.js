@@ -12,13 +12,25 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Image,
+  ScrollView,
 } from "react-native";
+
+import * as ImagePicker from "expo-image-picker";
+
+import { Ionicons } from "@expo/vector-icons";
 
 import {
   getEventComments,
   createEventComment,
   deleteEventComment,
 } from "../../services/eventsService";
+
+import API_URL from "../../config/api";
+
+import CommentVideoPlayer from "./CommentMediaPlayer";
+
+const MAX_COMMENT_MEDIA = 3;
 
 const ACCENT_COLOR = "#7C3AED";
 
@@ -32,6 +44,7 @@ export default function EventComments({
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
   const [posting, setPosting] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState([]);
 
   const loadComments = useCallback(async () => {
 
@@ -59,6 +72,73 @@ export default function EventComments({
     loadComments();
   }, [loadComments]);
 
+    async function handlePickMedia() {
+
+    const remaining = MAX_COMMENT_MEDIA - selectedMedia.length;
+
+    if (remaining <= 0) {
+
+      Alert.alert(
+        "Límite alcanzado",
+        `Puedes adjuntar hasta ${MAX_COMMENT_MEDIA} archivos por comentario.`
+      );
+
+      return;
+
+    }
+
+    const { status } =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (status !== "granted") {
+
+      Alert.alert(
+        "Permiso requerido",
+        "Necesitamos acceso a tus fotos y videos."
+      );
+
+      return;
+
+    }
+
+    const result =
+      await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: true,
+        selectionLimit: remaining,
+        quality: 0.8,
+        videoMaxDuration: 30,
+      });
+
+    if (result.canceled || !result.assets) {
+      return;
+    }
+
+    const newItems = result.assets.map((asset) => {
+
+      const isVideo = asset.type === "video";
+
+      return {
+        uri: asset.uri,
+        name: isVideo ? `video-${Date.now()}.mp4` : `photo-${Date.now()}.jpg`,
+        type: isVideo ? "video/mp4" : "image/jpeg",
+        isVideo,
+      };
+
+    });
+
+    setSelectedMedia((prev) => [...prev, ...newItems]);
+
+  }
+
+  function removeSelectedMedia(index) {
+
+    setSelectedMedia((prev) =>
+      prev.filter((_, itemIndex) => itemIndex !== index)
+    );
+
+  }
+
   async function handlePost() {
 
     if (!commentText.trim()) {
@@ -72,10 +152,13 @@ export default function EventComments({
       await createEventComment(
         userToken,
         eventId,
-        commentText.trim()
+        commentText.trim(),
+        selectedMedia
       );
 
       setCommentText("");
+
+      setSelectedMedia([]);
 
       await loadComments();
 
@@ -146,30 +229,101 @@ export default function EventComments({
         Comentarios
       </Text>
 
-      {userToken && (
+            {userToken && (
 
-        <View style={styles.inputRow}>
+        <View style={styles.composer}>
 
-          <TextInput
-            style={styles.input}
-            placeholder="Escribe un comentario..."
-            placeholderTextColor="#888"
-            value={commentText}
-            onChangeText={setCommentText}
-            multiline
-          />
+          {selectedMedia.length > 0 && (
 
-          <TouchableOpacity
-            style={styles.postButton}
-            onPress={handlePost}
-            disabled={posting || !commentText.trim()}
-          >
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.previewScroll}
+            >
 
-            <Text style={styles.postButtonText}>
-              {posting ? "..." : "Enviar"}
-            </Text>
+              {selectedMedia.map((item, index) => (
 
-          </TouchableOpacity>
+                <View
+                  key={`${item.uri}-${index}`}
+                  style={styles.previewItem}
+                >
+
+                  {item.isVideo ? (
+
+                    <View style={styles.previewVideoPlaceholder}>
+
+                      <Ionicons
+                        name="videocam"
+                        size={24}
+                        color="#FFFFFF"
+                      />
+
+                    </View>
+
+                  ) : (
+
+                    <Image
+                      source={{ uri: item.uri }}
+                      style={styles.previewImage}
+                    />
+
+                  )}
+
+                  <TouchableOpacity
+                    style={styles.previewRemoveButton}
+                    onPress={() => removeSelectedMedia(index)}
+                  >
+
+                    <Text style={styles.previewRemoveText}>×</Text>
+
+                  </TouchableOpacity>
+
+                </View>
+
+              ))}
+
+            </ScrollView>
+
+          )}
+
+          <View style={styles.inputRow}>
+
+            <TouchableOpacity
+              style={styles.attachButton}
+              onPress={handlePickMedia}
+              disabled={posting}
+            >
+
+              <Ionicons
+                name="image-outline"
+                size={22}
+                color="#7C3AED"
+              />
+
+            </TouchableOpacity>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Escribe un comentario..."
+              placeholderTextColor="#888"
+              value={commentText}
+              onChangeText={setCommentText}
+              multiline
+            />
+
+            <TouchableOpacity
+              style={styles.postButton}
+              onPress={handlePost}
+              disabled={posting || !commentText.trim()}
+            >
+
+              <Text style={styles.postButtonText}>
+                {posting ? "..." : "Enviar"}
+              </Text>
+
+            </TouchableOpacity>
+
+          </View>
 
         </View>
 
@@ -210,9 +364,44 @@ export default function EventComments({
 
             </View>
 
-            <Text style={styles.commentText}>
+                        <Text style={styles.commentText}>
               {comment.comment}
             </Text>
+
+            {comment.media && comment.media.length > 0 && (
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.mediaScroll}
+              >
+
+                {comment.media.map((item) => (
+
+                  item.media_type === "video" ? (
+
+                    <CommentVideoPlayer
+                      key={item.media_id}
+                      uri={`${API_URL}${item.media_url}`}
+                    />
+
+                  ) : (
+
+                    <Image
+                      key={item.media_id}
+                      source={{
+                        uri: `${API_URL}${item.media_url}`,
+                      }}
+                      style={styles.commentMediaImage}
+                    />
+
+                  )
+
+                ))}
+
+              </ScrollView>
+
+            )}
 
             {(comment.user_id === currentUserId) && (
 
@@ -255,11 +444,67 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
+    composer: {
+    marginBottom: 18,
+  },
+
+  previewScroll: {
+    marginBottom: 10,
+  },
+
+  previewItem: {
+    width: 70,
+    height: 70,
+    borderRadius: 10,
+    overflow: "hidden",
+    marginRight: 8,
+    position: "relative",
+    backgroundColor: "#1E1E1E",
+  },
+
+  previewImage: {
+    width: "100%",
+    height: "100%",
+  },
+
+  previewVideoPlaceholder: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#222222",
+  },
+
+  previewRemoveButton: {
+    position: "absolute",
+    top: 3,
+    right: 3,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  previewRemoveText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    lineHeight: 14,
+  },
+
   inputRow: {
     flexDirection: "row",
     alignItems: "flex-end",
     gap: 10,
-    marginBottom: 18,
+  },
+
+  attachButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "#1E1E1E",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   input: {
@@ -323,10 +568,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-  commentText: {
+    commentText: {
     color: "#DDDDDD",
     fontSize: 14,
     lineHeight: 20,
+  },
+
+  mediaScroll: {
+    marginTop: 10,
+  },
+
+  commentMediaImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 12,
+    marginRight: 8,
   },
 
   deleteButton: {

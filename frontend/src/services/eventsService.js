@@ -188,19 +188,32 @@ export async function getEventComments(event_id) {
 export async function createEventComment(
   token,
   event_id,
-  comment
+  comment,
+  mediaItems = []
 ) {
+  const formData = new FormData();
+
+  formData.append("comment", comment);
+
+  mediaItems.forEach((item, index) => {
+    formData.append("media", {
+      uri: item.uri,
+      name: item.name || `comment-media-${index}`,
+      type: item.type,
+    });
+  });
+
   const response = await fetch(
     `${API_URL}/events/${event_id}/comments`,
     {
       method: "POST",
 
       headers: {
-        "Content-Type": "application/json",
+        Accept: "application/json",
         Authorization: `Bearer ${token}`,
       },
 
-      body: JSON.stringify({ comment }),
+      body: formData,
     }
   );
 
