@@ -522,12 +522,33 @@ const getEventComments = async (event_id) => {
         ec.comment,
         ec.created_at,
         ec.user_id,
-        u.name AS user_name
+        u.name AS user_name,
+
+        COALESCE(
+          media.items,
+          '[]'::jsonb
+        ) AS media
 
       FROM event_comments ec
 
       JOIN users u
         ON ec.user_id = u.user_id
+
+      LEFT JOIN (
+        SELECT
+          comment_id,
+          JSONB_AGG(
+            JSONB_BUILD_OBJECT(
+              'media_id', media_id,
+              'media_url', media_url,
+              'media_type', media_type
+            )
+            ORDER BY media_id
+          ) AS items
+        FROM event_comment_media
+        GROUP BY comment_id
+      ) media
+        ON ec.comment_id = media.comment_id
 
       WHERE ec.event_id = $1
 
@@ -569,6 +590,61 @@ const deleteEventComment = async (comment_id) => {
 
 };
 
+
+const addEventCommentMedia = async (comment_id, files) => {
+  const client = await pool.connect();
+
+  try {
+
+    await client.query("BEGIN");
+
+    for (const file of files) {
+
+      const mediaType =
+        file.mimetype.startsWith("video")
+          ? "video"
+          : "image";
+
+      await client.query(
+        `
+          INSERT INTO event_comment_media (
+            comment_id,
+            media_url,
+            media_type
+          )
+
+          VALUES (
+            $1,
+            $2,
+            $3
+          );
+        `,
+        [
+          comment_id,
+          `/uploads/${file.filename}`,
+          mediaType,
+        ]
+      );
+
+    }
+
+    await client.query("COMMIT");
+
+    return true;
+
+  } catch (error) {
+
+    await client.query("ROLLBACK");
+
+    throw error;
+
+  } finally {
+
+    client.release();
+
+  }
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -586,4 +662,5 @@ module.exports = {
   getEventComments,
   getEventCommentById,
   deleteEventComment,
+  addEventCommentMedia,
 };

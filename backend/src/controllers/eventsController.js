@@ -724,7 +724,30 @@ const createEventComment = async (req, res) => {
       );
 
 
-    res.status(201).json(newComment);
+    if (req.files && req.files.length > 0) {
+
+      await eventsModel.addEventCommentMedia(
+        newComment.comment_id,
+        req.files
+      );
+
+    }
+
+
+    const [comments] = [
+      await eventsModel.getEventComments(
+        Number(event_id)
+      ),
+    ];
+
+    const commentWithMedia = comments.find(
+      (item) => item.comment_id === newComment.comment_id
+    );
+
+
+    res.status(201).json(
+      commentWithMedia || newComment
+    );
 
 
   } catch (error) {
@@ -843,6 +866,22 @@ const removeEventComment = async (req, res) => {
   }
 };
 
+const handleCommentMediaErrors = (error, req, res, next) => {
+
+  if (error) {
+
+    return res.status(400).json({
+      message:
+        error.message ||
+        "Error al procesar los archivos adjuntos.",
+    });
+
+  }
+
+  next();
+
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -855,4 +894,5 @@ module.exports = {
   createEventComment,
   listEventComments,
   removeEventComment,
+  handleCommentMediaErrors,
 };

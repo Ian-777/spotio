@@ -17,7 +17,10 @@ const {
   createEventComment,
   listEventComments,
   removeEventComment,
+  handleCommentMediaErrors,
 } = require("../controllers/eventsController");
+
+const commentMediaUpload = require("../config/commentMediaUpload");
 
 
 // =====================================================
@@ -177,6 +180,19 @@ router.get(
 router.post(
   "/:event_id/comments",
   authMiddleware,
+  (req, res, next) => {
+
+    commentMediaUpload.array("media", 3)(req, res, (error) => {
+
+      if (error) {
+        return handleCommentMediaErrors(error, req, res, next);
+      }
+
+      next();
+
+    });
+
+  },
   createEventComment
 );
 
