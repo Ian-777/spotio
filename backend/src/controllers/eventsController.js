@@ -965,6 +965,78 @@ const listArchivedEvents = async (req, res) => {
   }
 };
 
+const republishEventHandler = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const {
+      start_date,
+      start_time,
+      end_date,
+      end_time,
+    } = req.body;
+
+    if (!start_date) {
+      return res.status(400).json({
+        message: "La fecha de inicio es obligatoria.",
+      });
+    }
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+    if (existingEvent.status !== "archived") {
+      return res.status(400).json({
+        message: "Solo se pueden republicar eventos archivados.",
+      });
+    }
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: "No tienes permiso para republicar este evento.",
+      });
+    }
+
+    const event =
+      await eventsModel.republishEvent(
+        Number(event_id),
+        { start_date, start_time, end_date, end_time }
+      );
+
+    res.json({
+      message:
+        event.status === "approved"
+          ? "Evento republicado correctamente."
+          : "Evento republicado. Será visible luego de ser revisado.",
+      event,
+    });
+
+  } catch (error) {
+
+    console.error("❌ ERROR republishEventHandler:", error);
+
+    res.status(500).json({
+      message: "Error al republicar el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -980,4 +1052,5 @@ module.exports = {
   handleCommentMediaErrors,
   archiveEventHandler,
   listArchivedEvents,
+  republishEventHandler
 };

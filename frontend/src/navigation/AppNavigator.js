@@ -47,6 +47,7 @@ import StoreListScreen from "../screens/StoreListScreen";
 import AllEventsScreen from "../screens/AllEventsScreen";
 import EventDetailsScreen from "../screens/EventDetailsScreen";
 import ArchivedEventsScreen from "../screens/ArchivedEventsScreen";
+import RepublishEventScreen from "../screens/RepublishEventScreen";
 
 const Stack =
   createNativeStackNavigator();
@@ -485,6 +486,17 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Eventos archivados",
+              }}
+            />
+
+            <Stack.Screen
+              name="RepublishEvent"
+              component={
+                RepublishEventScreen
+              }
+              options={{
+                title:
+                  "Republicar evento",
               }}
             />
 

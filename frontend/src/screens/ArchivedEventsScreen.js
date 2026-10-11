@@ -9,6 +9,7 @@ import {
   Text,
   Image,
   FlatList,
+  TouchableOpacity,
   StyleSheet,
   StatusBar,
   ActivityIndicator,
@@ -33,7 +34,7 @@ import {
 
 const ACCENT_COLOR = "#7C3AED";
 
-export default function ArchivedEventsScreen() {
+export default function ArchivedEventsScreen({ navigation }) {
 
   const { userToken } = useContext(AuthContext);
 
@@ -126,13 +127,29 @@ export default function ArchivedEventsScreen() {
             {item.store_name || "Sin establecimiento"}
           </Text>
 
-          <View style={styles.badge}>
+                    <View style={styles.badge}>
 
             <Text style={styles.badgeText}>
               Archivado
             </Text>
 
           </View>
+
+          <TouchableOpacity
+            style={styles.republishButton}
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate("RepublishEvent", {
+                event: item,
+              })
+            }
+          >
+
+            <Text style={styles.republishText}>
+              Republicar
+            </Text>
+
+          </TouchableOpacity>
 
         </View>
 
@@ -264,9 +281,24 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  badgeText: {
+    badgeText: {
     color: ACCENT_COLOR,
     fontSize: 11,
+    fontWeight: "700",
+  },
+
+  republishButton: {
+    alignSelf: "flex-start",
+    backgroundColor: ACCENT_COLOR,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginTop: 10,
+  },
+
+  republishText: {
+    color: "#FFFFFF",
+    fontSize: 12,
     fontWeight: "700",
   },
 

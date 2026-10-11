@@ -132,7 +132,7 @@ export async function uploadEventImages(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron agregar las fotos."
+      "No se pudieron agregar las fotos."
     );
   }
 
@@ -160,7 +160,7 @@ export async function deleteEventImage(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo eliminar la foto."
+      "No se pudo eliminar la foto."
     );
   }
 
@@ -178,7 +178,7 @@ export async function getEventComments(event_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los comentarios."
+      "No se pudieron obtener los comentarios."
     );
   }
 
@@ -222,7 +222,7 @@ export async function createEventComment(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo publicar el comentario."
+      "No se pudo publicar el comentario."
     );
   }
 
@@ -250,7 +250,7 @@ export async function deleteEventComment(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo eliminar el comentario."
+      "No se pudo eliminar el comentario."
     );
   }
 
@@ -274,7 +274,7 @@ export async function archiveEvent(token, event_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo archivar el evento."
+      "No se pudo archivar el evento."
     );
   }
 
@@ -296,7 +296,34 @@ export async function getArchivedEvents(token) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los eventos archivados."
+      "No se pudieron obtener los eventos archivados."
+    );
+  }
+
+  return data;
+}
+
+export async function republishEvent(token, event_id, dates) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/republish`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify(dates),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+      "No se pudo republicar el evento."
     );
   }
 

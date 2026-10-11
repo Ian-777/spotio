@@ -20,13 +20,14 @@ const createEvent = async (data) => {
         longitude,
         store_id,
         event_type_id,
-        created_by,
-        status
+                created_by,
+        status,
+        was_approved
       )
 
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8,
-        $9, $10, $11, $12, $13, $14, $15, $16, $17
+        $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
       )
 
       RETURNING *;
@@ -49,6 +50,7 @@ const createEvent = async (data) => {
       data.event_type_id,
       data.created_by,
       data.status,
+      data.status === "approved",
     ]
   );
 
@@ -219,11 +221,45 @@ const updateEventStatus = async (event_id, status) => {
       UPDATE events
       SET
         status = $1,
+        was_approved = $3,
         updated_at = NOW()
       WHERE event_id = $2
       RETURNING *;
     `,
-    [status, event_id]
+    [status, event_id, status === "approved"]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const republishEvent = async (event_id, data) => {
+
+  const result = await pool.query(
+    `
+      UPDATE events
+      SET
+        start_date = $1,
+        start_time = $2,
+        end_date = $3,
+        end_time = $4,
+        status = CASE
+          WHEN was_approved THEN 'approved'
+          ELSE 'pending'
+        END,
+        updated_at = NOW()
+      WHERE event_id = $5
+        AND status = 'archived'
+      RETURNING *;
+    `,
+    [
+      data.start_date,
+      data.start_time || null,
+      data.end_date || null,
+      data.end_time || null,
+      event_id,
+    ]
   );
 
   return result.rows[0] || null;
@@ -382,7 +418,7 @@ const getEventDetails = async (event_id) => {
 
     WHERE e.event_id = $1
   `,
-  [event_id]);
+    [event_id]);
 
   return result.rows[0] || null;
 
@@ -717,7 +753,7 @@ const getArchivedEventsForUser = async (user_id) => {
 
     ORDER BY e.updated_at DESC
   `,
-  [user_id]);
+    [user_id]);
 
   return result.rows;
 
@@ -730,6 +766,7 @@ module.exports = {
   deleteEventById,
   getPendingEvents,
   updateEventStatus,
+  republishEvent,
   getEventsByStore,
   getEventDetails,
   addEventImages,

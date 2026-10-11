@@ -17,9 +17,10 @@ const {
   createEventComment,
   listEventComments,
   removeEventComment,
-  handleCommentMediaErrors,
+    handleCommentMediaErrors,
   archiveEventHandler,
   listArchivedEvents,
+  republishEventHandler,
 } = require("../controllers/eventsController");
 
 const commentMediaUpload = require("../config/commentMediaUpload");
@@ -138,19 +139,19 @@ router.delete(
 );
 
 
-router.get(
-  "/pending",
-  authMiddleware,
-  requireAdmin,
-  getPendingEvents
-);
-
-
 router.put(
   "/:event_id/moderate",
   authMiddleware,
   requireAdmin,
   moderateEvent
+);
+
+
+router.get(
+  "/pending",
+  authMiddleware,
+  requireAdmin,
+  getPendingEvents
 );
 
 
@@ -166,6 +167,45 @@ router.put(
   authMiddleware,
   archiveEventHandler
 );
+
+router.put(
+  "/:event_id/republish",
+  authMiddleware,
+  republishEventHandler
+);
+
+// =====================================================
+// GET /events/types
+// Catálogo de tipos de evento
+// =====================================================
+
+router.get("/types", async (req, res) => {
+
+  try {
+
+    const result = await pool.query(`
+      SELECT event_type_id, name, icon
+      FROM event_types
+      ORDER BY name
+    `);
+
+    res.json(result.rows);
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR GET /events/types:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Error obteniendo los tipos de evento.",
+    });
+
+  }
+
+});
 
 
 router.get(
@@ -218,40 +258,6 @@ router.delete(
   authMiddleware,
   removeEventComment
 );
-
-
-// =====================================================
-// GET /events/types
-// Catálogo de tipos de evento
-// =====================================================
-
-router.get("/types", async (req, res) => {
-
-  try {
-
-    const result = await pool.query(`
-      SELECT event_type_id, name, icon
-      FROM event_types
-      ORDER BY name
-    `);
-
-    res.json(result.rows);
-
-  } catch (error) {
-
-    console.error(
-      "❌ ERROR GET /events/types:",
-      error
-    );
-
-    res.status(500).json({
-      message:
-        "Error obteniendo los tipos de evento.",
-    });
-
-  }
-
-});
 
 
 module.exports = router;
