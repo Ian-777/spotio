@@ -882,6 +882,89 @@ const handleCommentMediaErrors = (error, req, res, next) => {
 
 };
 
+const archiveEventHandler = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message:
+          "No tienes permiso para archivar este evento.",
+      });
+    }
+
+
+    const archived =
+      await eventsModel.archiveEvent(
+        Number(event_id)
+      );
+
+
+    res.json({
+      message: "Evento archivado correctamente.",
+      event: archived,
+    });
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR archiveEventHandler:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al archivar el evento.",
+    });
+
+  }
+};
+
+
+const listArchivedEvents = async (req, res) => {
+  try {
+
+    const events =
+      await eventsModel.getArchivedEventsForUser(
+        req.user.user_id
+      );
+
+    res.json(events);
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ ERROR listArchivedEvents:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Error al obtener los eventos archivados.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -895,4 +978,6 @@ module.exports = {
   listEventComments,
   removeEventComment,
   handleCommentMediaErrors,
+  archiveEventHandler,
+  listArchivedEvents,
 };

@@ -18,6 +18,8 @@ const {
   listEventComments,
   removeEventComment,
   handleCommentMediaErrors,
+  archiveEventHandler,
+  listArchivedEvents,
 } = require("../controllers/eventsController");
 
 const commentMediaUpload = require("../config/commentMediaUpload");
@@ -149,6 +151,20 @@ router.put(
   authMiddleware,
   requireAdmin,
   moderateEvent
+);
+
+
+router.get(
+  "/archived/mine",
+  authMiddleware,
+  listArchivedEvents
+);
+
+
+router.put(
+  "/:event_id/archive",
+  authMiddleware,
+  archiveEventHandler
 );
 
 

@@ -256,3 +256,49 @@ export async function deleteEventComment(
 
   return data;
 }
+
+export async function archiveEvent(token, event_id) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/archive`,
+    {
+      method: "PUT",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo archivar el evento."
+    );
+  }
+
+  return data;
+}
+
+export async function getArchivedEvents(token) {
+  const response = await fetch(
+    `${API_URL}/events/archived/mine`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener los eventos archivados."
+    );
+  }
+
+  return data;
+}

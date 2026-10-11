@@ -645,6 +645,84 @@ const addEventCommentMedia = async (comment_id, files) => {
   }
 };
 
+const archiveEvent = async (event_id) => {
+
+  const result = await pool.query(
+    `
+      UPDATE events
+      SET
+        status = 'archived',
+        updated_at = NOW()
+      WHERE event_id = $1
+      RETURNING *;
+    `,
+    [event_id]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
+const getArchivedEventsForUser = async (user_id) => {
+
+  const result = await pool.query(`
+    SELECT DISTINCT
+
+      e.event_id,
+      e.name,
+      e.description,
+      e.image_url,
+
+      e.start_date,
+      e.start_time,
+      e.end_date,
+      e.end_time,
+
+      e.address,
+      e.city_id,
+      e.locality_id,
+      e.neighborhood_id,
+      e.latitude,
+      e.longitude,
+
+      e.store_id,
+      s.name AS store_name,
+
+      e.event_type_id,
+      et.name AS event_type_name,
+      et.icon AS event_type_icon,
+
+      e.created_by,
+      e.status,
+      e.updated_at
+
+    FROM events e
+
+    LEFT JOIN stores s
+      ON e.store_id = s.store_id
+
+    LEFT JOIN store_users su
+      ON e.store_id = su.store_id
+      AND su.user_id = $1
+
+    INNER JOIN event_types et
+      ON e.event_type_id = et.event_type_id
+
+    WHERE e.status = 'archived'
+      AND (
+        e.created_by = $1
+        OR su.user_id = $1
+      )
+
+    ORDER BY e.updated_at DESC
+  `,
+  [user_id]);
+
+  return result.rows;
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -663,4 +741,6 @@ module.exports = {
   getEventCommentById,
   deleteEventComment,
   addEventCommentMedia,
+  archiveEvent,
+  getArchivedEventsForUser,
 };
