@@ -238,7 +238,68 @@ export default function ProfileScreen({
           </TouchableOpacity>
 
 
-          
+
+
+
+          {/* EVENTOS ARCHIVADOS */}
+
+          <TouchableOpacity
+            style={styles.option}
+            activeOpacity={0.8}
+            onPress={() =>
+              navigation.navigate(
+                "ArchivedEvents"
+              )
+            }
+          >
+
+            <View
+              style={[
+                styles.iconBox,
+                {
+                  backgroundColor:
+                    "rgba(124,58,237,0.12)",
+                },
+              ]}
+            >
+
+              <Ionicons
+                name="archive-outline"
+                size={22}
+                color={
+                  ACCENT_COLOR
+                }
+              />
+
+            </View>
+
+
+            <View
+              style={styles.optionContent}
+            >
+
+              <Text
+                style={styles.optionTitle}
+              >
+                Eventos archivados
+              </Text>
+
+              <Text
+                style={styles.optionSubtitle}
+              >
+                Tus eventos guardados para republicar
+              </Text>
+
+            </View>
+
+
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color="#666"
+            />
+
+          </TouchableOpacity>
 
 
           {/* REGISTRAR ESTABLECIMIENTO */}

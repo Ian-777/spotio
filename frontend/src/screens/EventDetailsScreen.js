@@ -13,6 +13,7 @@ import {
     StyleSheet,
     ActivityIndicator,
     StatusBar,
+    Alert,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -21,10 +22,12 @@ import API_URL from "../config/api";
 
 import {
     getEventDetails,
+    archiveEvent,
 } from "../services/eventsService";
 
 import {
     getStoreById,
+    getStoreAdmins,
 } from "../services/storesService";
 
 import {
@@ -60,6 +63,8 @@ export default function EventDetailsScreen({ route, navigation }) {
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [loadingStore, setLoadingStore] = useState(false);
+    const [canManage, setCanManage] = useState(false);
+    const [archiving, setArchiving] = useState(false);
 
     useEffect(() => {
         loadEvent();
@@ -75,6 +80,8 @@ export default function EventDetailsScreen({ route, navigation }) {
 
             setEvent(data);
 
+            checkCanManage(data);
+
         } catch (error) {
 
             console.log("ERROR LOAD EVENT DETAILS:", error);
@@ -84,6 +91,87 @@ export default function EventDetailsScreen({ route, navigation }) {
         } finally {
 
             setLoading(false);
+
+        }
+
+    }
+
+    async function checkCanManage(eventData) {
+
+        if (!userToken) {
+            setCanManage(false);
+            return;
+        }
+
+        if (eventData.created_by === user?.user_id) {
+            setCanManage(true);
+            return;
+        }
+
+        if (!eventData.store_id) {
+            setCanManage(false);
+            return;
+        }
+
+        try {
+
+            // Responde 200 solo a miembros del equipo
+            // del establecimiento (403 al resto).
+            await getStoreAdmins(userToken, eventData.store_id);
+
+            setCanManage(true);
+
+        } catch (error) {
+
+            setCanManage(false);
+
+        }
+
+    }
+
+    function handleArchivePress() {
+
+        Alert.alert(
+            "Archivar evento",
+            "El evento dejará de ser público, pero podrás verlo en \"Eventos archivados\" y republicarlo más adelante.",
+            [
+                { text: "Cancelar", style: "cancel" },
+                {
+                    text: "Archivar",
+                    onPress: archiveCurrentEvent,
+                },
+            ]
+        );
+
+    }
+
+    async function archiveCurrentEvent() {
+
+        try {
+
+            setArchiving(true);
+
+            await archiveEvent(userToken, event.event_id);
+
+            Alert.alert(
+                "Listo",
+                "El evento fue archivado."
+            );
+
+            navigation.goBack();
+
+        } catch (error) {
+
+            console.log("ERROR ARCHIVE EVENT:", error);
+
+            Alert.alert(
+                "Error",
+                error.message || "No fue posible archivar el evento."
+            );
+
+        } finally {
+
+            setArchiving(false);
 
         }
 
@@ -351,6 +439,29 @@ export default function EventDetailsScreen({ route, navigation }) {
 
                     )}
 
+                    {canManage && (
+
+                        <TouchableOpacity
+                            style={styles.archiveButton}
+                            activeOpacity={0.85}
+                            disabled={archiving}
+                            onPress={handleArchivePress}
+                        >
+
+                            <Ionicons
+                                name="archive-outline"
+                                size={18}
+                                color="#F59E0B"
+                            />
+
+                            <Text style={styles.archiveButtonText}>
+                                {archiving ? "Archivando..." : "Archivar evento"}
+                            </Text>
+
+                        </TouchableOpacity>
+
+                    )}
+
                     <EventGallery
                         eventId={event.event_id}
                         userToken={userToken}
@@ -472,6 +583,25 @@ const styles = StyleSheet.create({
         color: "#CCCCCC",
         fontSize: 15,
         lineHeight: 22,
+    },
+
+    archiveButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        borderWidth: 1,
+        borderColor: "rgba(245,158,11,0.5)",
+        backgroundColor: "rgba(245,158,11,0.08)",
+        borderRadius: 12,
+        paddingVertical: 12,
+        marginBottom: 20,
+    },
+
+    archiveButtonText: {
+        color: "#F59E0B",
+        fontSize: 14,
+        fontWeight: "700",
     },
 
     storeCard: {
