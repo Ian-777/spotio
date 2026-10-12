@@ -36,14 +36,6 @@ SET
     longitude = -74.056302
 WHERE store_id = 3;
 
-USERS TEST
-oz@gmail.com
-123456789
-
-ian.fer@gmail.com
-123456789
-
-
 
 
 APROBAR MODERACION
@@ -52,11 +44,4 @@ curl -i -X PUT "http://192.168.1.12:3000/events/2/moderate" \
   -H "Content-Type: application/json" \
   -d '{"status": "approved"}'
 
-
-
-Nota: fíjate que este servicio usa ${API_URL}/api/cities, etc. — con prefijo /api. Pero storesRoutes está montado en /stores sin ese prefijo (lo vimos desde el análisis inicial). Por eso aquí uso ${API_URL}/stores/mine, sin /api, igual que hace StepSevenConfirm.js con ${API_URL}/stores. Es la inconsistencia que ya señalé al principio — no la corrijo ahora porque no es parte de esta tarea, solo la respeto para que la llamada funcione.
-
-
-tags
-bucador
 
