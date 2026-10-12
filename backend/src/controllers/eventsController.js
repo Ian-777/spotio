@@ -1119,7 +1119,7 @@ const updateEventScheduleHandler = async (req, res) => {
         ? `/uploads/${req.file.filename}`
         : null;
 
-        // Portada nueva en un evento que no es de un
+    // Portada nueva en un evento que no es de un
     // establecimiento verificado: vuelve a moderación.
     let backToModeration = false;
 
@@ -1127,8 +1127,8 @@ const updateEventScheduleHandler = async (req, res) => {
 
       const verified = existingEvent.store_id
         ? await storesModel.isStoreVerified(
-            existingEvent.store_id
-          )
+          existingEvent.store_id
+        )
         : false;
 
       backToModeration = !verified;

@@ -30,17 +30,17 @@ app.use(express.json());
 ========================= */
 
 app.use(
-  "/uploads",
-  express.static(
-    path.join(__dirname, "uploads")
-  )
+   "/uploads",
+   express.static(
+      path.join(__dirname, "uploads")
+   )
 );
 
 app.use(
-  "/admin",
-  express.static(
-    path.join(__dirname, "public", "admin")
-  )
+   "/admin",
+   express.static(
+      path.join(__dirname, "public", "admin")
+   )
 );
 
 /* =========================
@@ -69,7 +69,7 @@ app.use("/events", eventsRoutes);
 ========================= */
 
 app.get("/", (req, res) => {
-  res.send("API funcionando 🚀");
+   res.send("API funcionando 🚀");
 });
 
 /* =========================

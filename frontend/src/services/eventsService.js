@@ -394,7 +394,7 @@ export async function getMyEvents(token, status) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener tus eventos."
+      "No se pudieron obtener tus eventos."
     );
   }
 
@@ -416,7 +416,7 @@ export async function getEventForManagement(token, event_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo obtener el evento."
+      "No se pudo obtener el evento."
     );
   }
 

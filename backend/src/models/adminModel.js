@@ -2,8 +2,8 @@ const pool = require("../config/db");
 
 const searchStoresForAdmin = async (q) => {
 
-  const result = await pool.query(
-    `
+    const result = await pool.query(
+        `
       SELECT
         s.store_id,
         s.name,
@@ -37,31 +37,31 @@ const searchStoresForAdmin = async (q) => {
       ORDER BY s.name
       LIMIT 100;
     `,
-    [q ? `%${q}%` : null]
-  );
+        [q ? `%${q}%` : null]
+    );
 
-  return result.rows;
+    return result.rows;
 
 };
 
 
 const setStoreVerified = async (store_id, is_verified) => {
 
-  const result = await pool.query(
-    `
+    const result = await pool.query(
+        `
       UPDATE store_profiles
       SET is_verified = $1
       WHERE store_id = $2
       RETURNING store_id, is_verified;
     `,
-    [is_verified, store_id]
-  );
+        [is_verified, store_id]
+    );
 
-  return result.rows[0] || null;
+    return result.rows[0] || null;
 
 };
 
 module.exports = {
-  searchStoresForAdmin,
-  setStoreVerified,
+    searchStoresForAdmin,
+    setStoreVerified,
 };
