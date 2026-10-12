@@ -5,8 +5,8 @@ const authMiddleware = require("../middlewares/authMiddleware");
 const requireAdmin = require("../middlewares/requireAdmin");
 
 const {
-  listStores,
-  verifyStore,
+    listStores,
+    verifyStore,
 } = require("../controllers/adminController");
 
 router.use(authMiddleware, requireAdmin);

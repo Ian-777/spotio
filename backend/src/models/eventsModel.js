@@ -836,7 +836,7 @@ const getMyEventsByStatus = async (user_id, status) => {
 
     ORDER BY e.updated_at DESC
   `,
-  [user_id, status]);
+    [user_id, status]);
 
   return result.rows;
 

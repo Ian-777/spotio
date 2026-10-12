@@ -97,8 +97,8 @@ export default function MyEventsScreen({ navigation }) {
       item.image_url && item.image_url.startsWith("http")
         ? item.image_url
         : item.image_url
-        ? `${API_URL}${item.image_url}`
-        : null;
+          ? `${API_URL}${item.image_url}`
+          : null;
 
     const isPending = activeTab === "pending";
 
@@ -163,11 +163,11 @@ export default function MyEventsScreen({ navigation }) {
             onPress={() =>
               isPending
                 ? navigation.navigate("EditEvent", {
-                    eventId: item.event_id,
-                  })
+                  eventId: item.event_id,
+                })
                 : navigation.navigate("RepublishEvent", {
-                    event: item,
-                  })
+                  event: item,
+                })
             }
           >
 
