@@ -12,6 +12,7 @@ const neighborhoodsRoutes = require("./routes/neighborhoodsRoutes");
 const subcategoriesRoutes = require("./routes/subcategoriesRoutes");
 const storesRoutes = require("./routes/storesRoutes");
 const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const favoritesRoutes = require("./routes/favoritesRoutes");
 const ratingsRoutes = require("./routes/ratingsRoutes");
 const reviewsRoutes = require("./routes/reviewsRoutes");
@@ -35,6 +36,13 @@ app.use(
   )
 );
 
+app.use(
+  "/admin",
+  express.static(
+    path.join(__dirname, "public", "admin")
+  )
+);
+
 /* =========================
    RUTAS API
 ========================= */
@@ -47,6 +55,7 @@ app.use("/api/neighborhoods", neighborhoodsRoutes);
 app.use("/api/subcategories", subcategoriesRoutes);
 app.use("/stores", storesRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/favorites", favoritesRoutes);
 app.use("/api/ratings", ratingsRoutes);
 app.use("/api/reviews", reviewsRoutes);
