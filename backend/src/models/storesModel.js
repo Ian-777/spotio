@@ -1321,10 +1321,13 @@ const getStoresByUser = async (user_id) => {
         LIMIT 1
       ) AS cover_image
 
-    FROM store_users su
+        FROM store_users su
 
     JOIN stores s
       ON su.store_id = s.store_id
+
+    LEFT JOIN store_profiles sp
+      ON sp.store_id = s.store_id
 
     JOIN cities c
       ON s.city_id = c.city_id

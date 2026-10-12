@@ -16,8 +16,8 @@ import {
 } from "react-native";
 
 import {
-  useFocusEffect,
-  useNavigation,
+    useFocusEffect,
+    useNavigation,
 } from "@react-navigation/native";
 
 import {
@@ -29,14 +29,15 @@ import {
 } from "../services/storesService";
 
 import API_URL from "../config/api";
+import VerifiedBadge from "../components/common/VerifiedBadge";
 
 const ACCENT_COLOR = "#7C3AED";
 
 export default function MyStoresScreen() {
 
-  const { userToken } = useContext(AuthContext);
+    const { userToken } = useContext(AuthContext);
 
-  const navigation = useNavigation();
+    const navigation = useNavigation();
 
     const [stores, setStores] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -66,11 +67,11 @@ export default function MyStoresScreen() {
         }, [loadStores])
     );
 
-      function handlePressStore(store) {
-    navigation.navigate("StoreAdmin", {
-      store_id: store.store_id,
-    });
-  }
+    function handlePressStore(store) {
+        navigation.navigate("StoreAdmin", {
+            store_id: store.store_id,
+        });
+    }
 
     if (loading) {
         return (
@@ -129,6 +130,12 @@ export default function MyStoresScreen() {
 
                     <View style={styles.cardContent}>
                         <Text style={styles.cardTitle}>{item.name}</Text>
+
+                        {item.is_verified && (
+                            <View style={styles.verifiedWrapper}>
+                                <VerifiedBadge />
+                            </View>
+                        )}
 
                         <Text style={styles.cardSubtitle}>
                             {item.locality_name}, {item.city_name}
@@ -215,6 +222,10 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontSize: 16,
         fontWeight: "700",
+    },
+
+    verifiedWrapper: {
+        marginTop: 6,
     },
 
     cardSubtitle: {

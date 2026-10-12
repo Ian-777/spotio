@@ -166,6 +166,40 @@ export default function StoreAdminScreen({ route }) {
           TABS DE SECCIÓN
       ========================= */}
 
+            {store && (
+
+                <View
+                    style={[
+                        styles.verificationBanner,
+                        store.is_verified
+                            ? styles.verificationBannerOk
+                            : styles.verificationBannerPending,
+                    ]}
+                >
+
+                    <Text
+                        style={[
+                            styles.verificationTitle,
+                            store.is_verified
+                                ? styles.verificationTitleOk
+                                : styles.verificationTitlePending,
+                        ]}
+                    >
+                        {store.is_verified
+                            ? "✓ Establecimiento verificado"
+                            : "Establecimiento sin verificar"}
+                    </Text>
+
+                    <Text style={styles.verificationText}>
+                        {store.is_verified
+                            ? "Los eventos que publiques en este establecimiento se publican directamente."
+                            : "Los eventos de este establecimiento pasan por una revisión antes de publicarse."}
+                    </Text>
+
+                </View>
+
+            )}
+
             <View style={styles.tabsContainer}>
 
                 {SECTIONS.map((section) => {
@@ -397,6 +431,44 @@ const styles = StyleSheet.create({
         backgroundColor: "#0D0D0D",
         justifyContent: "center",
         alignItems: "center",
+    },
+
+    verificationBanner: {
+        marginHorizontal: 16,
+        marginTop: 14,
+        padding: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+    },
+
+    verificationBannerOk: {
+        backgroundColor: "rgba(34,197,94,0.08)",
+        borderColor: "rgba(34,197,94,0.4)",
+    },
+
+    verificationBannerPending: {
+        backgroundColor: "rgba(245,158,11,0.08)",
+        borderColor: "rgba(245,158,11,0.4)",
+    },
+
+    verificationTitle: {
+        fontSize: 13,
+        fontWeight: "700",
+    },
+
+    verificationTitleOk: {
+        color: "#22C55E",
+    },
+
+    verificationTitlePending: {
+        color: "#F59E0B",
+    },
+
+    verificationText: {
+        color: "#A1A1AA",
+        fontSize: 12,
+        marginTop: 4,
+        lineHeight: 17,
     },
 
     tabsContainer: {
