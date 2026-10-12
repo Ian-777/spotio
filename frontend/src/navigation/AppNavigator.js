@@ -50,7 +50,6 @@ import ArchivedEventsScreen from "../screens/ArchivedEventsScreen";
 import RepublishEventScreen from "../screens/RepublishEventScreen";
 import EditEventScreen from "../screens/EditEventScreen";
 import MyEventsScreen from "../screens/MyEventsScreen";
-import ModerationScreen from "../screens/ModerationScreen";
 
 const Stack =
   createNativeStackNavigator();
@@ -526,19 +525,6 @@ export default function AppNavigator() {
                   "Mis eventos",
               }}
             />
-
-
-            <Stack.Screen
-              name="Moderation"
-              component={
-                ModerationScreen
-              }
-              options={{
-                title:
-                  "Moderación de eventos",
-              }}
-            />
-
           </>
 
         )}
