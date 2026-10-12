@@ -17,7 +17,7 @@ const {
   createEventComment,
   listEventComments,
   removeEventComment,
-    handleCommentMediaErrors,
+  handleCommentMediaErrors,
   archiveEventHandler,
   listArchivedEvents,
   republishEventHandler,

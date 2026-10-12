@@ -72,7 +72,7 @@ export default function EventComments({
     loadComments();
   }, [loadComments]);
 
-    async function handlePickMedia() {
+  async function handlePickMedia() {
 
     const remaining = MAX_COMMENT_MEDIA - selectedMedia.length;
 
@@ -229,7 +229,7 @@ export default function EventComments({
         Comentarios
       </Text>
 
-            {userToken && (
+      {userToken && (
 
         <View style={styles.composer}>
 
@@ -364,7 +364,7 @@ export default function EventComments({
 
             </View>
 
-                        <Text style={styles.commentText}>
+            <Text style={styles.commentText}>
               {comment.comment}
             </Text>
 
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
-    composer: {
+  composer: {
     marginBottom: 18,
   },
 
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-    commentText: {
+  commentText: {
     color: "#DDDDDD",
     fontSize: 14,
     lineHeight: 20,

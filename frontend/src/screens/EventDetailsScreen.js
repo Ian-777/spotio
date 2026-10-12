@@ -66,19 +66,19 @@ export default function EventDetailsScreen({ route, navigation }) {
     const [canManage, setCanManage] = useState(false);
     const [archiving, setArchiving] = useState(false);
 
-      useEffect(() => {
-    loadEvent();
-  }, [eventId]);
+    useEffect(() => {
+        loadEvent();
+    }, [eventId]);
 
-  useEffect(() => {
+    useEffect(() => {
 
-    const unsubscribe = navigation.addListener("focus", () => {
-      loadEvent();
-    });
+        const unsubscribe = navigation.addListener("focus", () => {
+            loadEvent();
+        });
 
-    return unsubscribe;
+        return unsubscribe;
 
-  }, [navigation, eventId]);
+    }, [navigation, eventId]);
 
     async function loadEvent() {
 

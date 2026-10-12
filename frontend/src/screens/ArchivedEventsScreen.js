@@ -77,8 +77,8 @@ export default function ArchivedEventsScreen({ navigation }) {
       item.image_url && item.image_url.startsWith("http")
         ? item.image_url
         : item.image_url
-        ? `${API_URL}${item.image_url}`
-        : null;
+          ? `${API_URL}${item.image_url}`
+          : null;
 
     return (
 
@@ -127,7 +127,7 @@ export default function ArchivedEventsScreen({ navigation }) {
             {item.store_name || "Sin establecimiento"}
           </Text>
 
-                    <View style={styles.badge}>
+          <View style={styles.badge}>
 
             <Text style={styles.badgeText}>
               Archivado
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-    badgeText: {
+  badgeText: {
     color: ACCENT_COLOR,
     fontSize: 11,
     fontWeight: "700",

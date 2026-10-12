@@ -371,7 +371,7 @@ export async function updateEventSchedule(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo actualizar el evento."
+      "No se pudo actualizar el evento."
     );
   }
 
