@@ -442,10 +442,17 @@ const moderateEvent = async (req, res) => {
         Number(event_id)
       );
 
-    if (!existingEvent) {
+        if (!existingEvent) {
       return res.status(404).json({
         message:
           "Evento no encontrado.",
+      });
+    }
+
+    if (existingEvent.status !== "pending") {
+      return res.status(400).json({
+        message:
+          "Solo se pueden moderar eventos pendientes.",
       });
     }
 

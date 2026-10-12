@@ -1,5 +1,7 @@
 import React, {
   useContext,
+  useEffect,
+  useState,
 } from "react";
 
 import {
@@ -18,6 +20,10 @@ import {
   AuthContext,
 } from "../context/AuthContext";
 
+import {
+  checkIsAdmin,
+} from "../services/adminService";
+
 
 const ACCENT_COLOR =
   "#7C3AED";
@@ -27,12 +33,49 @@ export default function ProfileScreen({
   navigation,
 }) {
 
-  const {
+   const {
     user,
+    userToken,
     logout,
   } = useContext(
     AuthContext
   );
+
+  const [isAdmin, setIsAdmin] =
+    useState(false);
+
+  useEffect(() => {
+
+    let cancelled = false;
+
+    async function verifyAdmin() {
+
+      try {
+
+        const result =
+          await checkIsAdmin(userToken);
+
+        if (!cancelled) {
+          setIsAdmin(result);
+        }
+
+      } catch (error) {
+
+        if (!cancelled) {
+          setIsAdmin(false);
+        }
+
+      }
+
+    }
+
+    verifyAdmin();
+
+    return () => {
+      cancelled = true;
+    };
+
+  }, [userToken]);
 
 
   const handleLogout =
@@ -239,6 +282,71 @@ export default function ProfileScreen({
 
 
 
+
+
+                    {/* MODERACIÓN (SOLO ADMIN) */}
+
+          {isAdmin && (
+
+            <TouchableOpacity
+              style={styles.option}
+              activeOpacity={0.8}
+              onPress={() =>
+                navigation.navigate(
+                  "Moderation"
+                )
+              }
+            >
+
+              <View
+                style={[
+                  styles.iconBox,
+                  {
+                    backgroundColor:
+                      "rgba(124,58,237,0.12)",
+                  },
+                ]}
+              >
+
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={22}
+                  color={
+                    ACCENT_COLOR
+                  }
+                />
+
+              </View>
+
+
+              <View
+                style={styles.optionContent}
+              >
+
+                <Text
+                  style={styles.optionTitle}
+                >
+                  Moderar eventos
+                </Text>
+
+                <Text
+                  style={styles.optionSubtitle}
+                >
+                  Aprueba o rechaza eventos pendientes
+                </Text>
+
+              </View>
+
+
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color="#666"
+              />
+
+            </TouchableOpacity>
+
+          )}
 
 
           {/* MIS EVENTOS */}

@@ -96,7 +96,35 @@ const login = async (req, res) => {
   }
 };
 
+const me = async (req, res) => {
+  try {
+    const user = await usersModel.findUserById(
+      req.user.user_id
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Usuario no encontrado",
+      });
+    }
+
+    res.json({
+      user_id: user.user_id,
+      name: user.name,
+      email: user.email,
+      is_admin: Boolean(user.is_admin),
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Error al obtener el usuario",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
+  me,
 };
