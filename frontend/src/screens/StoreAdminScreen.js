@@ -410,6 +410,7 @@ export default function StoreAdminScreen({ route }) {
                     <TagsSection
                         storeId={store_id}
                         userToken={userToken}
+                        currentUserId={user?.user_id}
                     />
 
                 </ScrollView>

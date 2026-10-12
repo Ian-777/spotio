@@ -19,6 +19,7 @@ import {
     getTags,
     getStoreTagIds,
     updateStoreTags,
+    getStoreAdmins,
 } from "../../services/storesService";
 
 const ACCENT_COLOR = "#7C3AED";
@@ -26,10 +27,12 @@ const ACCENT_COLOR = "#7C3AED";
 export default function TagsSection({
     storeId,
     userToken,
+    currentUserId,
 }) {
 
     const [allTags, setAllTags] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
+    const [isOwner, setIsOwner] = useState(false);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -40,13 +43,20 @@ export default function TagsSection({
 
             setLoading(true);
 
-            const [catalog, assigned] = await Promise.all([
+            const [catalog, assigned, team] = await Promise.all([
                 getTags(),
                 getStoreTagIds(userToken, storeId),
+                getStoreAdmins(userToken, storeId),
             ]);
 
             setAllTags(catalog);
             setSelectedIds(assigned);
+
+            const me = team.find(
+                (member) => member.user_id === currentUserId
+            );
+
+            setIsOwner(me?.role === "owner");
 
         } catch (error) {
 
@@ -63,7 +73,7 @@ export default function TagsSection({
 
         }
 
-    }, [storeId, userToken]);
+    }, [storeId, userToken, currentUserId]);
 
     useEffect(() => {
         loadData();
@@ -147,6 +157,7 @@ export default function TagsSection({
                                 styles.tagChip,
                                 selected && styles.tagChipSelected,
                             ]}
+                            disabled={!isOwner}
                             onPress={() => toggleTag(tag)}
                         >
 
@@ -167,15 +178,25 @@ export default function TagsSection({
 
             </View>
 
-            <View style={styles.saveButtonContainer}>
+            {isOwner ? (
 
-                <PrimaryButton
-                    title={saving ? "Guardando..." : "Guardar características"}
-                    onPress={handleSave}
-                    disabled={saving}
-                />
+                <View style={styles.saveButtonContainer}>
 
-            </View>
+                    <PrimaryButton
+                        title={saving ? "Guardando..." : "Guardar características"}
+                        onPress={handleSave}
+                        disabled={saving}
+                    />
+
+                </View>
+
+            ) : (
+
+                <Text style={styles.readOnlyText}>
+                    Solo el propietario puede editar las características.
+                </Text>
+
+            )}
 
         </View>
 
@@ -233,6 +254,13 @@ const styles = StyleSheet.create({
 
     saveButtonContainer: {
         marginTop: 24,
+    },
+
+    readOnlyText: {
+        color: "#71717A",
+        fontSize: 12,
+        marginTop: 20,
+        textAlign: "center",
     },
 
 });
