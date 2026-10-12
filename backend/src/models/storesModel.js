@@ -1307,6 +1307,8 @@ const getStoresByUser = async (user_id) => {
 
       su.role,
 
+      COALESCE(sp.is_verified, false) AS is_verified,
+
       c.name AS city_name,
 
       l.name AS locality_name,
@@ -1899,6 +1901,21 @@ const replaceStoreTags = async (store_id, tagIds) => {
   }
 };
 
+const isStoreVerified = async (store_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT is_verified
+      FROM store_profiles
+      WHERE store_id = $1;
+    `,
+    [store_id]
+  );
+
+  return result.rows[0]?.is_verified === true;
+
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1920,4 +1937,5 @@ module.exports = {
   removeStoreUser,
   getStoreTagIds,
   replaceStoreTags,
+  isStoreVerified,
 };

@@ -136,7 +136,12 @@ const createEvent = async (req, res) => {
         });
       }
 
-      status = "approved";
+      const verified =
+        await storesModel.isStoreVerified(
+          parsedStoreId
+        );
+
+      status = verified ? "approved" : "pending";
 
     }
 
@@ -442,7 +447,7 @@ const moderateEvent = async (req, res) => {
         Number(event_id)
       );
 
-        if (!existingEvent) {
+    if (!existingEvent) {
       return res.status(404).json({
         message:
           "Evento no encontrado.",
@@ -1114,10 +1119,21 @@ const updateEventScheduleHandler = async (req, res) => {
         ? `/uploads/${req.file.filename}`
         : null;
 
-    // Portada nueva en un evento sin establecimiento:
-    // vuelve a moderación.
-    const backToModeration =
-      Boolean(newImageUrl) && !existingEvent.store_id;
+        // Portada nueva en un evento que no es de un
+    // establecimiento verificado: vuelve a moderación.
+    let backToModeration = false;
+
+    if (newImageUrl) {
+
+      const verified = existingEvent.store_id
+        ? await storesModel.isStoreVerified(
+            existingEvent.store_id
+          )
+        : false;
+
+      backToModeration = !verified;
+
+    }
 
     const event =
       await eventsModel.updateEventSchedule(
