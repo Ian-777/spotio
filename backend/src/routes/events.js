@@ -22,6 +22,8 @@ const {
   listArchivedEvents,
   republishEventHandler,
   updateEventScheduleHandler,
+  listMyEvents,
+  getEventForManagement,
 } = require("../controllers/eventsController");
 
 const commentMediaUpload = require("../config/commentMediaUpload");
@@ -163,6 +165,13 @@ router.get(
 );
 
 
+router.get(
+  "/mine",
+  authMiddleware,
+  listMyEvents
+);
+
+
 router.put(
   "/:event_id/archive",
   authMiddleware,
@@ -219,6 +228,13 @@ router.get("/types", async (req, res) => {
 router.get(
   "/:event_id",
   getEventDetails
+);
+
+
+router.get(
+  "/:event_id/manage",
+  authMiddleware,
+  getEventForManagement
 );
 
 router.post(

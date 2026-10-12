@@ -26,7 +26,7 @@ import PrimaryButton from "../components/common/PrimaryButton";
 import EventGallery from "../components/events/EventGallery";
 
 import {
-    getEventDetails,
+    getEventForManagement,
     updateEventSchedule,
 } from "../services/eventsService";
 
@@ -81,7 +81,7 @@ export default function EditEventScreen({ route, navigation }) {
 
         try {
 
-            const data = await getEventDetails(eventId);
+            const data = await getEventForManagement(userToken, eventId);
 
             setEvent(data);
 
@@ -125,7 +125,7 @@ export default function EditEventScreen({ route, navigation }) {
 
         try {
 
-            const data = await getEventDetails(eventId);
+            const data = await getEventForManagement(userToken, eventId);
 
             setEvent(data);
 
@@ -213,7 +213,10 @@ export default function EditEventScreen({ route, navigation }) {
 
             // Si volvió a moderación, el detalle público ya
             // no está disponible: regresamos dos pantallas.
-            if (result.event?.status === "pending") {
+            if (
+                result.event?.status === "pending" &&
+                event.status !== "pending"
+            ) {
                 navigation.pop(2);
             } else {
                 navigation.goBack();

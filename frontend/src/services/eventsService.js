@@ -377,3 +377,48 @@ export async function updateEventSchedule(
 
   return data;
 }
+
+
+export async function getMyEvents(token, status) {
+  const response = await fetch(
+    `${API_URL}/events/mine?status=${status}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener tus eventos."
+    );
+  }
+
+  return data;
+}
+
+export async function getEventForManagement(token, event_id) {
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/manage`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo obtener el evento."
+    );
+  }
+
+  return data;
+}

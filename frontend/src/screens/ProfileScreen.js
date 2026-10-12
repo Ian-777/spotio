@@ -241,14 +241,14 @@ export default function ProfileScreen({
 
 
 
-          {/* EVENTOS ARCHIVADOS */}
+          {/* MIS EVENTOS */}
 
           <TouchableOpacity
             style={styles.option}
             activeOpacity={0.8}
             onPress={() =>
               navigation.navigate(
-                "ArchivedEvents"
+                "MyEvents"
               )
             }
           >
@@ -264,7 +264,7 @@ export default function ProfileScreen({
             >
 
               <Ionicons
-                name="archive-outline"
+                name="calendar-outline"
                 size={22}
                 color={
                   ACCENT_COLOR
@@ -281,13 +281,13 @@ export default function ProfileScreen({
               <Text
                 style={styles.optionTitle}
               >
-                Eventos archivados
+                Mis eventos
               </Text>
 
               <Text
                 style={styles.optionSubtitle}
               >
-                Tus eventos guardados para republicar
+                Pendientes de revisión y archivados
               </Text>
 
             </View>

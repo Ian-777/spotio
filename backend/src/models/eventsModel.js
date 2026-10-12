@@ -791,6 +791,57 @@ const updateEventSchedule = async (event_id, data) => {
 
 };
 
+const getMyEventsByStatus = async (user_id, status) => {
+
+  const result = await pool.query(`
+    SELECT
+      e.event_id,
+      e.name,
+      e.description,
+      e.image_url,
+
+      e.start_date,
+      e.start_time,
+      e.end_date,
+      e.end_time,
+
+      e.store_id,
+      s.name AS store_name,
+
+      e.event_type_id,
+      et.name AS event_type_name,
+
+      e.created_by,
+      e.status,
+      e.was_approved,
+      e.updated_at
+
+    FROM events e
+
+    LEFT JOIN stores s
+      ON e.store_id = s.store_id
+
+    LEFT JOIN store_users su
+      ON e.store_id = su.store_id
+      AND su.user_id = $1
+
+    INNER JOIN event_types et
+      ON e.event_type_id = et.event_type_id
+
+    WHERE e.status = $2
+      AND (
+        e.created_by = $1
+        OR su.user_id = $1
+      )
+
+    ORDER BY e.updated_at DESC
+  `,
+  [user_id, status]);
+
+  return result.rows;
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -813,4 +864,5 @@ module.exports = {
   getArchivedEventsForUser,
   republishEvent,
   updateEventSchedule,
+  getMyEventsByStatus,
 };

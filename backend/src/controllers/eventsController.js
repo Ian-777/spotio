@@ -1149,6 +1149,83 @@ const updateEventScheduleHandler = async (req, res) => {
   }
 };
 
+const listMyEvents = async (req, res) => {
+  try {
+
+    const { status } = req.query;
+
+    if (!["pending", "archived"].includes(status)) {
+      return res.status(400).json({
+        message: "El estado debe ser 'pending' o 'archived'.",
+      });
+    }
+
+    const events =
+      await eventsModel.getMyEventsByStatus(
+        req.user.user_id,
+        status
+      );
+
+    res.json(events);
+
+  } catch (error) {
+
+    console.error("❌ ERROR listMyEvents:", error);
+
+    res.status(500).json({
+      message: "Error al obtener tus eventos.",
+    });
+
+  }
+};
+
+
+const getEventForManagement = async (req, res) => {
+  try {
+
+    const { event_id } = req.params;
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: "No tienes permiso sobre este evento.",
+      });
+    }
+
+    const event =
+      await eventsModel.getEventDetails(
+        Number(event_id)
+      );
+
+    res.json(event);
+
+  } catch (error) {
+
+    console.error("❌ ERROR getEventForManagement:", error);
+
+    res.status(500).json({
+      message: "Error al obtener el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -1166,4 +1243,6 @@ module.exports = {
   listArchivedEvents,
   republishEventHandler,
   updateEventScheduleHandler,
+  listMyEvents,
+  getEventForManagement,
 };
