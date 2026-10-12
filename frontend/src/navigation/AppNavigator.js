@@ -48,6 +48,7 @@ import AllEventsScreen from "../screens/AllEventsScreen";
 import EventDetailsScreen from "../screens/EventDetailsScreen";
 import ArchivedEventsScreen from "../screens/ArchivedEventsScreen";
 import RepublishEventScreen from "../screens/RepublishEventScreen";
+import EditEventScreen from "../screens/EditEventScreen";
 
 const Stack =
   createNativeStackNavigator();
@@ -497,6 +498,18 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Republicar evento",
+              }}
+            />
+
+
+            <Stack.Screen
+              name="EditEvent"
+              component={
+                EditEventScreen
+              }
+              options={{
+                title:
+                  "Editar evento",
               }}
             />
 

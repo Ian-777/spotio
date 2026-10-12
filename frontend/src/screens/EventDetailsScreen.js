@@ -66,9 +66,19 @@ export default function EventDetailsScreen({ route, navigation }) {
     const [canManage, setCanManage] = useState(false);
     const [archiving, setArchiving] = useState(false);
 
-    useEffect(() => {
-        loadEvent();
-    }, [eventId]);
+      useEffect(() => {
+    loadEvent();
+  }, [eventId]);
+
+  useEffect(() => {
+
+    const unsubscribe = navigation.addListener("focus", () => {
+      loadEvent();
+    });
+
+    return unsubscribe;
+
+  }, [navigation, eventId]);
 
     async function loadEvent() {
 
@@ -442,6 +452,32 @@ export default function EventDetailsScreen({ route, navigation }) {
                     {canManage && (
 
                         <TouchableOpacity
+                            style={styles.editButton}
+                            activeOpacity={0.85}
+                            onPress={() =>
+                                navigation.navigate("EditEvent", {
+                                    eventId: event.event_id,
+                                })
+                            }
+                        >
+
+                            <Ionicons
+                                name="create-outline"
+                                size={18}
+                                color={ACCENT_COLOR}
+                            />
+
+                            <Text style={styles.editButtonText}>
+                                Editar evento
+                            </Text>
+
+                        </TouchableOpacity>
+
+                    )}
+
+                    {canManage && (
+
+                        <TouchableOpacity
                             style={styles.archiveButton}
                             activeOpacity={0.85}
                             disabled={archiving}
@@ -583,6 +619,25 @@ const styles = StyleSheet.create({
         color: "#CCCCCC",
         fontSize: 15,
         lineHeight: 22,
+    },
+
+    editButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        borderWidth: 1,
+        borderColor: "rgba(124,58,237,0.5)",
+        backgroundColor: "rgba(124,58,237,0.08)",
+        borderRadius: 12,
+        paddingVertical: 12,
+        marginBottom: 12,
+    },
+
+    editButtonText: {
+        color: ACCENT_COLOR,
+        fontSize: 14,
+        fontWeight: "700",
     },
 
     archiveButton: {

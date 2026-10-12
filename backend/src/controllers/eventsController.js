@@ -1037,6 +1037,118 @@ const republishEventHandler = async (req, res) => {
   }
 };
 
+const updateEventScheduleHandler = async (req, res) => {
+
+  const discardUploadedFile = () => {
+    if (req.file) {
+      deleteFileIfExists(`/uploads/${req.file.filename}`);
+    }
+  };
+
+  try {
+
+    const { event_id } = req.params;
+
+    const {
+      start_date,
+      start_time,
+      end_date,
+      end_time,
+    } = req.body;
+
+    if (!start_date) {
+      discardUploadedFile();
+
+      return res.status(400).json({
+        message: "La fecha de inicio es obligatoria.",
+      });
+    }
+
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      discardUploadedFile();
+
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
+    if (
+      !["approved", "pending"].includes(existingEvent.status)
+    ) {
+      discardUploadedFile();
+
+      return res.status(400).json({
+        message:
+          "Solo se pueden editar eventos publicados o pendientes. Si está archivado, usa Republicar.",
+      });
+    }
+
+    const allowed =
+      await canManageEvent(
+        existingEvent,
+        req.user.user_id
+      );
+
+    if (!allowed) {
+      discardUploadedFile();
+
+      return res.status(403).json({
+        message: "No tienes permiso para editar este evento.",
+      });
+    }
+
+    const newImageUrl =
+      req.file
+        ? `/uploads/${req.file.filename}`
+        : null;
+
+    // Portada nueva en un evento sin establecimiento:
+    // vuelve a moderación.
+    const backToModeration =
+      Boolean(newImageUrl) && !existingEvent.store_id;
+
+    const event =
+      await eventsModel.updateEventSchedule(
+        Number(event_id),
+        {
+          start_date,
+          start_time,
+          end_date,
+          end_time,
+          image_url: newImageUrl,
+          backToModeration,
+        }
+      );
+
+    if (newImageUrl && existingEvent.image_url) {
+      deleteFileIfExists(existingEvent.image_url);
+    }
+
+    res.json({
+      message: backToModeration
+        ? "Evento actualizado. Será visible de nuevo luego de ser revisado."
+        : "Evento actualizado correctamente.",
+      event,
+    });
+
+  } catch (error) {
+
+    discardUploadedFile();
+
+    console.error("❌ ERROR updateEventScheduleHandler:", error);
+
+    res.status(500).json({
+      message: "Error al actualizar el evento.",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   updateEvent,
@@ -1052,5 +1164,6 @@ module.exports = {
   handleCommentMediaErrors,
   archiveEventHandler,
   listArchivedEvents,
-  republishEventHandler
+  republishEventHandler,
+  updateEventScheduleHandler,
 };

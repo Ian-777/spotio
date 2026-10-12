@@ -21,6 +21,7 @@ const {
   archiveEventHandler,
   listArchivedEvents,
   republishEventHandler,
+  updateEventScheduleHandler,
 } = require("../controllers/eventsController");
 
 const commentMediaUpload = require("../config/commentMediaUpload");
@@ -172,6 +173,13 @@ router.put(
   "/:event_id/republish",
   authMiddleware,
   republishEventHandler
+);
+
+router.put(
+  "/:event_id/schedule",
+  authMiddleware,
+  upload.single("image"),
+  updateEventScheduleHandler
 );
 
 // =====================================================

@@ -329,3 +329,51 @@ export async function republishEvent(token, event_id, dates) {
 
   return data;
 }
+
+
+export async function updateEventSchedule(
+  token,
+  event_id,
+  dates,
+  imageUri
+) {
+  const formData = new FormData();
+
+  formData.append("start_date", dates.start_date);
+  formData.append("start_time", dates.start_time || "");
+  formData.append("end_date", dates.end_date || "");
+  formData.append("end_time", dates.end_time || "");
+
+  if (imageUri) {
+    formData.append("image", {
+      uri: imageUri,
+      name: "event.jpg",
+      type: "image/jpeg",
+    });
+  }
+
+  const response = await fetch(
+    `${API_URL}/events/${event_id}/schedule`,
+    {
+      method: "PUT",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo actualizar el evento."
+    );
+  }
+
+  return data;
+}

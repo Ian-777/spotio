@@ -759,6 +759,38 @@ const getArchivedEventsForUser = async (user_id) => {
 
 };
 
+const updateEventSchedule = async (event_id, data) => {
+
+  const result = await pool.query(
+    `
+      UPDATE events
+      SET
+        start_date = $1,
+        start_time = $2,
+        end_date = $3,
+        end_time = $4,
+        image_url = COALESCE($5, image_url),
+        status = CASE WHEN $6::boolean THEN 'pending' ELSE status END,
+        was_approved = CASE WHEN $6::boolean THEN false ELSE was_approved END,
+        updated_at = NOW()
+      WHERE event_id = $7
+      RETURNING *;
+    `,
+    [
+      data.start_date,
+      data.start_time || null,
+      data.end_date || null,
+      data.end_time || null,
+      data.image_url || null,
+      data.backToModeration,
+      event_id,
+    ]
+  );
+
+  return result.rows[0] || null;
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -766,7 +798,6 @@ module.exports = {
   deleteEventById,
   getPendingEvents,
   updateEventStatus,
-  republishEvent,
   getEventsByStore,
   getEventDetails,
   addEventImages,
@@ -780,4 +811,6 @@ module.exports = {
   addEventCommentMedia,
   archiveEvent,
   getArchivedEventsForUser,
+  republishEvent,
+  updateEventSchedule,
 };
