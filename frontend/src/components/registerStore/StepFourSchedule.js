@@ -10,6 +10,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
+  Alert,
 } from "react-native";
 
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -74,7 +75,7 @@ export default function StepFourSchedule() {
   const [hours, setHours] =
     useState(
       storeData.hours &&
-      storeData.hours.length > 0
+        storeData.hours.length > 0
         ? storeData.hours
         : createInitialHours()
     );
@@ -91,9 +92,9 @@ export default function StepFourSchedule() {
       prev.map((day) =>
         day.day_id === dayId
           ? {
-              ...day,
-              ...values,
-            }
+            ...day,
+            ...values,
+          }
           : day
       )
     );
@@ -184,7 +185,8 @@ export default function StepFourSchedule() {
       enabledDays.length === 0
     ) {
 
-      alert(
+      Alert.alert(
+        "Horarios",
         "Selecciona al menos un día de atención."
       );
 
@@ -245,7 +247,7 @@ export default function StepFourSchedule() {
               style={[
                 styles.toggle,
                 day.enabled &&
-                  styles.toggleActive,
+                styles.toggleActive,
               ]}
               onPress={() =>
                 updateDay(
@@ -262,7 +264,7 @@ export default function StepFourSchedule() {
                 style={[
                   styles.toggleCircle,
                   day.enabled &&
-                    styles.toggleCircleActive,
+                  styles.toggleCircleActive,
                 ]}
               />
 
@@ -353,7 +355,7 @@ export default function StepFourSchedule() {
                 day.day_id ===
                 picker.dayId
             )?.[picker.type] ||
-              "08:00"
+            "08:00"
           )}
           mode="time"
           is24Hour={true}

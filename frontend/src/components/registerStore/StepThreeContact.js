@@ -3,6 +3,7 @@ import {
 } from "react";
 
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,6 +28,50 @@ export default function StepThreeContact() {
   );
 
   function handleContinue() {
+
+    const phone = (storeData.phone || "").trim();
+    const whatsapp = (storeData.whatsapp || "").trim();
+    const email = (storeData.email || "").trim();
+    const website = (storeData.website || "").trim();
+
+    if (!phone && !whatsapp && !email && !website) {
+
+      Alert.alert(
+        "Contacto",
+        "Agrega al menos un medio de contacto."
+      );
+
+      return;
+
+    }
+
+    if (
+      email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+
+      Alert.alert(
+        "Correo no válido",
+        "Revisa que el correo tenga un formato como contacto@negocio.com."
+      );
+
+      return;
+
+    }
+
+    if (
+      website &&
+      (/\s/.test(website) || !website.includes("."))
+    ) {
+
+      Alert.alert(
+        "Sitio web no válido",
+        "Revisa que el sitio web tenga un formato como www.negocio.com."
+      );
+
+      return;
+
+    }
 
     setStep(4);
 

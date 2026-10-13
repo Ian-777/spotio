@@ -7,6 +7,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Alert,
 } from "react-native";
 
 import {
@@ -33,7 +34,8 @@ export default function StepSixLocation() {
       storeData.longitude === null
     ) {
 
-      alert(
+      Alert.alert(
+        "Ubicación",
         "Selecciona la ubicación del establecimiento antes de continuar."
       );
 
