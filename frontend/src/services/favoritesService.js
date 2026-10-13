@@ -84,3 +84,26 @@ export async function removeFavorite(
 
   return data;
 }
+
+export async function checkFavorite(token, store_id) {
+  const response = await fetch(
+    `${API_URL}/api/favorites/${store_id}/check`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data =
+    await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo verificar el favorito."
+    );
+  }
+
+  return Boolean(data.is_favorite);
+}

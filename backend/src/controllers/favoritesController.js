@@ -58,8 +58,29 @@ const removeFavorite = async (req, res) => {
   }
 };
 
+const checkFavorite = async (req, res) => {
+  try {
+    const { store_id } = req.params;
+
+    const favorite =
+      await favoritesModel.isFavorite(
+        req.user.user_id,
+        Number(store_id)
+      );
+
+    res.json({ is_favorite: favorite });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      message: "Error al verificar favorito",
+    });
+  }
+};
+
 module.exports = {
   addFavorite,
   getFavorites,
   removeFavorite,
+  checkFavorite,
 };

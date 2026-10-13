@@ -23,7 +23,7 @@ import {
 } from "../../context/AuthContext";
 
 import {
-  getFavorites,
+  checkFavorite,
   addFavorite,
   removeFavorite,
 } from "../../services/favoritesService";
@@ -56,10 +56,9 @@ export default function StoreHeader({
 
     try {
 
-      const favorites = await getFavorites(userToken);
-
-      const exists = favorites.some(
-        (favorite) => favorite.store_id === store.store_id
+            const exists = await checkFavorite(
+        userToken,
+        store.store_id
       );
 
       setIsFavorite(exists);

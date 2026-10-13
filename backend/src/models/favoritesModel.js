@@ -107,12 +107,33 @@ const removeFavorite = async (
 
 
 
+// =============================
+// ¿ES FAVORITO?
+// =============================
+const isFavorite = async (
+  user_id,
+  store_id
+) => {
+
+  const result = await pool.query(
+    `
+      SELECT 1
+      FROM favorites
+      WHERE user_id = $1
+        AND store_id = $2
+      LIMIT 1;
+    `,
+    [user_id, store_id]
+  );
+
+  return result.rows.length > 0;
+
+};
+
+
 module.exports = {
-
   addFavorite,
-
   getFavoritesByUser,
-
   removeFavorite,
-
+  isFavorite,
 };
