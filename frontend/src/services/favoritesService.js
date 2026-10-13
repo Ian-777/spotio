@@ -16,7 +16,7 @@ export async function getFavorites(token) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudieron obtener los favoritos."
+      "No se pudieron obtener los favoritos."
     );
   }
 
@@ -50,7 +50,7 @@ export async function addFavorite(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo guardar favorito."
+      "No se pudo guardar favorito."
     );
   }
 
@@ -78,7 +78,7 @@ export async function removeFavorite(
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo eliminar favorito."
+      "No se pudo eliminar favorito."
     );
   }
 
@@ -101,7 +101,7 @@ export async function checkFavorite(token, store_id) {
   if (!response.ok) {
     throw new Error(
       data.message ||
-        "No se pudo verificar el favorito."
+      "No se pudo verificar el favorito."
     );
   }
 

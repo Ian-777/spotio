@@ -56,7 +56,7 @@ export default function StoreHeader({
 
     try {
 
-            const exists = await checkFavorite(
+      const exists = await checkFavorite(
         userToken,
         store.store_id
       );
