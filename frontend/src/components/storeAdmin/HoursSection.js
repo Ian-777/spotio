@@ -15,6 +15,7 @@ import {
 import DateTimePicker from "@react-native-community/datetimepicker";
 
 import PrimaryButton from "../common/PrimaryButton";
+import ReadOnlyNotice from "./ReadOnlyNotice";
 
 import {
   updateStoreHours,
@@ -58,6 +59,7 @@ export default function HoursSection({
   storeId,
   userToken,
   initialHours,
+  isOwner,
 }) {
 
   const [hours, setHours] = useState(
@@ -148,7 +150,7 @@ export default function HoursSection({
       Alert.alert(
         "Error",
         error.message ||
-          "No fue posible guardar los horarios."
+        "No fue posible guardar los horarios."
       );
 
     } finally {
@@ -159,7 +161,10 @@ export default function HoursSection({
 
   return (
 
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      pointerEvents={isOwner ? "auto" : "none"}
+    >
 
       {hours.map((day) => (
 
@@ -257,15 +262,23 @@ export default function HoursSection({
 
       )}
 
-      <View style={styles.saveButtonContainer}>
+      {isOwner ? (
 
-        <PrimaryButton
-          title={saving ? "Guardando..." : "Guardar horarios"}
-          onPress={handleSave}
-          disabled={saving}
-        />
+        <View style={styles.saveButtonContainer}>
 
-      </View>
+          <PrimaryButton
+            title={saving ? "Guardando..." : "Guardar horarios"}
+            onPress={handleSave}
+            disabled={saving}
+          />
+
+        </View>
+
+      ) : (
+
+        <ReadOnlyNotice />
+
+      )}
 
     </View>
 

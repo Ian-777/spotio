@@ -21,6 +21,7 @@ import {
 } from "../../services/storesService";
 
 import API_URL from "../../config/api";
+import ReadOnlyNotice from "./ReadOnlyNotice";
 
 const MAX_GALLERY_PHOTOS = 6;
 
@@ -29,6 +30,7 @@ export default function PhotosSection({
   userToken,
   images,
   onChanged,
+  isOwner,
 }) {
 
   const [loading, setLoading] = useState(false);
@@ -102,7 +104,7 @@ export default function PhotosSection({
       Alert.alert(
         "Error",
         error.message ||
-          "No fue posible actualizar la portada."
+        "No fue posible actualizar la portada."
       );
 
     } finally {
@@ -173,7 +175,7 @@ export default function PhotosSection({
       Alert.alert(
         "Error",
         error.message ||
-          "No fue posible agregar las fotos."
+        "No fue posible agregar las fotos."
       );
 
     } finally {
@@ -222,7 +224,7 @@ export default function PhotosSection({
       Alert.alert(
         "Error",
         error.message ||
-          "No fue posible eliminar la foto."
+        "No fue posible eliminar la foto."
       );
 
     } finally {
@@ -235,7 +237,12 @@ export default function PhotosSection({
 
   return (
 
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      pointerEvents={isOwner ? "auto" : "none"}
+    >
+
+      {!isOwner && <ReadOnlyNotice />}
 
       {/* =========================
           PORTADA

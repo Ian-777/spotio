@@ -11,6 +11,7 @@ import {
 
 import InputField from "../common/InputField";
 import PrimaryButton from "../common/PrimaryButton";
+import ReadOnlyNotice from "./ReadOnlyNotice";
 
 import {
   updateStoreSocialLinks,
@@ -42,6 +43,7 @@ export default function SocialLinksSection({
   storeId,
   userToken,
   initialSocialLinks,
+  isOwner,
 }) {
 
   const [links, setLinks] = useState(
@@ -96,7 +98,7 @@ export default function SocialLinksSection({
       Alert.alert(
         "Error",
         error.message ||
-          "No fue posible guardar las redes sociales."
+        "No fue posible guardar las redes sociales."
       );
 
     } finally {
@@ -109,7 +111,10 @@ export default function SocialLinksSection({
 
   return (
 
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      pointerEvents={isOwner ? "auto" : "none"}
+    >
 
       {PLATFORMS.map((platform) => (
 
@@ -126,15 +131,23 @@ export default function SocialLinksSection({
 
       ))}
 
-      <View style={styles.saveButtonContainer}>
+      {isOwner ? (
 
-        <PrimaryButton
-          title={saving ? "Guardando..." : "Guardar redes"}
-          onPress={handleSave}
-          disabled={saving}
-        />
+        <View style={styles.saveButtonContainer}>
 
-      </View>
+          <PrimaryButton
+            title={saving ? "Guardando..." : "Guardar redes"}
+            onPress={handleSave}
+            disabled={saving}
+          />
+
+        </View>
+
+      ) : (
+
+        <ReadOnlyNotice />
+
+      )}
 
     </View>
 

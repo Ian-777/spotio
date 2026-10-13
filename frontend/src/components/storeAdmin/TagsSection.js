@@ -19,7 +19,6 @@ import {
     getTags,
     getStoreTagIds,
     updateStoreTags,
-    getStoreAdmins,
 } from "../../services/storesService";
 
 const ACCENT_COLOR = "#7C3AED";
@@ -27,12 +26,12 @@ const ACCENT_COLOR = "#7C3AED";
 export default function TagsSection({
     storeId,
     userToken,
-    currentUserId,
+    isOwner,
 }) {
 
     const [allTags, setAllTags] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
-    const [isOwner, setIsOwner] = useState(false);
+
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -43,20 +42,13 @@ export default function TagsSection({
 
             setLoading(true);
 
-            const [catalog, assigned, team] = await Promise.all([
+            const [catalog, assigned] = await Promise.all([
                 getTags(),
                 getStoreTagIds(userToken, storeId),
-                getStoreAdmins(userToken, storeId),
             ]);
 
             setAllTags(catalog);
             setSelectedIds(assigned);
-
-            const me = team.find(
-                (member) => member.user_id === currentUserId
-            );
-
-            setIsOwner(me?.role === "owner");
 
         } catch (error) {
 
@@ -73,7 +65,7 @@ export default function TagsSection({
 
         }
 
-    }, [storeId, userToken, currentUserId]);
+    }, [storeId, userToken]);
 
     useEffect(() => {
         loadData();

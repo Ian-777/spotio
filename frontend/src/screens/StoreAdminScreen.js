@@ -25,11 +25,13 @@ import PhotosSection from "../components/storeAdmin/PhotosSection";
 import SocialLinksSection from "../components/storeAdmin/SocialLinksSection";
 import TeamSection from "../components/storeAdmin/TeamSection";
 import EventsSection from "../components/storeAdmin/EventsSection";
+import ReadOnlyNotice from "../components/storeAdmin/ReadOnlyNotice";
 import TagsSection from "../components/storeAdmin/TagsSection";
 
 import {
     getStoreById,
     updateStoreBasicInfo,
+    getStoreAdmins,
 } from "../services/storesService";
 
 const ACCENT_COLOR = "#7C3AED";
@@ -57,6 +59,9 @@ export default function StoreAdminScreen({ route }) {
 
     const [store, setStore] = useState(null);
 
+    const [isOwner, setIsOwner] = useState(false);
+    const [roleLoading, setRoleLoading] = useState(true);
+
     const [form, setForm] = useState({
         name: "",
         address: "",
@@ -70,6 +75,39 @@ export default function StoreAdminScreen({ route }) {
     useEffect(() => {
         loadStore();
     }, []);
+
+    useEffect(() => {
+        loadRole();
+    }, [store_id, userToken]);
+
+    async function loadRole() {
+
+        try {
+
+            const team = await getStoreAdmins(
+                userToken,
+                store_id
+            );
+
+            const me = team.find(
+                (member) => member.user_id === user?.user_id
+            );
+
+            setIsOwner(me?.role === "owner");
+
+        } catch (error) {
+
+            console.log("ERROR LOAD ROLE:", error);
+
+            setIsOwner(false);
+
+        } finally {
+
+            setRoleLoading(false);
+
+        }
+
+    }
 
     async function loadStore() {
         try {
@@ -148,7 +186,7 @@ export default function StoreAdminScreen({ route }) {
 
     }
 
-    if (loading) {
+    if (loading || roleLoading) {
         return (
             <View style={styles.centerContainer}>
                 <ActivityIndicator
@@ -299,11 +337,19 @@ export default function StoreAdminScreen({ route }) {
                         onChangeText={(text) => updateForm({ website: text })}
                     />
 
-                    <PrimaryButton
-                        title={saving ? "Guardando..." : "Guardar cambios"}
-                        onPress={handleSave}
-                        disabled={saving}
-                    />
+                    {isOwner ? (
+
+                        <PrimaryButton
+                            title={saving ? "Guardando..." : "Guardar cambios"}
+                            onPress={handleSave}
+                            disabled={saving}
+                        />
+
+                    ) : (
+
+                        <ReadOnlyNotice />
+
+                    )}
 
                 </ScrollView>
 
@@ -321,6 +367,7 @@ export default function StoreAdminScreen({ route }) {
                         storeId={store_id}
                         userToken={userToken}
                         initialHours={store?.hours}
+                        isOwner={isOwner}
                     />
 
                 </ScrollView>
@@ -340,6 +387,7 @@ export default function StoreAdminScreen({ route }) {
                         userToken={userToken}
                         images={store?.images}
                         onChanged={loadStore}
+                        isOwner={isOwner}
                     />
 
                 </ScrollView>
@@ -358,6 +406,7 @@ export default function StoreAdminScreen({ route }) {
                         storeId={store_id}
                         userToken={userToken}
                         initialSocialLinks={store?.social_links}
+                        isOwner={isOwner}
                     />
 
                 </ScrollView>
@@ -410,7 +459,7 @@ export default function StoreAdminScreen({ route }) {
                     <TagsSection
                         storeId={store_id}
                         userToken={userToken}
-                        currentUserId={user?.user_id}
+                        isOwner={isOwner}
                     />
 
                 </ScrollView>
