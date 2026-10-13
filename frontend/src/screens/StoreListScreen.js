@@ -16,6 +16,8 @@ import { Ionicons } from "@expo/vector-icons";
 
 import API_URL from "../config/api";
 
+import { formatDistance } from "../utils/distance";
+
 export default function StoreListScreen({ navigation, route }) {
 
     const { title, stores = [] } = route.params;
@@ -95,6 +97,24 @@ export default function StoreListScreen({ navigation, route }) {
                             {item.locality_name}
                             {item.neighborhood_name ? ` · ${item.neighborhood_name}` : ""}
                         </Text>
+
+                    )}
+
+                    {typeof item.distance === "number" && (
+
+                        <View style={styles.distanceRow}>
+
+                            <Ionicons
+                                name="location-outline"
+                                size={13}
+                                color="#7C3AED"
+                            />
+
+                            <Text style={styles.distanceText}>
+                                {formatDistance(item.distance)}
+                            </Text>
+
+                        </View>
 
                     )}
 
@@ -224,6 +244,19 @@ const styles = StyleSheet.create({
         color: "#777",
         fontSize: 12,
         marginTop: 4,
+    },
+
+    distanceRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginTop: 6,
+    },
+
+    distanceText: {
+        color: "#7C3AED",
+        fontSize: 12,
+        fontWeight: "600",
     },
 
     ratingRow: {
