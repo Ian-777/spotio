@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#0D0D0D",
     padding: 20,
+    marginTop: 50,
   },
 
   title: {
