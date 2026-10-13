@@ -1,6 +1,7 @@
 const storesModel = require("../models/storesModel");
 const usersModel = require("../models/usersModel");
 const eventsModel = require("../models/eventsModel");
+const { validateContact } = require("../utils/contactValidation");
 const {
   getStoreStatus
 } = require("../utils/hoursUtils");
@@ -340,6 +341,32 @@ const createStore = async (req, res) => {
     }
 
 
+    const contactError = validateContact({
+      phone,
+      whatsapp,
+      email,
+      website,
+    });
+
+    if (contactError) {
+
+      // Multer ya guardó las imágenes; si rechazamos
+      // la petición hay que limpiarlas.
+      if (coverImage) {
+        deleteFileIfExists(`/uploads/${coverImage.filename}`);
+      }
+
+      galleryImages.forEach((image) => {
+        deleteFileIfExists(`/uploads/${image.filename}`);
+      });
+
+      return res.status(400).json({
+        message: contactError,
+      });
+
+    }
+
+
     // =========================
     // CREAR SLUG
     // =========================
@@ -509,6 +536,20 @@ const updateStore = async (req, res) => {
       return res.status(400).json({
         message:
           "El nombre del establecimiento es obligatorio.",
+      });
+    }
+
+
+    const contactError = validateContact({
+      phone,
+      whatsapp,
+      email,
+      website,
+    });
+
+    if (contactError) {
+      return res.status(400).json({
+        message: contactError,
       });
     }
 
