@@ -515,6 +515,7 @@ export default function EventDetailsScreen({ route, navigation }) {
                         eventId={event.event_id}
                         userToken={userToken}
                         currentUserId={user?.user_id}
+                        canModerate={canManage}
                     />
 
                 </View>

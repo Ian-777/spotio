@@ -38,6 +38,7 @@ export default function EventComments({
   eventId,
   userToken,
   currentUserId,
+  canModerate = false,
 }) {
 
   const [comments, setComments] = useState([]);
@@ -403,7 +404,7 @@ export default function EventComments({
 
             )}
 
-            {(comment.user_id === currentUserId) && (
+            {(comment.user_id === currentUserId || canModerate) && (
 
               <TouchableOpacity
                 style={styles.deleteButton}
@@ -411,7 +412,9 @@ export default function EventComments({
               >
 
                 <Text style={styles.deleteButtonText}>
-                  Eliminar
+                  {comment.user_id === currentUserId
+                    ? "Eliminar"
+                    : "Eliminar (moderador)"}
                 </Text>
 
               </TouchableOpacity>
