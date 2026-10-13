@@ -854,9 +854,18 @@ const removeEventComment = async (req, res) => {
     }
 
 
+        // Las filas de media se borran por cascada;
+    // hay que leer las rutas antes para limpiar los archivos.
+    const mediaUrls =
+      await eventsModel.getEventCommentMedia(
+        Number(comment_id)
+      );
+
     await eventsModel.deleteEventComment(
       Number(comment_id)
     );
+
+    mediaUrls.forEach((url) => deleteFileIfExists(url));
 
 
     res.json({

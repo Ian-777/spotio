@@ -842,6 +842,21 @@ const getMyEventsByStatus = async (user_id, status) => {
 
 };
 
+const getEventCommentMedia = async (comment_id) => {
+
+  const result = await pool.query(
+    `
+      SELECT media_url
+      FROM event_comment_media
+      WHERE comment_id = $1;
+    `,
+    [comment_id]
+  );
+
+  return result.rows.map((row) => row.media_url);
+
+};
+
 module.exports = {
   createEvent,
   getEventById,
@@ -865,4 +880,5 @@ module.exports = {
   republishEvent,
   updateEventSchedule,
   getMyEventsByStatus,
+  getEventCommentMedia,
 };
