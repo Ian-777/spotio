@@ -46,7 +46,6 @@ import CreateEventScreen from "../screens/CreateEventScreen";
 import StoreListScreen from "../screens/StoreListScreen";
 import AllEventsScreen from "../screens/AllEventsScreen";
 import EventDetailsScreen from "../screens/EventDetailsScreen";
-import ArchivedEventsScreen from "../screens/ArchivedEventsScreen";
 import RepublishEventScreen from "../screens/RepublishEventScreen";
 import EditEventScreen from "../screens/EditEventScreen";
 import MyEventsScreen from "../screens/MyEventsScreen";
@@ -476,18 +475,6 @@ export default function AppNavigator() {
               options={{
                 title:
                   "Evento",
-              }}
-            />
-
-
-            <Stack.Screen
-              name="ArchivedEvents"
-              component={
-                ArchivedEventsScreen
-              }
-              options={{
-                title:
-                  "Eventos archivados",
               }}
             />
 

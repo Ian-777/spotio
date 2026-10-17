@@ -281,28 +281,6 @@ export async function archiveEvent(token, event_id) {
   return data;
 }
 
-export async function getArchivedEvents(token) {
-  const response = await fetch(
-    `${API_URL}/events/archived/mine`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-      "No se pudieron obtener los eventos archivados."
-    );
-  }
-
-  return data;
-}
-
 export async function republishEvent(token, event_id, dates) {
   const response = await fetch(
     `${API_URL}/events/${event_id}/republish`,
