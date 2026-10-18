@@ -267,7 +267,7 @@ export default function AppNavigator() {
                 AUTH
             =========================== */}
 
-                        <Stack.Screen
+            <Stack.Screen
               name="Welcome"
               component={WelcomeScreen}
               options={{
@@ -280,8 +280,8 @@ export default function AppNavigator() {
               name="Login"
               component={LoginScreen}
               options={{
-                title:
-                  "Iniciar sesión",
+                headerShown:
+                  false,
               }}
             />
 
@@ -290,8 +290,8 @@ export default function AppNavigator() {
               name="Register"
               component={RegisterScreen}
               options={{
-                title:
-                  "Crear cuenta",
+                headerShown:
+                  false,
               }}
             />
 

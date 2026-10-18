@@ -3,7 +3,6 @@ import React from "react";
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   StyleSheet,
   StatusBar,
@@ -13,6 +12,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LinearGradient } from "expo-linear-gradient";
 
+import GlowLogo from "../components/common/GlowLogo";
+
 const ACCENT_COLOR = "#7C3AED";
 
 export default function WelcomeScreen({ navigation }) {
@@ -20,7 +21,7 @@ export default function WelcomeScreen({ navigation }) {
   return (
 
     <LinearGradient
-      colors={["#0D0D0D", "#120B22", "#0D0D0D"]}
+      colors={["#0D0D0D", "#0F0A1A", "#0D0D0D"]}
       locations={[0, 0.5, 1]}
       style={styles.container}
     >
@@ -31,11 +32,7 @@ export default function WelcomeScreen({ navigation }) {
 
         <View style={styles.logoContainer}>
 
-          <Image
-            source={require("../../assets/spotio-logo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <GlowLogo size={190} />
 
           <Text style={styles.brand}>spotio</Text>
 
@@ -108,17 +105,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  logo: {
-    width: 240,
-    height: 240,
-  },
-
   brand: {
     color: "#FFFFFF",
     fontSize: 44,
     fontWeight: "700",
     letterSpacing: 1,
-    marginTop: 8,
+    marginTop: -40,
   },
 
   textContainer: {
