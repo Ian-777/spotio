@@ -24,6 +24,7 @@ import {
 
 
 /* AUTH */
+import WelcomeScreen from "../screens/WelcomeScreen";
 import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 
@@ -265,6 +266,15 @@ export default function AppNavigator() {
             {/* ===========================
                 AUTH
             =========================== */}
+
+                        <Stack.Screen
+              name="Welcome"
+              component={WelcomeScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+
 
             <Stack.Screen
               name="Login"

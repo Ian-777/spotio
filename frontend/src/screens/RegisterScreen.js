@@ -129,38 +129,6 @@ export default function RegisterScreen({
         </Text>
       </TouchableOpacity>
 
-      {/* -------- TEMPORAL -------- */}
-
-      <View style={styles.divider} />
-
-      <Text style={styles.businessTitle}>
-        ¿Tienes un negocio?
-      </Text>
-
-      <Text style={styles.businessSubtitle}>
-        Registra tu establecimiento
-        gratuitamente en Moon y
-        comienza a recibir clientes.
-      </Text>
-
-      <TouchableOpacity
-        style={
-          styles.businessButton
-        }
-        onPress={() =>
-          navigation.navigate(
-            "RegisterStore"
-          )
-        }
-      >
-        <Text
-          style={
-            styles.businessButtonText
-          }
-        >
-          Registrar establecimiento
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }
