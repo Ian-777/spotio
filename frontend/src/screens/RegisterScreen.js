@@ -24,6 +24,8 @@ import GlowLogo from "../components/common/GlowLogo";
 
 import API_URL from "../config/api";
 
+import { validateRegisterForm } from "../utils/authValidation";
+
 const ACCENT_COLOR = "#7C3AED";
 
 export default function RegisterScreen({
@@ -52,8 +54,22 @@ export default function RegisterScreen({
     }
   };
 
-  const handleRegister =
+    const handleRegister =
     async () => {
+      const validationError =
+        validateRegisterForm({
+          name,
+          email,
+          password,
+        });
+
+      if (validationError) {
+        return Alert.alert(
+          "Revisa tus datos",
+          validationError
+        );
+      }
+
       try {
         setLoading(true);
 
@@ -200,7 +216,7 @@ export default function RegisterScreen({
               />
 
               <TextInput
-                placeholder="Contraseña"
+                placeholder="Contraseña (mínimo 8 caracteres)"
                 placeholderTextColor="#71717A"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"

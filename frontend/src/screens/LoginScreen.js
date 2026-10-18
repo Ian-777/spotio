@@ -26,6 +26,8 @@ import GlowLogo from "../components/common/GlowLogo";
 
 import API_URL from "../config/api";
 
+import { validateLoginForm } from "../utils/authValidation";
+
 const ACCENT_COLOR = "#7C3AED";
 
 export default function LoginScreen({
@@ -56,8 +58,21 @@ export default function LoginScreen({
     }
   };
 
-  const handleLogin =
+    const handleLogin =
     async () => {
+      const validationError =
+        validateLoginForm({
+          email,
+          password,
+        });
+
+      if (validationError) {
+        return Alert.alert(
+          "Revisa tus datos",
+          validationError
+        );
+      }
+
       try {
         setLoading(true);
 

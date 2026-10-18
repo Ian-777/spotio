@@ -3,11 +3,31 @@ const jwt = require("jsonwebtoken");
 
 const usersModel = require("../models/usersModel");
 
+const {
+  normalizeEmail,
+  validateRegister,
+  validateLogin,
+} = require("../utils/authValidation");
+
 const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    const existingUser = await usersModel.findUserByEmail(email);
+    const validationError = validateRegister({
+      name,
+      email,
+      password,
+    });
+
+    if (validationError) {
+      return res.status(400).json({
+        message: validationError,
+      });
+    }
+
+    const cleanEmail = normalizeEmail(email);
+
+    const existingUser = await usersModel.findUserByEmail(cleanEmail);
 
     if (existingUser) {
       return res.status(400).json({
@@ -18,8 +38,8 @@ const register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await usersModel.createUser(
-      name,
-      email,
+      name.trim(),
+      cleanEmail,
       hashedPassword
     );
 
@@ -50,7 +70,17 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await usersModel.findUserByEmail(email);
+    const validationError = validateLogin({ email, password });
+
+    if (validationError) {
+      return res.status(400).json({
+        message: validationError,
+      });
+    }
+
+    const user = await usersModel.findUserByEmail(
+      normalizeEmail(email)
+    );
 
     if (!user) {
       return res.status(400).json({
