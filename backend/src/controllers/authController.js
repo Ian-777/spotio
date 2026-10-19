@@ -3,11 +3,21 @@ const jwt = require("jsonwebtoken");
 
 const usersModel = require("../models/usersModel");
 
+const crypto = require("crypto");
+
 const {
   normalizeEmail,
   validateRegister,
   validateLogin,
+  validateNewPassword,
 } = require("../utils/authValidation");
+
+const passwordResetModel = require("../models/passwordResetModel");
+
+const { sendPasswordResetCode } = require("../utils/mailer");
+
+const RESET_MINUTES = 15;
+const MAX_RESET_ATTEMPTS = 5;
 
 const register = async (req, res) => {
   try {
@@ -153,8 +163,134 @@ const me = async (req, res) => {
   }
 };
 
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // Misma respuesta exista o no la cuenta.
+    const genericResponse = {
+      message:
+        "Si el correo está registrado, te enviamos un código.",
+    };
+
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({
+        message: "Escribe tu correo.",
+      });
+    }
+
+    const user = await usersModel.findUserByEmail(
+      normalizeEmail(email)
+    );
+
+    if (!user) {
+      return res.json(genericResponse);
+    }
+
+    // Código de 6 dígitos criptográficamente aleatorio.
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+
+    const codeHash = await bcrypt.hash(code, 10);
+
+    await passwordResetModel.createReset(
+      user.user_id,
+      codeHash,
+      RESET_MINUTES
+    );
+
+    // Sin await: no retrasa la respuesta, así no se nota
+    // por el tiempo si la cuenta existe o no.
+    sendPasswordResetCode(user.email, code).catch((error) => {
+      console.error("Error enviando correo de recuperación:", error);
+    });
+
+    res.json(genericResponse);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Error al solicitar el código",
+    });
+  }
+};
+
+const resetPassword = async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+
+    const invalid = {
+      message: "Código inválido o vencido.",
+    };
+
+    if (
+      typeof email !== "string" ||
+      typeof code !== "string" ||
+      !email.trim() ||
+      !code.trim()
+    ) {
+      return res.status(400).json({
+        message: "Completa todos los campos.",
+      });
+    }
+
+    const passwordError = validateNewPassword(newPassword);
+
+    if (passwordError) {
+      return res.status(400).json({
+        message: passwordError,
+      });
+    }
+
+    const user = await usersModel.findUserByEmail(
+      normalizeEmail(email)
+    );
+
+    if (!user) {
+      return res.status(400).json(invalid);
+    }
+
+    const reset = await passwordResetModel.getActiveReset(
+      user.user_id
+    );
+
+    if (!reset || reset.attempts >= MAX_RESET_ATTEMPTS) {
+      return res.status(400).json(invalid);
+    }
+
+    const validCode = await bcrypt.compare(
+      code.trim(),
+      reset.code_hash
+    );
+
+    if (!validCode) {
+      await passwordResetModel.incrementAttempts(reset.reset_id);
+
+      return res.status(400).json(invalid);
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await passwordResetModel.applyReset(
+      user.user_id,
+      hashedPassword
+    );
+
+    res.json({
+      message: "Contraseña actualizada. Ya puedes iniciar sesión.",
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Error al restablecer la contraseña",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   me,
+  forgotPassword,
+  resetPassword,
 };

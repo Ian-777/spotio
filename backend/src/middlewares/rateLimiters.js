@@ -26,7 +26,33 @@ const registerLimiter = rateLimit({
     },
 });
 
+// Pedir código: 5 por hora por IP (evita llenar buzones ajenos).
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message:
+      "Demasiadas solicitudes. Intenta de nuevo más tarde.",
+  },
+});
+
+// Usar un código: 10 intentos cada 15 minutos por IP.
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message:
+      "Demasiados intentos. Intenta de nuevo en unos minutos.",
+  },
+});
+
 module.exports = {
-    loginLimiter,
-    registerLimiter,
+  loginLimiter,
+  registerLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
 };
