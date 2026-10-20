@@ -58,7 +58,7 @@ export default function LoginScreen({
     }
   };
 
-    const handleLogin =
+  const handleLogin =
     async () => {
       const validationError =
         validateLoginForm({
@@ -230,7 +230,7 @@ export default function LoginScreen({
               style={[
                 styles.button,
                 loading &&
-                  styles.buttonDisabled,
+                styles.buttonDisabled,
               ]}
               activeOpacity={0.85}
               disabled={loading}
@@ -248,6 +248,18 @@ export default function LoginScreen({
                   Entrar
                 </Text>
               )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate(
+                  "ForgotPassword"
+                )
+              }
+            >
+              <Text style={styles.link}>
+                ¿Olvidaste tu contraseña?
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
