@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 
-const authMiddleware = (req, res, next) => {
+const usersModel = require("../models/usersModel");
+
+const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -11,8 +13,30 @@ const authMiddleware = (req, res, next) => {
 
   const token = authHeader.split(" ")[1];
 
+  let decoded;
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    return res.status(401).json({
+      message: "No autorizado. Token inválido o expirado.",
+    });
+  }
+
+  try {
+    const currentVersion =
+      await usersModel.findTokenVersion(decoded.user_id);
+
+    // Usuario borrado, o sesión invalidada por cambio de contraseña.
+    // Los tokens antiguos sin "tv" cuentan como versión 0.
+    if (
+      currentVersion === null ||
+      (decoded.tv ?? 0) !== currentVersion
+    ) {
+      return res.status(401).json({
+        message: "Sesión expirada. Inicia sesión de nuevo.",
+      });
+    }
 
     req.user = {
       user_id: decoded.user_id,
@@ -20,8 +44,10 @@ const authMiddleware = (req, res, next) => {
 
     next();
   } catch (error) {
-    return res.status(401).json({
-      message: "No autorizado. Token inválido o expirado.",
+    console.error("Error authMiddleware:", error);
+
+    return res.status(500).json({
+      message: "Error al verificar la sesión.",
     });
   }
 };

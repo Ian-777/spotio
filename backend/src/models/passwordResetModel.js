@@ -75,7 +75,10 @@ const applyReset = async (user_id, password_hash) => {
     await client.query("BEGIN");
 
     await client.query(
-      `UPDATE users SET password = $1 WHERE user_id = $2;`,
+            `UPDATE users
+       SET password = $1,
+           token_version = token_version + 1
+       WHERE user_id = $2;`,
       [password_hash, user_id]
     );
 

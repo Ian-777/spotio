@@ -38,8 +38,21 @@ const findUserById = async (user_id) => {
   return result.rows[0];
 };
 
+// Devuelve el número de versión, o null si el usuario no existe.
+const findTokenVersion = async (user_id) => {
+  const result = await pool.query(
+    `SELECT token_version FROM users WHERE user_id = $1`,
+    [user_id]
+  );
+
+  return result.rows[0]
+    ? result.rows[0].token_version
+    : null;
+};
+
 module.exports = {
   createUser,
   findUserByEmail,
   findUserById,
+  findTokenVersion,
 };

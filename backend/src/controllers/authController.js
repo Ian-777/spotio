@@ -56,6 +56,7 @@ const register = async (req, res) => {
     const token = jwt.sign(
       {
         user_id: user.user_id,
+        tv: 0,
       },
       process.env.JWT_SECRET,
       {
@@ -112,6 +113,7 @@ const login = async (req, res) => {
     const token = jwt.sign(
       {
         user_id: user.user_id,
+        tv: user.token_version,
       },
       process.env.JWT_SECRET,
       {
