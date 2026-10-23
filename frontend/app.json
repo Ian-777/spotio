@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "frontend",
-    "slug": "frontend",
+    "name": "Spotio",
+    "slug": "spotio",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,9 +14,11 @@
       "backgroundColor": "#0D0D0D"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.spotio.app"
     },
     "android": {
+      "package": "com.spotio.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0D0D0D"
@@ -28,12 +30,8 @@
     },
     "plugins": [
       "@react-native-community/datetimepicker",
-      "expo-video"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "ac90d534-401e-4035-8394-3ef764adbb27"
-      }
-    }
+      "expo-video",
+      "expo-font"
+    ]
   }
 }
