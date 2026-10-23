@@ -29,6 +29,11 @@
     "plugins": [
       "@react-native-community/datetimepicker",
       "expo-video"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ac90d534-401e-4035-8394-3ef764adbb27"
+      }
+    }
   }
 }
