@@ -6,6 +6,7 @@ export const CATEGORY_ICONS = {
   "Servicios": "construct-outline",
   "Compras": "bag-outline",
   "Mascotas": "paw-outline",
+  "Turismo": "compass-outline",
 };
 
 export const DEFAULT_CATEGORY_ICON = "location";

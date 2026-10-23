@@ -45,6 +45,10 @@ const categories = [
     name: "Mascotas",
     icon: "paw-outline",
   },
+  {
+    name: "Turismo",
+    icon: "compass-outline",
+  },
 ];
 
 
@@ -87,12 +91,28 @@ export default function ExploreCategoriesSection({
         {categories.map(
           (category, index) => {
 
-            const isLast =
-              index ===
-              categories.length - 1;
+            const columns = 3;
 
-            const isIncompleteRow =
-              categories.length % 3 !== 0;
+            const remainder =
+              categories.length % columns;
+
+            const isRowEnd =
+              index % columns === columns - 1;
+
+            const isFirstOfLastRow =
+              remainder !== 0 &&
+              index === categories.length - remainder;
+
+            const cardSpacing = {
+              marginRight: isRowEnd ? 0 : "3.5%",
+
+              ...(isFirstOfLastRow && {
+                marginLeft:
+                  remainder === 1
+                    ? "34.5%"
+                    : "17.25%",
+              }),
+            };
 
             return (
 
@@ -101,10 +121,7 @@ export default function ExploreCategoriesSection({
 
                 style={[
                   styles.card,
-
-                  isLast &&
-                  isIncompleteRow &&
-                  styles.lastCard,
+                  cardSpacing,
                 ]}
 
                 activeOpacity={0.85}
@@ -193,7 +210,7 @@ const styles =
       flexWrap: "wrap",
 
       justifyContent:
-        "space-between",
+        "flex-start",
 
       rowGap: 14,
     },
