@@ -970,8 +970,8 @@ export default function StepSevenConfirm() {
             </View>
 
             {/* =========================
-          PUBLICAR
-      ========================= */}
+                PUBLICAR
+              ========================= */}
 
             <TouchableOpacity
                 style={[
