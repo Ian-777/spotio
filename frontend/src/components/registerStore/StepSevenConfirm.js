@@ -1,6 +1,7 @@
 import {
     useContext,
     useEffect,
+    useRef,
     useState,
 } from "react";
 
@@ -23,6 +24,10 @@ import {
 import {
     AuthContext,
 } from "../../context/AuthContext";
+
+import {
+    useNavigation,
+} from "@react-navigation/native";
 
 import {
     getCategories,
@@ -52,6 +57,16 @@ export default function StepSevenConfirm() {
 
     const [publishStage, setPublishStage] =
         useState("");
+
+    const [published, setPublished] =
+        useState(false);
+
+    // Se actualiza al instante, a diferencia del estado.
+    const publishLock =
+        useRef(false);
+
+    const navigation =
+        useNavigation();
 
     const [categories, setCategories] =
         useState([]);
@@ -187,6 +202,12 @@ export default function StepSevenConfirm() {
                 return;
             }
 
+
+            if (publishLock.current) {
+                return;
+            }
+
+            publishLock.current = true;
 
             setPublishing(true);
 
@@ -453,11 +474,21 @@ export default function StepSevenConfirm() {
 
             }
 
+            setPublished(true);
+
             Alert.alert(
                 "¡Establecimiento creado!",
                 videoFailed
                     ? "Tu establecimiento fue registrado, pero no se pudo subir el video. Puedes agregarlo desde Perfil → Mis establecimientos → Fotos."
-                    : "Tu establecimiento fue registrado correctamente en Spotio."
+                    : "Tu establecimiento fue registrado correctamente en Spotio.",
+                [
+                    {
+                        text: "Ver mis establecimientos",
+                        onPress: () =>
+                            navigation.replace("MyStores"),
+                    },
+                ],
+                { cancelable: false }
             );
 
 
@@ -474,6 +505,8 @@ export default function StepSevenConfirm() {
                 error
             );
 
+
+            publishLock.current = false;
 
             Alert.alert(
                 "Error",
@@ -976,9 +1009,9 @@ export default function StepSevenConfirm() {
             <TouchableOpacity
                 style={[
                     styles.publishButton,
-                    publishing && { opacity: 0.6 },
+                    (publishing || published) && { opacity: 0.6 },
                 ]}
-                disabled={publishing}
+                disabled={publishing || published}
                 onPress={
                     handlePublish
                 }
