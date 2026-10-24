@@ -118,7 +118,14 @@ const searchStores = async ({
       ROUND(
         r_avg.average_rating,
         1
-      ) AS average_rating,
+            ) AS average_rating,
+
+
+      (
+        SELECT sv.video_url
+        FROM store_videos sv
+        WHERE sv.store_id = s.store_id
+      ) AS video_url,
 
 
       r_avg.total_ratings
@@ -664,6 +671,13 @@ COALESCE(
   tags.tags,
   '{}'
 ) AS tags,
+
+
+(
+  SELECT sv.video_url
+  FROM store_videos sv
+  WHERE sv.store_id = s.store_id
+) AS video_url,
 
 
 r_avg.average_rating,
@@ -1919,6 +1933,56 @@ const isStoreVerified = async (store_id) => {
 
 };
 
+// Guarda el video de la tienda (reemplaza el anterior, si existe).
+// Devuelve la ruta del video anterior para poder borrar su archivo.
+const replaceStoreVideo = async (store_id, video_url) => {
+
+  const result = await pool.query(
+    `
+      WITH old AS (
+        SELECT video_url
+        FROM store_videos
+        WHERE store_id = $1
+      ),
+      saved AS (
+        INSERT INTO store_videos (store_id, video_url)
+        VALUES ($1, $2)
+        ON CONFLICT (store_id)
+        DO UPDATE SET
+          video_url = EXCLUDED.video_url,
+          created_at = CURRENT_TIMESTAMP
+        RETURNING video_url
+      )
+      SELECT
+        (SELECT video_url FROM old) AS old_url,
+        (SELECT video_url FROM saved) AS new_url;
+    `,
+    [store_id, video_url]
+  );
+
+  return result.rows[0].old_url;
+
+};
+
+
+// Borra el video. Devuelve su ruta, o null si no tenía.
+const deleteStoreVideo = async (store_id) => {
+
+  const result = await pool.query(
+    `
+      DELETE FROM store_videos
+      WHERE store_id = $1
+      RETURNING video_url;
+    `,
+    [store_id]
+  );
+
+  return result.rows[0]
+    ? result.rows[0].video_url
+    : null;
+
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1941,4 +2005,6 @@ module.exports = {
   getStoreTagIds,
   replaceStoreTags,
   isStoreVerified,
+  replaceStoreVideo,
+  deleteStoreVideo,
 };

@@ -14,7 +14,8 @@ const FILE_COLUMNS = [
   { table: "events", column: "image_url" },
   { table: "event_images", column: "image_url" },
   { table: "event_comment_media", column: "media_url" },
-  { table: "photos", column: "image_url" },
+    { table: "photos", column: "image_url" },
+  { table: "store_videos", column: "video_url" },
 ];
 
 function toBaseName(url) {

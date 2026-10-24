@@ -1252,6 +1252,89 @@ const updateStoreTags = async (req, res) => {
   }
 };
 
+const uploadStoreVideo = async (req, res) => {
+
+  const discardUploadedFile = () => {
+    if (req.file) {
+      deleteFileIfExists(`/uploads/${req.file.filename}`);
+    }
+  };
+
+  try {
+
+    const { store_id } = req.params;
+
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Debes enviar un video.",
+      });
+    }
+
+    const videoUrl = `/uploads/${req.file.filename}`;
+
+    const oldVideoUrl =
+      await storesModel.replaceStoreVideo(
+        Number(store_id),
+        videoUrl
+      );
+
+    if (oldVideoUrl) {
+      deleteFileIfExists(oldVideoUrl);
+    }
+
+    res.json({
+      message: "Video guardado correctamente.",
+      video_url: videoUrl,
+    });
+
+  } catch (error) {
+
+    discardUploadedFile();
+
+    console.error("Error uploadStoreVideo:", error);
+
+    res.status(500).json({
+      message: "Error al guardar el video.",
+    });
+
+  }
+
+};
+
+
+const removeStoreVideo = async (req, res) => {
+  try {
+
+    const { store_id } = req.params;
+
+    const deletedUrl =
+      await storesModel.deleteStoreVideo(
+        Number(store_id)
+      );
+
+    if (!deletedUrl) {
+      return res.status(404).json({
+        message: "Este establecimiento no tiene video.",
+      });
+    }
+
+    deleteFileIfExists(deletedUrl);
+
+    res.json({
+      message: "Video eliminado correctamente.",
+    });
+
+  } catch (error) {
+
+    console.error("Error removeStoreVideo:", error);
+
+    res.status(500).json({
+      message: "Error al eliminar el video.",
+    });
+
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1270,4 +1353,6 @@ module.exports = {
   listStoreEvents,
   getStoreTags,
   updateStoreTags,
+  uploadStoreVideo,
+  removeStoreVideo,
 };

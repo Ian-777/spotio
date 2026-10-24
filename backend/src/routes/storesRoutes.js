@@ -21,7 +21,11 @@ const {
   listStoreEvents,
   getStoreTags,
   updateStoreTags,
+  uploadStoreVideo,
+  removeStoreVideo,
 } = require("../controllers/storesController");
+
+const receiveStoreVideo = require("../config/storeVideoUpload");
 
 const authMiddleware = require("../middlewares/authMiddleware");
 const requireStoreRole = require("../middlewares/storeAccessMiddleware");
@@ -166,6 +170,23 @@ router.put(
   authMiddleware,
   requireStoreRole(["owner"]),
   updateStoreTags
+);
+
+
+router.post(
+  "/:store_id/video",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  receiveStoreVideo,
+  uploadStoreVideo
+);
+
+
+router.delete(
+  "/:store_id/video",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  removeStoreVideo
 );
 
 
