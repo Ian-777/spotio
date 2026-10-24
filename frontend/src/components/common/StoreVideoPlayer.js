@@ -12,10 +12,15 @@ import {
 export default function StoreVideoPlayer({
   uri,
   style,
+  autoPlay = false,
 }) {
 
   const player = useVideoPlayer(uri, (instance) => {
     instance.loop = false;
+
+    if (autoPlay) {
+      instance.play();
+    }
   });
 
   return (
