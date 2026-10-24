@@ -30,6 +30,7 @@ import {
 
 import {
     getSubcategories,
+    uploadStoreVideo,
 } from "../../services/storesService";
 
 export default function StepSevenConfirm() {
@@ -45,6 +46,12 @@ export default function StepSevenConfirm() {
     } = useContext(
         AuthContext
     );
+
+    const [publishing, setPublishing] =
+        useState(false);
+
+    const [publishStage, setPublishStage] =
+        useState("");
 
     const [categories, setCategories] =
         useState([]);
@@ -180,6 +187,10 @@ export default function StepSevenConfirm() {
                 return;
             }
 
+
+            setPublishing(true);
+
+            setPublishStage("Creando establecimiento…");
 
             const formData = new FormData();
 
@@ -412,9 +423,41 @@ export default function StepSevenConfirm() {
             }
 
 
+            let videoFailed = false;
+
+            if (
+                storeData.video &&
+                data.store?.store_id
+            ) {
+
+                try {
+
+                    setPublishStage("Subiendo video…");
+
+                    await uploadStoreVideo(
+                        userToken,
+                        data.store.store_id,
+                        storeData.video
+                    );
+
+                } catch (videoError) {
+
+                    console.log(
+                        "ERROR SUBIENDO VIDEO:",
+                        videoError
+                    );
+
+                    videoFailed = true;
+
+                }
+
+            }
+
             Alert.alert(
                 "¡Establecimiento creado!",
-                "Tu establecimiento fue registrado correctamente en Spotio."
+                videoFailed
+                    ? "Tu establecimiento fue registrado, pero no se pudo subir el video. Puedes agregarlo desde Perfil → Mis establecimientos → Fotos."
+                    : "Tu establecimiento fue registrado correctamente en Spotio."
             );
 
 
@@ -437,6 +480,12 @@ export default function StepSevenConfirm() {
                 error.message ||
                 "No fue posible crear el establecimiento."
             );
+
+        } finally {
+
+            setPublishing(false);
+
+            setPublishStage("");
 
         }
 
@@ -925,7 +974,11 @@ export default function StepSevenConfirm() {
       ========================= */}
 
             <TouchableOpacity
-                style={styles.publishButton}
+                style={[
+                    styles.publishButton,
+                    publishing && { opacity: 0.6 },
+                ]}
+                disabled={publishing}
                 onPress={
                     handlePublish
                 }
@@ -934,7 +987,9 @@ export default function StepSevenConfirm() {
                 <Text
                     style={styles.publishButtonText}
                 >
-                    Publicar establecimiento
+                    {publishing
+                        ? publishStage
+                        : "Publicar establecimiento"}
                 </Text>
 
             </TouchableOpacity>

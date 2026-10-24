@@ -20,8 +20,11 @@ import {
 } from "../../context/RegisterStoreContext";
 
 import PrimaryButton from "../common/PrimaryButton";
+import StoreVideoPlayer from "../common/StoreVideoPlayer";
 
 const MAX_GALLERY_PHOTOS = 6;
+const MAX_VIDEO_SECONDS = 60;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 export default function StepFivePhotos() {
 
@@ -186,6 +189,102 @@ export default function StepFivePhotos() {
 
   }
 
+  async function pickVideo() {
+
+    try {
+
+      const allowed =
+        await requestPermission();
+
+      if (!allowed) {
+        return;
+      }
+
+      const result =
+        await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["videos"],
+          allowsMultipleSelection: false,
+          videoMaxDuration: MAX_VIDEO_SECONDS,
+        });
+
+      if (
+        result.canceled ||
+        !result.assets ||
+        result.assets.length === 0
+      ) {
+        return;
+      }
+
+      const asset = result.assets[0];
+
+      // El selector no siempre limita la duración,
+      // así que se comprueba aquí.
+      if (
+        asset.duration &&
+        asset.duration > MAX_VIDEO_SECONDS * 1000
+      ) {
+
+        Alert.alert(
+          "Video muy largo",
+          `El video puede durar hasta ${MAX_VIDEO_SECONDS} segundos.`
+        );
+
+        return;
+      }
+
+      if (
+        asset.fileSize &&
+        asset.fileSize > MAX_VIDEO_BYTES
+      ) {
+
+        Alert.alert(
+          "Video muy pesado",
+          "El video puede pesar hasta 50 MB."
+        );
+
+        return;
+      }
+
+      const isMov =
+        asset.mimeType === "video/quicktime" ||
+        asset.uri.toLowerCase().endsWith(".mov");
+
+      updateStoreData({
+        video: {
+          uri: asset.uri,
+          name: isMov
+            ? "store-video.mov"
+            : "store-video.mp4",
+          type: isMov
+            ? "video/quicktime"
+            : "video/mp4",
+        },
+      });
+
+    } catch (error) {
+
+      console.log(
+        "ERROR VIDEO:",
+        error
+      );
+
+      Alert.alert(
+        "Error",
+        "No fue posible seleccionar el video."
+      );
+
+    }
+
+  }
+
+  function removeVideo() {
+
+    updateStoreData({
+      video: null,
+    });
+
+  }
+
   function removeCoverImage() {
 
     updateStoreData({
@@ -328,6 +427,76 @@ export default function StepFivePhotos() {
       )}
 
       {/* =========================
+          VIDEO
+      ========================= */}
+
+      <Text
+        style={styles.label}
+      >
+        Video (opcional)
+      </Text>
+
+      <Text
+        style={styles.helper}
+      >
+        Si lo agregas, será lo primero que vean al abrir tu establecimiento. Hasta 60 segundos y 50 MB.
+      </Text>
+
+      {storeData.video ? (
+
+        <View
+          style={styles.coverPreviewContainer}
+        >
+
+          <StoreVideoPlayer
+            key={storeData.video.uri}
+            uri={storeData.video.uri}
+          />
+
+          <TouchableOpacity
+            style={styles.removeVideoButton}
+            onPress={
+              removeVideo
+            }
+          >
+
+            <Text
+              style={styles.removeButtonText}
+            >
+              ✕ Quitar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+      ) : (
+
+        <TouchableOpacity
+          style={styles.videoPlaceholder}
+          onPress={
+            pickVideo
+          }
+          disabled={loading}
+        >
+
+          <Text
+            style={styles.coverIcon}
+          >
+            🎬
+          </Text>
+
+          <Text
+            style={styles.coverPlaceholderTitle}
+          >
+            Agregar video
+          </Text>
+
+        </TouchableOpacity>
+
+      )}
+
+      {/* =========================
           GALERÍA
       ========================= */}
 
@@ -410,29 +579,29 @@ export default function StepFivePhotos() {
           .length <
           MAX_GALLERY_PHOTOS && (
 
-          <TouchableOpacity
-            style={styles.addGalleryButton}
-            onPress={
-              pickGalleryImages
-            }
-            disabled={loading}
-          >
-
-            <Text
-              style={styles.addGalleryIcon}
+            <TouchableOpacity
+              style={styles.addGalleryButton}
+              onPress={
+                pickGalleryImages
+              }
+              disabled={loading}
             >
-              +
-            </Text>
 
-            <Text
-              style={styles.addGalleryText}
-            >
-              Agregar
-            </Text>
+              <Text
+                style={styles.addGalleryIcon}
+              >
+                +
+              </Text>
 
-          </TouchableOpacity>
+              <Text
+                style={styles.addGalleryText}
+              >
+                Agregar
+              </Text>
 
-        )}
+            </TouchableOpacity>
+
+          )}
 
       </View>
 
@@ -530,6 +699,30 @@ const styles =
       color: "#71717A",
       fontSize: 13,
       marginTop: 5,
+    },
+
+    videoPlaceholder: {
+      height: 150,
+      backgroundColor: "#181818",
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: "#333333",
+      borderStyle: "dashed",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 14,
+      marginBottom: 28,
+    },
+
+    removeVideoButton: {
+      position: "absolute",
+      right: 12,
+      top: 12,
+      backgroundColor:
+        "rgba(0,0,0,0.75)",
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
     },
 
     coverPreviewContainer: {

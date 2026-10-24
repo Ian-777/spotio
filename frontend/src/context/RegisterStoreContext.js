@@ -32,6 +32,8 @@ const initialStoreData = {
 
   coverImage: null,
   gallery: [],
+
+  video: null,
 };
 
 export function RegisterStoreProvider({
