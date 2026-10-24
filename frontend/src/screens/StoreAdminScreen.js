@@ -386,6 +386,7 @@ export default function StoreAdminScreen({ route }) {
                         storeId={store_id}
                         userToken={userToken}
                         images={store?.images}
+                        videoUrl={store?.video_url}
                         onChanged={loadStore}
                         isOwner={isOwner}
                     />

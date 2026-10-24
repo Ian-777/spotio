@@ -507,3 +507,70 @@ export async function updateStoreTags(
 
   return data;
 }
+
+
+export async function uploadStoreVideo(
+  token,
+  store_id,
+  file
+) {
+  const formData = new FormData();
+
+  formData.append("video", {
+    uri: file.uri,
+    name: file.name,
+    type: file.type,
+  });
+
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/video`,
+    {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo subir el video."
+    );
+  }
+
+  return data;
+}
+
+export async function deleteStoreVideo(
+  token,
+  store_id
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/video`,
+    {
+      method: "DELETE",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudo eliminar el video."
+    );
+  }
+
+  return data;
+}
