@@ -40,12 +40,16 @@ const deleteFileIfExists = (imageUrl) => {
 
 
 const createSlug = (name) => {
-  return name
+  const slug = name
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120)
+    .replace(/-+$/g, "");
+
+  return slug || "establecimiento";
 };
 
 
@@ -474,10 +478,19 @@ const createStore = async (req, res) => {
 
   } catch (error) {
 
-    console.error(
+        console.error(
       "❌ ERROR CREATE STORE:",
       error
     );
+
+
+    // Dos registros con el mismo nombre en el mismo instante.
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message:
+          "No se pudo crear el establecimiento. Intenta de nuevo.",
+      });
+    }
 
 
     return res.status(500).json({

@@ -943,6 +943,39 @@ WHERE slug = $1
 };
 
 
+// Devuelve un slug que no exista: "nombre", "nombre-2", "nombre-3"...
+// Los slugs solo contienen a-z, 0-9 y "-", así que el LIKE es seguro.
+const findAvailableSlug = async (client, baseSlug) => {
+
+  const result = await client.query(
+    `
+      SELECT slug
+      FROM stores
+      WHERE slug = $1
+         OR slug LIKE $2;
+    `,
+    [baseSlug, `${baseSlug}-%`]
+  );
+
+  const taken = new Set(
+    result.rows.map((row) => row.slug)
+  );
+
+  if (!taken.has(baseSlug)) {
+    return baseSlug;
+  }
+
+  let number = 2;
+
+  while (taken.has(`${baseSlug}-${number}`)) {
+    number++;
+  }
+
+  return `${baseSlug}-${number}`;
+
+};
+
+
 const createStore = async (data) => {
   const client = await pool.connect();
 
@@ -954,6 +987,11 @@ const createStore = async (data) => {
     // =========================
     // CREAR STORES
     // =========================
+
+    const uniqueSlug = await findAvailableSlug(
+      client,
+      data.slug
+    );
 
     const storeResult = await client.query(
       `
@@ -992,7 +1030,7 @@ const createStore = async (data) => {
         data.neighborhood_id || null,
         data.latitude || null,
         data.longitude || null,
-        data.slug,
+        uniqueSlug,
       ]
     );
 
