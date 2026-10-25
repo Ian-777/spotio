@@ -943,6 +943,73 @@ WHERE slug = $1
 };
 
 
+// Expresión SQL que normaliza texto: sin tildes, minúsculas,
+// y solo letras y números.
+const normSql = (value) => `
+  regexp_replace(
+    lower(
+      translate(
+        ${value},
+        'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑáàäâéèëêíìïîóòöôúùüûñ',
+        'AAAAEEEEIIIIOOOOUUUUNaaaaeeeeiiiioooouuuun'
+      )
+    ),
+    '[^a-z0-9]', '', 'g'
+  )
+`;
+
+
+// Devuelve un establecimiento que ya exista con el mismo nombre
+// en la misma ciudad y en la misma dirección o a menos de ~55 m.
+// excludeStoreId sirve para ignorar el propio local al editar.
+const findDuplicateStore = async ({
+  name,
+  address,
+  city_id,
+  latitude,
+  longitude,
+  excludeStoreId = null,
+}) => {
+
+  const result = await pool.query(
+    `
+      SELECT s.store_id, s.name
+      FROM stores s
+      WHERE s.city_id = $1
+        AND ($5::int IS NULL OR s.store_id <> $5::int)
+        AND ${normSql("s.name")} = ${normSql("$2::text")}
+        AND (
+          (
+            ${normSql("$3::text")} <> ''
+            AND ${normSql("s.address")} = ${normSql("$3::text")}
+          )
+          OR (
+            $6::numeric IS NOT NULL
+            AND $7::numeric IS NOT NULL
+            AND s.latitude IS NOT NULL
+            AND s.longitude IS NOT NULL
+            AND ABS(s.latitude - $6::numeric) < 0.0005
+            AND ABS(s.longitude - $7::numeric) < 0.0005
+          )
+        )
+      LIMIT 1;
+    `,
+    [
+      city_id,
+      name,
+      address || null,
+      null,
+      excludeStoreId,
+      latitude,
+      longitude,
+    ]
+  );
+
+  return result.rows[0] || null;
+
+};
+
+
 // Devuelve un slug que no exista: "nombre", "nombre-2", "nombre-3"...
 // Los slugs solo contienen a-z, 0-9 y "-", así que el LIKE es seguro.
 const findAvailableSlug = async (client, baseSlug) => {
@@ -2045,4 +2112,5 @@ module.exports = {
   isStoreVerified,
   replaceStoreVideo,
   deleteStoreVideo,
+  findDuplicateStore,
 };

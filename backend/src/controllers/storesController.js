@@ -364,8 +364,41 @@ const createStore = async (req, res) => {
         deleteFileIfExists(`/uploads/${image.filename}`);
       });
 
-      return res.status(400).json({
+            return res.status(400).json({
         message: contactError,
+      });
+
+    }
+
+
+    const hasValue = (value) =>
+      value !== undefined &&
+      value !== null &&
+      value !== "";
+
+    const duplicate =
+      await storesModel.findDuplicateStore({
+        name: name.trim(),
+        address,
+        city_id: Number(city_id),
+        latitude: hasValue(latitude) ? Number(latitude) : null,
+        longitude: hasValue(longitude) ? Number(longitude) : null,
+      });
+
+    if (duplicate) {
+
+      // Multer ya guardó las imágenes; hay que limpiarlas.
+      if (coverImage) {
+        deleteFileIfExists(`/uploads/${coverImage.filename}`);
+      }
+
+      galleryImages.forEach((image) => {
+        deleteFileIfExists(`/uploads/${image.filename}`);
+      });
+
+      return res.status(409).json({
+        message:
+          "Ya existe un establecimiento con ese nombre en esa ubicación.",
       });
 
     }
@@ -564,6 +597,43 @@ const updateStore = async (req, res) => {
       return res.status(400).json({
         message: contactError,
       });
+    }
+
+
+        const current =
+      await storesModel.getStoreById(
+        Number(store_id)
+      );
+
+    const nameChanged =
+      current.name !== name.trim();
+
+    const addressChanged =
+      (current.address || "") !== (address || "");
+
+    if (nameChanged || addressChanged) {
+
+      const duplicate =
+        await storesModel.findDuplicateStore({
+          name: name.trim(),
+          address,
+          city_id: current.city_id,
+          latitude: current.latitude
+            ? Number(current.latitude)
+            : null,
+          longitude: current.longitude
+            ? Number(current.longitude)
+            : null,
+          excludeStoreId: Number(store_id),
+        });
+
+      if (duplicate) {
+        return res.status(409).json({
+          message:
+            "Ya existe un establecimiento con ese nombre en esa ubicación.",
+        });
+      }
+
     }
 
 
