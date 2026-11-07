@@ -159,7 +159,7 @@ export default function HomeMap({
 
 
         {/* =========================
-            MI UBICACIÓN — SPOTIO
+            MI UBICACIÓN — SKODI
         ========================= */}
         <Marker
           coordinate={{
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
   },
 
   // =========================
-  // MI UBICACIÓN — SPOTIO
+  // MI UBICACIÓN — SKODI
   // =========================
 
   myLocationMarker: {

@@ -480,7 +480,7 @@ export default function StepSevenConfirm() {
                 "¡Establecimiento creado!",
                 videoFailed
                     ? "Tu establecimiento fue registrado, pero no se pudo subir el video. Puedes agregarlo desde Perfil → Mis establecimientos → Fotos."
-                    : "Tu establecimiento fue registrado correctamente en Spotio.",
+                    : "Tu establecimiento fue registrado correctamente en SKODI.",
                 [
                     {
                         text: "Ver mis establecimientos",
@@ -1030,7 +1030,7 @@ export default function StepSevenConfirm() {
             <Text
                 style={styles.bottomText}
             >
-                Al publicar, tu establecimiento quedará listo para ser registrado en Spotio.
+                Al publicar, tu establecimiento quedará listo para ser registrado en SKODI.
             </Text>
 
         </ScrollView>

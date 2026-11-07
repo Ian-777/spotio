@@ -23,7 +23,7 @@ const searchAddress = async (req, res) => {
         },
         headers: {
           "User-Agent":
-            "Spotio/1.0 (contacto@spotio.app)",
+            "SKODI/1.0 (contacto@skodi.co)",
         },
       }
     );
@@ -76,7 +76,7 @@ const reverseGeocode = async (req, res) => {
         },
         headers: {
           "User-Agent":
-            "Spotio/1.0 (contacto@spotio.app)",
+            "SKODI/1.0 (contacto@skodi.co)",
         },
       }
     );
@@ -87,29 +87,29 @@ const reverseGeocode = async (req, res) => {
 
     const place = response.data;
 
-const road =
-  place.address?.road ||
-  place.address?.pedestrian ||
-  place.address?.street ||
-  "";
+    const road =
+      place.address?.road ||
+      place.address?.pedestrian ||
+      place.address?.street ||
+      "";
 
-const houseNumber =
-  place.address?.house_number ||
-  "";
+    const houseNumber =
+      place.address?.house_number ||
+      "";
 
-let shortAddress = road;
+    let shortAddress = road;
 
-if (road && houseNumber) {
-  shortAddress = `${road} # ${houseNumber}`;
-}
+    if (road && houseNumber) {
+      shortAddress = `${road} # ${houseNumber}`;
+    }
 
-res.json({
-  latitude: Number(place.lat),
-  longitude: Number(place.lon),
-  displayName: place.display_name,
-  address: place.address,
-  shortAddress,
-});
+    res.json({
+      latitude: Number(place.lat),
+      longitude: Number(place.lon),
+      displayName: place.display_name,
+      address: place.address,
+      shortAddress,
+    });
   } catch (error) {
     console.error(error);
 

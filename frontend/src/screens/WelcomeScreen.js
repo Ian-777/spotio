@@ -34,7 +34,7 @@ export default function WelcomeScreen({ navigation }) {
 
           <GlowLogo size={190} />
 
-          <Text style={styles.brand}>spotio</Text>
+          <Text style={styles.brand}>SKODI</Text>
 
         </View>
 

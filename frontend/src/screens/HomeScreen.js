@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#7C3AED", // Púrpura Spotio
+    backgroundColor: "#7C3AED", // Púrpura SKODI
   },
 
   dragHandleInactive: {

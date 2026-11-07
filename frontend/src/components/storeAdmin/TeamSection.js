@@ -329,7 +329,7 @@ export default function TeamSection({
           </Text>
 
           <Text style={styles.helper}>
-            El usuario debe tener una cuenta registrada en Spotio.
+            El usuario debe tener una cuenta registrada en SKODI.
           </Text>
 
           <InputField

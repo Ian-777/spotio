@@ -110,14 +110,14 @@ async function sendPasswordResetCode(to, code) {
   await transport.sendMail({
     from: process.env.MAIL_FROM,
     to,
-    subject: "Tu código de recuperación de Spotio",
+    subject: "Tu código de recuperación de SKODI",
     text:
       `Tu código para restablecer la contraseña es: ${code}\n\n` +
       `Vence en 15 minutos. Si no lo pediste, ignora este mensaje: ` +
       `tu contraseña no cambiará.`,
     html:
       `<div style="font-family:Arial,sans-serif;max-width:420px">` +
-      `<p>Tu código para restablecer la contraseña de <b>Spotio</b> es:</p>` +
+      `<p>Tu código para restablecer la contraseña de <b>SKODI</b> es:</p>` +
       `<p style="font-size:30px;font-weight:700;letter-spacing:6px;margin:16px 0">${code}</p>` +
       `<p style="color:#666">Vence en 15 minutos. Si no lo pediste, ignora este mensaje: tu contraseña no cambiará.</p>` +
       `</div>`,

@@ -223,7 +223,7 @@ export default function ProfileScreen({
               <Text
                 style={styles.optionSubtitle}
               >
-                Administra tus lugares en Spotio
+                Administra tus lugares en SKODI
               </Text>
 
             </View>
@@ -348,7 +348,7 @@ export default function ProfileScreen({
               <Text
                 style={styles.optionSubtitle}
               >
-                Agrega un lugar a Spotio
+                Agrega un lugar a SKODI
               </Text>
 
             </View>

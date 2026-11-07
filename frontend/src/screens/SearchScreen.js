@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   },
 
   category: {
-    color: "#7C3AED", // Color Púrpura Spotio
+    color: "#7C3AED", // Color Púrpura SKODI
     fontSize: 13,
     marginTop: 4,
     fontWeight: "600",
