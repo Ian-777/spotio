@@ -76,4 +76,9 @@ app.get("/", (req, res) => {
    EXPORTAR APP
 ========================= */
 
+// Avisa al arrancar si el correo no está bien configurado.
+require("./utils/mailer")
+  .verifyMailer()
+  .catch(() => {});
+
 module.exports = app;
