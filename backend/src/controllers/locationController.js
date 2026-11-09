@@ -23,7 +23,7 @@ const searchAddress = async (req, res) => {
         },
         headers: {
           "User-Agent":
-            "SKODI/1.0 (contacto@skodi.co)",
+            `SKODI/1.0 (${process.env.GEOCODER_CONTACT || "sin-contacto"})`,
         },
       }
     );
@@ -76,7 +76,7 @@ const reverseGeocode = async (req, res) => {
         },
         headers: {
           "User-Agent":
-            "SKODI/1.0 (contacto@skodi.co)",
+            `SKODI/1.0 (${process.env.GEOCODER_CONTACT || "sin-contacto"})`,
         },
       }
     );
