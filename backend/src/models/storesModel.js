@@ -976,7 +976,7 @@ const findDuplicateStore = async ({
       SELECT s.store_id, s.name
       FROM stores s
       WHERE s.city_id = $1
-        AND ($5::int IS NULL OR s.store_id <> $5::int)
+        AND ($4::int IS NULL OR s.store_id <> $4::int)
         AND ${normSql("s.name")} = ${normSql("$2::text")}
         AND (
           (
@@ -984,12 +984,12 @@ const findDuplicateStore = async ({
             AND ${normSql("s.address")} = ${normSql("$3::text")}
           )
           OR (
-            $6::numeric IS NOT NULL
-            AND $7::numeric IS NOT NULL
+            $5::numeric IS NOT NULL
+            AND $6::numeric IS NOT NULL
             AND s.latitude IS NOT NULL
             AND s.longitude IS NOT NULL
-            AND ABS(s.latitude - $6::numeric) < 0.0005
-            AND ABS(s.longitude - $7::numeric) < 0.0005
+            AND ABS(s.latitude - $5::numeric) < 0.0005
+            AND ABS(s.longitude - $6::numeric) < 0.0005
           )
         )
       LIMIT 1;
@@ -998,7 +998,6 @@ const findDuplicateStore = async ({
       city_id,
       name,
       address || null,
-      null,
       excludeStoreId,
       latitude,
       longitude,
