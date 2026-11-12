@@ -6,38 +6,47 @@
 <meta name="robots" content="noindex, nofollow">
 <title>SKODI · Administración</title>
 <style>
-  :root { --bg:#0D0D0D; --card:#171717; --line:rgba(255,255,255,.08); --accent:#7C3AED; --text:#fff; --muted:#a1a1aa; --ok:#22c55e; --bad:#ef4444; }
+  :root { --bg:#0D0D0D; --card:#171717; --line:rgba(255,255,255,.08); --accent:#7C3AED; --gold:#F59E0B; --text:#fff; --muted:#a1a1aa; --ok:#22c55e; --bad:#ef4444; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, sans-serif; }
   header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); }
   header h1 { font-size:18px; margin:0; }
   main { max-width:900px; margin:0 auto; padding:20px; }
-  button { cursor:pointer; border:0; border-radius:10px; padding:10px 16px; font-weight:700; font-size:14px; color:#fff; background:var(--accent); }
+  button { cursor:pointer; border:0; border-radius:10px; padding:10px 14px; font-weight:700; font-size:13px; color:#fff; background:var(--accent); }
   button.ghost { background:transparent; border:1px solid var(--line); color:var(--muted); }
   button.bad { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.6); color:var(--bad); }
   button.ok { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.6); color:var(--ok); }
+  button.gold { background:rgba(245,158,11,.15); border:1px solid rgba(245,158,11,.6); color:#fbbf24; }
   button:disabled { opacity:.5; cursor:default; }
-  input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#1e1e1e; color:#fff; font-size:15px; }
+  input, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#1e1e1e; color:#fff; font-size:14px; }
   .login { max-width:360px; margin:12vh auto; background:var(--card); padding:24px; border-radius:16px; border:1px solid var(--line); }
   .login h2 { margin-top:0; }
   .login input { margin-bottom:12px; }
   .error { color:var(--bad); font-size:13px; min-height:18px; margin-bottom:8px; }
   .tabs { display:flex; gap:8px; margin-bottom:20px; }
-  .tabs button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--muted); }
+  .tabs button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--muted); padding:12px; font-size:14px; }
   .tabs button.active { background:rgba(124,58,237,.15); border-color:var(--accent); color:var(--accent); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:14px; overflow:hidden; }
+  .card.featured-card { border-color:rgba(245,158,11,.45); }
   .card img { width:100%; max-height:260px; object-fit:cover; display:block; }
   .body { padding:14px; }
   .type { color:var(--accent); font-size:12px; font-weight:700; }
-  .name { font-size:18px; font-weight:700; margin:6px 0; }
+  .name { font-size:17px; font-weight:700; margin:4px 0; }
+  .store-id { color:var(--accent); font-size:13px; font-weight:800; margin-right:6px; }
   .desc { color:#ccc; font-size:14px; line-height:1.5; white-space:pre-wrap; }
-  .meta { color:var(--muted); font-size:13px; margin-top:6px; }
+  .meta { color:var(--muted); font-size:13px; margin-top:4px; }
   .actions { display:flex; gap:10px; margin-top:14px; }
   .actions button { flex:1; }
-  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px; }
-  .badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 8px; border-radius:8px; margin-top:6px; }
+  .store-row { display:flex; flex-direction:column; gap:12px; padding:16px; }
+  .store-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .store-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); }
+  .store-controls select { width:auto; flex:1; min-width:210px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 8px; border-radius:8px; }
   .badge.v { background:rgba(34,197,94,.12); color:var(--ok); }
   .badge.n { background:rgba(245,158,11,.12); color:#f59e0b; }
+  .badge.plan { background:rgba(124,58,237,.18); color:#c4b5fd; }
+  .badge.gold { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.4); }
   .empty { color:var(--muted); text-align:center; margin-top:40px; }
   .hidden { display:none; }
 </style>
@@ -60,7 +69,7 @@
   <main>
     <div class="tabs">
       <button id="tabEvents" class="active">Eventos pendientes</button>
-      <button id="tabStores">Establecimientos</button>
+      <button id="tabStores">Establecimientos y Planes</button>
     </div>
     <div id="eventsView"></div>
     <div id="storesView" class="hidden">
@@ -72,6 +81,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+let availablePlans = [];
 
 function esc(value) {
   return String(value ?? "")
@@ -83,6 +93,15 @@ function safeImage(url) {
   if (!url) return null;
   if (url.startsWith("/uploads/") || /^https?:\/\//i.test(url)) return url;
   return null;
+}
+
+function formatMoney(amount) {
+  return "$" + Number(amount || 0).toLocaleString("es-CO");
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return null;
+  return String(dateStr).slice(0, 10);
 }
 
 function getToken() { return sessionStorage.getItem("adminToken"); }
@@ -219,13 +238,23 @@ $("eventsView").addEventListener("click", async (event) => {
   }
 });
 
-// ---------- ESTABLECIMIENTOS ----------
+// ---------- ESTABLECIMIENTOS Y PLANES ----------
+
+async function loadPlans() {
+  if (availablePlans.length > 0) return;
+  try {
+    availablePlans = await api("/api/admin/plans");
+  } catch (error) {
+    console.error("Error cargando planes:", error);
+  }
+}
 
 async function loadStores() {
   const container = $("storesList");
   const q = $("storeSearch").value.trim();
 
   try {
+    await loadPlans();
     const stores = await api("/api/admin/stores" + (q ? "?q=" + encodeURIComponent(q) : ""));
 
     if (stores.length === 0) {
@@ -233,42 +262,108 @@ async function loadStores() {
       return;
     }
 
-    container.innerHTML = stores.map((s) => `
-      <div class="card" data-id="${esc(s.store_id)}">
-        <div class="row">
-          <div>
-            <div class="name" style="margin:0">${esc(s.name)}</div>
-            <div class="meta">${esc([s.locality_name, s.city_name].filter(Boolean).join(", "))} · Propietario: ${esc(s.owner_name || "—")}</div>
-            <span class="badge ${s.is_verified ? "v" : "n"}">${s.is_verified ? "Verificado" : "Sin verificar"}</span>
+    container.innerHTML = stores.map((s) => {
+      const currentPlanId = Number(s.plan_id || 1);
+      const isGold = currentPlanId === 3 || s.is_featured;
+      const expiresText = s.plan_expires_at && currentPlanId > 1
+        ? ` · Vence: ${formatDate(s.plan_expires_at)}`
+        : "";
+
+      const planOptions = availablePlans.map((p) => `
+        <option value="${esc(p.plan_id)}" ${Number(p.plan_id) === currentPlanId ? "selected" : ""}>
+          ${esc(p.name)} (${formatMoney(p.price)} / ${esc(p.duration_days)} días)
+        </option>
+      `).join("");
+
+      return `
+        <div class="card ${isGold ? "featured-card" : ""}" data-id="${esc(s.store_id)}">
+          <div class="store-row">
+            <div class="store-top">
+              <div>
+                <div class="name">
+                  <span class="store-id">#${esc(s.store_id)}</span>${esc(s.name)}
+                </div>
+                <div class="meta">${esc([s.locality_name, s.city_name].filter(Boolean).join(", "))} · Propietario: ${esc(s.owner_name || "—")}</div>
+                <div class="badges">
+                  <span class="badge ${s.is_verified ? "v" : "n"}">${s.is_verified ? "Verificado" : "Sin verificar"}</span>
+                  <span class="badge ${isGold ? "gold" : "plan"}">
+                    ${isGold ? "★ " : ""}${esc(s.plan_name || "Básico (Gratis)")}${esc(expiresText)}
+                  </span>
+                </div>
+              </div>
+              <button class="${s.is_verified ? "bad" : "ok"}" data-verify="${s.is_verified ? "false" : "true"}">
+                ${s.is_verified ? "Quitar verificación" : "Solo verificar"}
+              </button>
+            </div>
+
+            <div class="store-controls">
+              <select class="plan-select">
+                ${planOptions}
+              </select>
+              <button class="gold" data-activate-plan="true">
+                Activar plan y registrar pago
+              </button>
+            </div>
           </div>
-          <button class="${s.is_verified ? "bad" : "ok"}" data-verify="${s.is_verified ? "false" : "true"}">
-            ${s.is_verified ? "Quitar verificación" : "Verificar"}
-          </button>
-        </div>
-      </div>`).join("");
+        </div>`;
+    }).join("");
   } catch (error) {
     container.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
   }
 }
 
 $("storesList").addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-verify]");
-  if (!button) return;
+  // 1. Botón tradicional de verificar/desverificar
+  const verifyBtn = event.target.closest("button[data-verify]");
+  if (verifyBtn) {
+    const card = verifyBtn.closest(".card");
+    const value = verifyBtn.dataset.verify === "true";
+    verifyBtn.disabled = true;
 
-  const card = button.closest(".card");
-  const value = button.dataset.verify === "true";
+    try {
+      await api("/api/admin/stores/" + card.dataset.id + "/verify", {
+        method: "PUT",
+        body: JSON.stringify({ is_verified: value }),
+      });
+      loadStores();
+    } catch (error) {
+      alert(error.message);
+      verifyBtn.disabled = false;
+    }
+    return;
+  }
 
-  button.disabled = true;
+  // 2. Botón de activar plan y registrar pago
+  const planBtn = event.target.closest("button[data-activate-plan]");
+  if (planBtn) {
+    const card = planBtn.closest(".card");
+    const select = card.querySelector(".plan-select");
+    const planId = Number(select.value);
+    const planText = select.options[select.selectedIndex].text.trim();
 
-  try {
-    await api("/api/admin/stores/" + card.dataset.id + "/verify", {
-      method: "PUT",
-      body: JSON.stringify({ is_verified: value }),
-    });
-    loadStores();
-  } catch (error) {
-    alert(error.message);
-    button.disabled = false;
+    const notes = prompt(
+      `Vas a activar "${planText}" para el establecimiento #${card.dataset.id}.\n\nEscribe una referencia de pago o nota (ej. "Nequi comprobante 1234"):`,
+      "Pago recibido por WhatsApp"
+    );
+
+    if (notes === null) return; // Cancelado por el admin
+
+    planBtn.disabled = true;
+    try {
+      const res = await api("/api/admin/stores/" + card.dataset.id + "/activate-plan", {
+        method: "POST",
+        body: JSON.stringify({
+          plan_id: planId,
+          payment_method: "whatsapp_manual",
+          notes: notes.trim(),
+        }),
+      });
+      alert("✅ " + res.message);
+      loadStores();
+    } catch (error) {
+      alert(error.message);
+      planBtn.disabled = false;
+    }
   }
 });
 

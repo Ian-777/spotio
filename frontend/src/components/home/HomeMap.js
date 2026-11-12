@@ -314,7 +314,13 @@ export default function HomeMap({
 
         <TouchableOpacity
 
-          style={styles.storeCard}
+          style={[
+            styles.storeCard,
+            (Number(selectedStore.plan_id) === 3 || selectedStore.is_featured) && {
+              borderColor: "#F59E0B",
+              borderWidth: 1.5,
+            },
+          ]}
 
           activeOpacity={0.92}
 
@@ -337,6 +343,20 @@ export default function HomeMap({
                 styles.storeCardInfo
               }
             >
+
+              {(Number(selectedStore.plan_id) === 3 || selectedStore.is_featured) && (
+                <Text
+                  style={{
+                    color: "#FBBF24",
+                    fontSize: 11,
+                    fontWeight: "800",
+                    letterSpacing: 0.6,
+                    marginBottom: 3,
+                  }}
+                >
+                  ★ ESTABLECIMIENTO DESTACADO
+                </Text>
+              )}
 
               <Text
                 style={styles.storeName}
