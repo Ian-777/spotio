@@ -61,7 +61,11 @@ const searchStores = async (req, res) => {
       city_id,
       locality_id,
       neighborhood_id,
-      category_id
+      category_id,
+      lat,
+      lng,
+      radius,
+      only_featured
     } = req.query;
 
 
@@ -129,7 +133,15 @@ const searchStores = async (req, res) => {
 
         neighborhood_id,
 
-        category_id
+        category_id,
+
+        lat: lat !== undefined ? Number(lat) : undefined,
+
+        lng: lng !== undefined ? Number(lng) : undefined,
+
+        radius: radius !== undefined ? Number(radius) : undefined,
+
+        only_featured
 
       });
 
@@ -151,7 +163,7 @@ const searchStores = async (req, res) => {
 
 
         whatsapp_link:
-          store.whatsapp
+          store.whatsapp && store.allow_whatsapp_btn
             ? `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
             : null,
 
@@ -364,7 +376,7 @@ const createStore = async (req, res) => {
         deleteFileIfExists(`/uploads/${image.filename}`);
       });
 
-            return res.status(400).json({
+      return res.status(400).json({
         message: contactError,
       });
 
@@ -511,7 +523,7 @@ const createStore = async (req, res) => {
 
   } catch (error) {
 
-        console.error(
+    console.error(
       "❌ ERROR CREATE STORE:",
       error
     );
@@ -600,7 +612,7 @@ const updateStore = async (req, res) => {
     }
 
 
-        const current =
+    const current =
       await storesModel.getStoreById(
         Number(store_id)
       );

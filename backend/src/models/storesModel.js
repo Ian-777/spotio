@@ -6,14 +6,34 @@ const searchStores = async ({
   locality_id,
   neighborhood_id,
   category_id,
+  lat,
+  lng,
+  radius,
+  only_featured,
 }) => {
+  const values = [];
+  let distanceSelect = "NULL AS distance_meters";
+
+  if (lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng)) {
+    values.push(Number(lng), Number(lat));
+    const lngParam = `$${values.length - 1}`;
+    const latParam = `$${values.length}`;
+    distanceSelect = `
+      ROUND(
+        ST_Distance(
+          s.geom,
+          ST_SetSRID(ST_MakePoint(${lngParam}, ${latParam}), 4326)::geography
+        )
+      ) AS distance_meters
+    `;
+  }
 
   let query = `
     SELECT 
       s.*,
+      ${distanceSelect},
 
       sp.description,
-
 
       JSONB_BUILD_OBJECT(
         'phone', sp.phone,
@@ -28,11 +48,16 @@ const searchStores = async ({
         'website', sp.website
       ) AS contact,
 
-
       sp.price_level,
       sp.is_verified,
-      sp.is_featured,
-
+      (
+        COALESCE(sp.is_featured, false)
+        AND (sp.featured_until IS NULL OR sp.featured_until > NOW())
+      ) AS is_featured,
+      sp.plan_id,
+      COALESCE(p.is_highlighted_pin, false) AS is_highlighted_pin,
+      COALESCE(p.allow_video, false) AS allow_video,
+      COALESCE(p.allow_whatsapp_btn, false) AS allow_whatsapp_btn,
 
       COALESCE(
         img.images,
@@ -140,6 +165,9 @@ const searchStores = async ({
 
     LEFT JOIN store_profiles sp
       ON s.store_id = sp.store_id
+
+    LEFT JOIN plans p
+      ON sp.plan_id = p.plan_id  
 
 
     /*
@@ -339,9 +367,6 @@ const searchStores = async ({
 
     WHERE 1=1
   `;
-
-
-  const values = [];
 
 
   // =========================
@@ -553,54 +578,76 @@ const searchStores = async ({
 
 
   // =========================
+  // RADIO DE CERCANÍA (POSTGIS)
+  // =========================
+  if (
+    lat !== undefined &&
+    lng !== undefined &&
+    radius !== undefined &&
+    !isNaN(lat) &&
+    !isNaN(lng) &&
+    !isNaN(radius)
+  ) {
+    values.push(Number(lng), Number(lat), Number(radius));
+    const rLng = `$${values.length - 2}`;
+    const rLat = `$${values.length - 1}`;
+    const rMeters = `$${values.length}`;
+
+    query += `
+      AND s.geom IS NOT NULL
+      AND ST_DWithin(
+        s.geom,
+        ST_SetSRID(ST_MakePoint(${rLng}, ${rLat}), 4326)::geography,
+        ${rMeters}
+      )
+    `;
+  }
+
+  // =========================
+  // SOLO DESTACADOS (SECCIÓN INICIO)
+  // =========================
+  if (only_featured === "true" || only_featured === true) {
+    query += `
+      AND sp.is_featured = true
+      AND (sp.featured_until IS NULL OR sp.featured_until > NOW())
+    `;
+  }
+
+
+  // =========================
   // AGRUPACIÓN
   // =========================
 
   query += `
-
     GROUP BY
-
       s.store_id,
-
       c.name,
-
       l.name,
-
       n.name,
-
       sp.description,
-
       sp.phone,
-
       sp.whatsapp,
-
       sp.email,
-
       sp.website,
-
       sp.price_level,
-
       sp.is_verified,
-
       sp.is_featured,
-
+      sp.featured_until,
+      sp.plan_id,
+      p.is_highlighted_pin,
+      p.allow_video,
+      p.allow_whatsapp_btn,
       img.images,
-
       hrs.hours,
-
       social.social_links,
-
       categories.categories,
-
       subcategories.subcategories,
-
       r_avg.average_rating,
-
       r_avg.total_ratings
 
-
-    ORDER BY s.name
-
+    ORDER BY
+      ${lat !== undefined && lng !== undefined ? "distance_meters ASC NULLS LAST," : ""}
+      s.name ASC
   `;
 
 
