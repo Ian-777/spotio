@@ -34,12 +34,19 @@ export default function HomeScreen({ navigation }) {
   }, [location]);
 
   // =====================================================
-  // CARGAR ESTABLECIMIENTOS
+  // CARGAR ESTABLECIMIENTOS (ORDENADOS POR POSTGIS)
   // =====================================================
   const loadNearbyStores = async () => {
     try {
       setLoadingStores(true);
-      const url = `${API_URL}/stores/search`;
+
+      const params = new URLSearchParams();
+      if (location?.latitude && location?.longitude) {
+        params.append("lat", String(location.latitude));
+        params.append("lng", String(location.longitude));
+      }
+
+      const url = `${API_URL}/stores/search?${params.toString()}`;
       const response = await fetch(url);
       const data = await response.json();
 
