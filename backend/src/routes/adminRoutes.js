@@ -7,12 +7,17 @@ const requireAdmin = require("../middlewares/requireAdmin");
 const {
     listStores,
     verifyStore,
+    listPlans,
+    assignPlan,
 } = require("../controllers/adminController");
 
 router.use(authMiddleware, requireAdmin);
 
 router.get("/stores", listStores);
-
 router.put("/stores/:store_id/verify", verifyStore);
+
+// Nuevas rutas para planes y activación con cobro
+router.get("/plans", listPlans);
+router.post("/stores/:store_id/activate-plan", assignPlan);
 
 module.exports = router;
