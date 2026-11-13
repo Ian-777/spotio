@@ -14,6 +14,7 @@ import {
     ActivityIndicator,
     StatusBar,
     Alert,
+    Share,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -213,6 +214,29 @@ export default function EventDetailsScreen({ route, navigation }) {
 
     }
 
+    async function handleShareEvent() {
+        try {
+            const deepLink = `skodi://event/${event.event_id}`;
+            const dateText = formatEventDate(event.start_date);
+            const whereText = [event.address, event.locality_name]
+                .filter(Boolean)
+                .join(", ");
+
+            const message =
+                `🎟️ *${event.name}*\n` +
+                `📅 ${dateText}\n` +
+                (whereText ? `📍 ${whereText}\n` : "") +
+                `\nMira todos los detalles en SKODI:\n${deepLink}`;
+
+            await Share.share({
+                message,
+                title: event.name,
+            });
+        } catch (error) {
+            console.log("ERROR SHARE EVENT:", error);
+        }
+    }
+
     if (loading) {
         return (
             <View style={styles.centerContainer}>
@@ -261,26 +285,34 @@ export default function EventDetailsScreen({ route, navigation }) {
 
             <ScrollView showsVerticalScrollIndicator={false}>
 
-                {imageUrl ? (
-
-                    <Image
-                        source={{ uri: imageUrl }}
-                        style={styles.heroImage}
-                    />
-
-                ) : (
-
-                    <View style={styles.heroPlaceholder}>
-
-                        <Ionicons
-                            name="calendar-outline"
-                            size={54}
-                            color="#555"
+                <View style={{ position: "relative" }}>
+                    {imageUrl ? (
+                        <Image
+                            source={{ uri: imageUrl }}
+                            style={styles.heroImage}
                         />
+                    ) : (
+                        <View style={styles.heroPlaceholder}>
+                            <Ionicons
+                                name="calendar-outline"
+                                size={54}
+                                color="#555"
+                            />
+                        </View>
+                    )}
 
-                    </View>
-
-                )}
+                    <TouchableOpacity
+                        style={styles.shareButton}
+                        activeOpacity={0.85}
+                        onPress={handleShareEvent}
+                    >
+                        <Ionicons
+                            name="share-social-outline"
+                            size={20}
+                            color="#FFFFFF"
+                        />
+                    </TouchableOpacity>
+                </View>
 
                 <View style={styles.content}>
 
@@ -558,6 +590,18 @@ const styles = StyleSheet.create({
         width: "100%",
         height: 260,
         backgroundColor: "#111",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+
+    shareButton: {
+        position: "absolute",
+        top: 16,
+        right: 16,
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        backgroundColor: "rgba(0,0,0,0.55)",
         alignItems: "center",
         justifyContent: "center",
     },

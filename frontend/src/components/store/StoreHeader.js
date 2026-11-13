@@ -10,10 +10,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Share,
 } from "react-native";
 
 import {
   FontAwesome,
+  Ionicons,
 } from "@expo/vector-icons";
 
 import GalleryCarousel from "./GalleryCarousel";
@@ -124,6 +126,31 @@ export default function StoreHeader({
 
   }
 
+
+  async function handleShare() {
+    try {
+      const deepLink = `skodi://store/${store.store_id}`;
+      const ratingText = store.average_rating
+        ? ` · ★ ${store.average_rating}`
+        : "";
+      const locationText = [store.address, store.locality_name]
+        .filter(Boolean)
+        .join(", ");
+
+      const message =
+        `📍 *${store.name}*${ratingText}\n` +
+        (locationText ? `📌 ${locationText}\n` : "") +
+        `\nDescúbrelo en SKODI:\n${deepLink}`;
+
+      await Share.share({
+        message,
+        title: store.name,
+      });
+    } catch (error) {
+      console.log("ERROR SHARE STORE:", error);
+    }
+  }
+
   return (
     <View>
       <View style={styles.galleryWrapper}>
@@ -159,6 +186,18 @@ export default function StoreHeader({
           </TouchableOpacity>
 
         )}
+
+        <TouchableOpacity
+          style={styles.shareButton}
+          activeOpacity={0.85}
+          onPress={handleShare}
+        >
+          <Ionicons
+            name="share-social-outline"
+            size={20}
+            color="#FFFFFF"
+          />
+        </TouchableOpacity>
 
       </View>
 
@@ -199,6 +238,18 @@ const styles =
       position: "absolute",
       top: 18,
       left: 18,
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: "rgba(0,0,0,0.55)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    shareButton: {
+      position: "absolute",
+      top: 18,
+      right: 18,
       width: 38,
       height: 38,
       borderRadius: 19,

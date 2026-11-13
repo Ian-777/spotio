@@ -218,6 +218,15 @@ function MainTabs() {
 
 }
 
+const linking = {
+  prefixes: ["skodi://"],
+  config: {
+    screens: {
+      StoreDetails: "store/:store_id",
+      EventDetails: "event/:eventId",
+    },
+  },
+};
 
 /* =====================================================
    APP NAVIGATOR
@@ -232,7 +241,7 @@ export default function AppNavigator() {
 
   return (
 
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
 
       <Stack.Navigator
 
