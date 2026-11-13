@@ -362,6 +362,59 @@ export default function ProfileScreen({
 
           </TouchableOpacity>
 
+          {/* PLANES Y VISIBILIDAD PRO */}
+
+          <TouchableOpacity
+            style={[
+              styles.option,
+              {
+                borderColor: "rgba(245,158,11,0.35)",
+                backgroundColor: "#1A1710",
+              },
+            ]}
+            activeOpacity={0.8}
+            onPress={() =>
+              navigation.navigate("MyStores")
+            }
+          >
+
+            <View
+              style={[
+                styles.iconBox,
+                {
+                  backgroundColor: "rgba(245,158,11,0.15)",
+                },
+              ]}
+            >
+
+              <Ionicons
+                name="sparkles-outline"
+                size={22}
+                color="#FBBF24"
+              />
+
+            </View>
+
+            <View style={styles.optionContent}>
+
+              <Text style={[styles.optionTitle, { color: "#FBBF24" }]}>
+                Mejorar plan de mi negocio
+              </Text>
+
+              <Text style={styles.optionSubtitle}>
+                Destaca en el mapa con pin dorado y video
+              </Text>
+
+            </View>
+
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color="#FBBF24"
+            />
+
+          </TouchableOpacity>
+
         </View>
 
 

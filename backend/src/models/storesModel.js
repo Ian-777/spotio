@@ -1473,6 +1473,10 @@ const getStoresByUser = async (user_id) => {
       su.role,
 
       COALESCE(sp.is_verified, false) AS is_verified,
+      COALESCE(sp.is_featured, false) AS is_featured,
+      COALESCE(sp.plan_id, 1) AS plan_id,
+      COALESCE(p.name, 'Básico (Gratis)') AS plan_name,
+      sp.plan_expires_at,
 
       c.name AS city_name,
 
@@ -1493,6 +1497,9 @@ const getStoresByUser = async (user_id) => {
 
     LEFT JOIN store_profiles sp
       ON sp.store_id = s.store_id
+
+    LEFT JOIN plans p
+      ON sp.plan_id = p.plan_id
 
     JOIN cities c
       ON s.city_id = c.city_id
