@@ -681,6 +681,9 @@ sp.website,
 sp.price_level,
 sp.is_verified,
 sp.is_featured,
+COALESCE(sp.views_count, 0) AS views_count,
+COALESCE(sp.whatsapp_clicks, 0) AS whatsapp_clicks,
+(SELECT COUNT(*)::int FROM favorites f WHERE f.store_id = s.store_id) AS favorites_count,
 
 
 COALESCE(
@@ -2141,6 +2144,30 @@ const deleteStoreVideo = async (store_id) => {
 
 };
 
+const incrementStoreViews = async (store_id) => {
+  await pool.query(
+    `
+      UPDATE store_profiles
+      SET views_count = COALESCE(views_count, 0) + 1
+      WHERE store_id = $1;
+    `,
+    [store_id]
+  );
+};
+
+const incrementWhatsappClicks = async (store_id) => {
+  const result = await pool.query(
+    `
+      UPDATE store_profiles
+      SET whatsapp_clicks = COALESCE(whatsapp_clicks, 0) + 1
+      WHERE store_id = $1
+      RETURNING whatsapp_clicks;
+    `,
+    [store_id]
+  );
+  return result.rows[0] || null;
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -2166,4 +2193,6 @@ module.exports = {
   replaceStoreVideo,
   deleteStoreVideo,
   findDuplicateStore,
+  incrementStoreViews,
+  incrementWhatsappClicks,
 };

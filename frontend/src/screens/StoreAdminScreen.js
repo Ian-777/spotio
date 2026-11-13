@@ -38,6 +38,7 @@ const ACCENT_COLOR = "#7C3AED";
 
 const SECTIONS = [
     { key: "info", label: "Información" },
+    { key: "stats", label: "Estadísticas" },
     { key: "hours", label: "Horarios" },
     { key: "photos", label: "Fotos" },
     { key: "social", label: "Redes" },
@@ -113,7 +114,7 @@ export default function StoreAdminScreen({ route }) {
         try {
             setLoading(true);
 
-            const storeData = await getStoreById(store_id);
+            const storeData = await getStoreById(store_id, true);
 
             setStore(storeData);
 
@@ -355,6 +356,68 @@ export default function StoreAdminScreen({ route }) {
 
             )}
 
+            {activeSection === "stats" && (
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
+                    <Text style={styles.statsTitle}>
+                        Rendimiento de tu negocio
+                    </Text>
+                    <Text style={styles.statsSubtitle}>
+                        Métricas acumuladas de interacción con los usuarios de SKODI.
+                    </Text>
+
+                    <View style={styles.statsGrid}>
+                        <View style={styles.statCard}>
+                            <Text style={styles.statNumber}>
+                                {store?.views_count ?? 0}
+                            </Text>
+                            <Text style={styles.statLabel}>
+                                Vistas del perfil
+                            </Text>
+                        </View>
+
+                        <View style={styles.statCard}>
+                            <Text style={[styles.statNumber, { color: "#22C55E" }]}>
+                                {store?.whatsapp_clicks ?? 0}
+                            </Text>
+                            <Text style={styles.statLabel}>
+                                Clics a WhatsApp
+                            </Text>
+                        </View>
+
+                        <View style={styles.statCard}>
+                            <Text style={[styles.statNumber, { color: "#FBBF24" }]}>
+                                {store?.average_rating ? `★ ${store.average_rating}` : "—"}
+                            </Text>
+                            <Text style={styles.statLabel}>
+                                Calificación ({store?.total_ratings ?? 0})
+                            </Text>
+                        </View>
+
+                        <View style={styles.statCard}>
+                            <Text style={[styles.statNumber, { color: "#EC4899" }]}>
+                                {store?.favorites_count ?? 0}
+                            </Text>
+                            <Text style={styles.statLabel}>
+                                En favoritos
+                            </Text>
+                        </View>
+                    </View>
+
+                    <View style={styles.statTipCard}>
+                        <Text style={styles.statTipTitle}>
+                            💡 Consejo para aumentar tus visitas
+                        </Text>
+                        <Text style={styles.statTipText}>
+                            Los negocios con video promocional y pin dorado en el mapa reciben hasta 3 veces más clics a WhatsApp.
+                        </Text>
+                    </View>
+                </ScrollView>
+            )}
+
             {activeSection === "hours" && (
 
                 <ScrollView
@@ -566,6 +629,70 @@ const styles = StyleSheet.create({
     contentContainer: {
         padding: 20,
         paddingBottom: 60,
+    },
+
+    statsTitle: {
+        color: "#FFFFFF",
+        fontSize: 18,
+        fontWeight: "700",
+        marginBottom: 4,
+    },
+
+    statsSubtitle: {
+        color: "#A1A1AA",
+        fontSize: 13,
+        lineHeight: 18,
+        marginBottom: 20,
+    },
+
+    statsGrid: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 12,
+    },
+
+    statCard: {
+        width: "48%",
+        backgroundColor: "#171717",
+        borderRadius: 16,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.07)",
+    },
+
+    statNumber: {
+        color: "#8B5CF6",
+        fontSize: 28,
+        fontWeight: "800",
+        marginBottom: 6,
+    },
+
+    statLabel: {
+        color: "#A1A1AA",
+        fontSize: 13,
+        fontWeight: "600",
+    },
+
+    statTipCard: {
+        marginTop: 18,
+        backgroundColor: "rgba(124,58,237,0.12)",
+        borderRadius: 14,
+        padding: 14,
+        borderWidth: 1,
+        borderColor: "rgba(124,58,237,0.3)",
+    },
+
+    statTipTitle: {
+        color: "#C4B5FD",
+        fontSize: 14,
+        fontWeight: "700",
+        marginBottom: 4,
+    },
+
+    statTipText: {
+        color: "#D4D4D8",
+        fontSize: 13,
+        lineHeight: 18,
     },
 
 });

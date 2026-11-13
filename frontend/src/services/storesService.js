@@ -81,9 +81,10 @@ export async function getMyStores(token) {
   return await response.json();
 }
 
-export async function getStoreById(store_id) {
+export async function getStoreById(store_id, skipView = false) {
+  const query = skipView ? "?skip_view=true" : "";
   const response = await fetch(
-    `${API_URL}/stores/${store_id}`
+    `${API_URL}/stores/${store_id}${query}`
   );
 
   const data = await response.json();

@@ -289,6 +289,8 @@ async function loadStores() {
                   <span class="badge ${isGold ? "gold" : "plan"}">
                     ${isGold ? "★ " : ""}${esc(s.plan_name || "Básico (Gratis)")}${esc(expiresText)}
                   </span>
+                  <span class="badge plan">👁️ ${esc(s.views_count ?? 0)} vistas</span>
+                  <span class="badge v">💬 ${esc(s.whatsapp_clicks ?? 0)} clics WA</span>
                 </div>
               </div>
               <button class="${s.is_verified ? "bad" : "ok"}" data-verify="${s.is_verified ? "false" : "true"}">

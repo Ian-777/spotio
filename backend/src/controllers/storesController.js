@@ -208,6 +208,7 @@ const getStoreById = async (req, res) => {
   try {
 
     const { store_id } = req.params;
+    const skipView = req.query.skip_view === "true";
 
     const store =
       await storesModel.getStoreById(
@@ -218,6 +219,12 @@ const getStoreById = async (req, res) => {
       return res.status(404).json({
         message: "Establecimiento no encontrado"
       });
+    }
+
+    if (!skipView) {
+      storesModel.incrementStoreViews(Number(store_id)).catch((err) =>
+        console.error("Error sumando vista:", err.message)
+      );
     }
 
 
@@ -1430,6 +1437,17 @@ const removeStoreVideo = async (req, res) => {
   }
 };
 
+const registerWhatsappClick = async (req, res) => {
+  try {
+    const { store_id } = req.params;
+    await storesModel.incrementWhatsappClicks(Number(store_id));
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Error registerWhatsappClick:", error);
+    res.status(500).json({ message: "Error registrando clic" });
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1450,4 +1468,5 @@ module.exports = {
   updateStoreTags,
   uploadStoreVideo,
   removeStoreVideo,
+  registerWhatsappClick,
 };

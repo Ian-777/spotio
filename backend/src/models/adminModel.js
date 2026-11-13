@@ -11,6 +11,8 @@ const searchStoresForAdmin = async (q) => {
         l.name AS locality_name,
         COALESCE(sp.is_verified, false) AS is_verified,
         COALESCE(sp.is_featured, false) AS is_featured,
+        COALESCE(sp.views_count, 0) AS views_count,
+        COALESCE(sp.whatsapp_clicks, 0) AS whatsapp_clicks,
         sp.plan_id,
         p.name AS plan_name,
         sp.plan_expires_at,
