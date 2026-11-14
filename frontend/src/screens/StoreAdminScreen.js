@@ -12,6 +12,7 @@ import {
     TouchableOpacity,
     Alert,
     ActivityIndicator,
+    Linking,
 } from "react-native";
 
 import {
@@ -32,13 +33,17 @@ import {
     getStoreById,
     updateStoreBasicInfo,
     getStoreAdmins,
+    getStorePayments,
 } from "../services/storesService";
 
 const ACCENT_COLOR = "#7C3AED";
+// ⚠️ MISMO NÚMERO DE WHATSAPP DE VENTAS SKODI
+const SKODI_WHATSAPP_NUMBER = "573232235227";
 
 const SECTIONS = [
     { key: "info", label: "Información" },
     { key: "stats", label: "Estadísticas" },
+    { key: "billing", label: "Suscripción" },
     { key: "hours", label: "Horarios" },
     { key: "photos", label: "Fotos" },
     { key: "social", label: "Redes" },
@@ -59,6 +64,7 @@ export default function StoreAdminScreen({ route }) {
     const [saving, setSaving] = useState(false);
 
     const [store, setStore] = useState(null);
+    const [payments, setPayments] = useState([]);
 
     const [isOwner, setIsOwner] = useState(false);
     const [roleLoading, setRoleLoading] = useState(true);
@@ -75,7 +81,77 @@ export default function StoreAdminScreen({ route }) {
 
     useEffect(() => {
         loadStore();
+        loadPayments();
     }, []);
+
+    async function loadPayments() {
+        try {
+            const list = await getStorePayments(userToken, store_id);
+            setPayments(Array.isArray(list) ? list : []);
+        } catch (err) {
+            console.log("ERROR LOAD PAYMENTS:", err);
+        }
+    }
+
+    function getExpirationInfo() {
+        if (!store || Number(store.plan_id) <= 1 || !store.plan_expires_at) {
+            return null;
+        }
+        const expires = new Date(store.plan_expires_at);
+        const now = new Date();
+        const diffDays = Math.ceil((expires - now) / (1000 * 60 * 60 * 24));
+
+        return {
+            diffDays,
+            isExpired: diffDays <= 0,
+            isExpiringSoon: diffDays > 0 && diffDays <= 5,
+            formattedDate: expires.toLocaleDateString("es-CO", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+            }),
+        };
+    }
+
+    async function openRenewalWhatsApp(planName, priceLabel) {
+        const message =
+            `¡Hola equipo de SKODI! 👋\n\n` +
+            `Quiero renovar / cambiar el plan de mi establecimiento:\n` +
+            `• *Negocio:* ${store?.name}\n` +
+            `• *ID Registro:* #${store_id}\n` +
+            `• *Plan solicitado:* ${planName} (${priceLabel})\n\n` +
+            `Quedo atento para realizar el pago.`;
+
+        const url = `https://wa.me/${SKODI_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        try {
+            await Linking.openURL(url);
+        } catch (e) {
+            Alert.alert("WhatsApp", `Escríbenos al +${SKODI_WHATSAPP_NUMBER}`);
+        }
+    }
+
+    function handleRenewPress() {
+        Alert.alert(
+            `Suscripción · ${store?.name}`,
+            "Selecciona el plan que deseas activar por 30 días:",
+            [
+                {
+                    text: "SKODI Pro ($40.000/mes)",
+                    onPress: () =>
+                        openRenewalWhatsApp("SKODI Pro", "$40.000 / mes"),
+                },
+                {
+                    text: "★ Pro + Destacado ($65.000/mes)",
+                    onPress: () =>
+                        openRenewalWhatsApp(
+                            "SKODI Pro + Destacado",
+                            "$65.000 / mes"
+                        ),
+                },
+                { text: "Cancelar", style: "cancel" },
+            ]
+        );
+    }
 
     useEffect(() => {
         loadRole();
@@ -238,6 +314,38 @@ export default function StoreAdminScreen({ route }) {
                 </View>
 
             )}
+
+            {(() => {
+                const exp = getExpirationInfo();
+                if (!exp || (!exp.isExpired && !exp.isExpiringSoon)) return null;
+
+                return (
+                    <TouchableOpacity
+                        style={[
+                            styles.expirationAlert,
+                            exp.isExpired && styles.expirationAlertDanger,
+                        ]}
+                        activeOpacity={0.85}
+                        onPress={isOwner ? handleRenewPress : undefined}
+                    >
+                        <Text
+                            style={[
+                                styles.expirationAlertTitle,
+                                exp.isExpired && { color: "#EF4444" },
+                            ]}
+                        >
+                            {exp.isExpired
+                                ? "⚠️ Tu plan Pro ha vencido"
+                                : `⏳ Tu plan vence en ${exp.diffDays} día${exp.diffDays === 1 ? "" : "s"} (${exp.formattedDate})`}
+                        </Text>
+                        <Text style={styles.expirationAlertText}>
+                            {isOwner
+                                ? "Toca aquí para renovar ahora por WhatsApp y mantener tu visibilidad."
+                                : "Avisa al propietario para renovar la suscripción del negocio."}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })()}
 
             <View style={styles.tabsContainer}>
 
@@ -415,6 +523,102 @@ export default function StoreAdminScreen({ route }) {
                             Los negocios con video promocional y pin dorado en el mapa reciben hasta 3 veces más clics a WhatsApp.
                         </Text>
                     </View>
+                </ScrollView>
+            )}
+
+            {activeSection === "billing" && (
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.planBox}>
+                        <Text style={styles.planBoxLabel}>PLAN ACTUAL</Text>
+                        <Text style={styles.planBoxName}>
+                            {Number(store?.plan_id) === 3 ? "★ " : ""}
+                            {store?.plan_name || "Básico (Gratis)"}
+                        </Text>
+
+                        {(() => {
+                            const exp = getExpirationInfo();
+                            if (!exp) {
+                                return (
+                                    <Text style={styles.planBoxSub}>
+                                        Sin fecha de vencimiento · Funciones básicas activas
+                                    </Text>
+                                );
+                            }
+                            return (
+                                <Text
+                                    style={[
+                                        styles.planBoxSub,
+                                        exp.isExpired && { color: "#EF4444" },
+                                    ]}
+                                >
+                                    {exp.isExpired
+                                        ? `Venció el ${exp.formattedDate}`
+                                        : `Activo hasta el ${exp.formattedDate} (${exp.diffDays} días restantes)`}
+                                </Text>
+                            );
+                        })()}
+
+                        {isOwner && (
+                            <TouchableOpacity
+                                style={styles.renewBtn}
+                                activeOpacity={0.85}
+                                onPress={handleRenewPress}
+                            >
+                                <Text style={styles.renewBtnText}>
+                                    {Number(store?.plan_id) > 1
+                                        ? "Renovar o cambiar plan"
+                                        : "Subir a SKODI Pro"}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+
+                    <Text style={[styles.statsTitle, { marginTop: 22 }]}>
+                        Historial de pagos
+                    </Text>
+                    <Text style={styles.statsSubtitle}>
+                        Comprobantes registrados para este establecimiento.
+                    </Text>
+
+                    {payments.length === 0 ? (
+                        <View style={styles.emptyPaymentsBox}>
+                            <Text style={styles.emptyPaymentsText}>
+                                Aún no hay pagos registrados para este negocio.
+                            </Text>
+                        </View>
+                    ) : (
+                        payments.map((pay) => (
+                            <View key={String(pay.payment_id)} style={styles.paymentCard}>
+                                <View style={styles.paymentRowTop}>
+                                    <Text style={styles.paymentPlanName}>
+                                        {pay.plan_name}
+                                    </Text>
+                                    <Text style={styles.paymentAmount}>
+                                        ${Number(pay.amount).toLocaleString("es-CO")}
+                                    </Text>
+                                </View>
+
+                                <Text style={styles.paymentMeta}>
+                                    {new Date(pay.created_at).toLocaleDateString("es-CO", {
+                                        year: "numeric",
+                                        month: "short",
+                                        day: "numeric",
+                                    })}
+                                    {pay.transaction_ref ? ` · Ref: ${pay.transaction_ref}` : ""}
+                                </Text>
+
+                                <View style={styles.paymentStatusBadge}>
+                                    <Text style={styles.paymentStatusText}>
+                                        ✓ {pay.status === "approved" ? "Aprobado" : pay.status}
+                                    </Text>
+                                </View>
+                            </View>
+                        ))
+                    )}
                 </ScrollView>
             )}
 
@@ -693,6 +897,137 @@ const styles = StyleSheet.create({
         color: "#D4D4D8",
         fontSize: 13,
         lineHeight: 18,
+    },
+
+    expirationAlert: {
+        marginHorizontal: 16,
+        marginTop: 10,
+        padding: 12,
+        borderRadius: 12,
+        backgroundColor: "rgba(245,158,11,0.12)",
+        borderWidth: 1,
+        borderColor: "rgba(245,158,11,0.45)",
+    },
+
+    expirationAlertDanger: {
+        backgroundColor: "rgba(239,68,68,0.12)",
+        borderColor: "rgba(239,68,68,0.45)",
+    },
+
+    expirationAlertTitle: {
+        color: "#FBBF24",
+        fontSize: 13,
+        fontWeight: "700",
+    },
+
+    expirationAlertText: {
+        color: "#D4D4D8",
+        fontSize: 12,
+        marginTop: 3,
+    },
+
+    planBox: {
+        backgroundColor: "#171717",
+        borderRadius: 16,
+        padding: 18,
+        borderWidth: 1,
+        borderColor: "rgba(245,158,11,0.35)",
+    },
+
+    planBoxLabel: {
+        color: "#FBBF24",
+        fontSize: 11,
+        fontWeight: "800",
+        letterSpacing: 1,
+    },
+
+    planBoxName: {
+        color: "#FFFFFF",
+        fontSize: 22,
+        fontWeight: "800",
+        marginTop: 4,
+    },
+
+    planBoxSub: {
+        color: "#A1A1AA",
+        fontSize: 13,
+        marginTop: 6,
+    },
+
+    renewBtn: {
+        marginTop: 14,
+        backgroundColor: "#F59E0B",
+        paddingVertical: 12,
+        borderRadius: 12,
+        alignItems: "center",
+    },
+
+    renewBtnText: {
+        color: "#18181B",
+        fontSize: 14,
+        fontWeight: "800",
+    },
+
+    emptyPaymentsBox: {
+        backgroundColor: "#171717",
+        borderRadius: 14,
+        padding: 18,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.06)",
+    },
+
+    emptyPaymentsText: {
+        color: "#71717A",
+        fontSize: 13,
+        textAlign: "center",
+    },
+
+    paymentCard: {
+        backgroundColor: "#171717",
+        borderRadius: 14,
+        padding: 14,
+        marginBottom: 10,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.06)",
+    },
+
+    paymentRowTop: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+
+    paymentPlanName: {
+        color: "#FFFFFF",
+        fontSize: 15,
+        fontWeight: "700",
+    },
+
+    paymentAmount: {
+        color: "#22C55E",
+        fontSize: 15,
+        fontWeight: "800",
+    },
+
+    paymentMeta: {
+        color: "#A1A1AA",
+        fontSize: 12,
+        marginTop: 4,
+    },
+
+    paymentStatusBadge: {
+        alignSelf: "flex-start",
+        marginTop: 8,
+        backgroundColor: "rgba(34,197,94,0.12)",
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 6,
+    },
+
+    paymentStatusText: {
+        color: "#22C55E",
+        fontSize: 11,
+        fontWeight: "700",
     },
 
 });

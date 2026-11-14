@@ -681,6 +681,9 @@ sp.website,
 sp.price_level,
 sp.is_verified,
 sp.is_featured,
+COALESCE(sp.plan_id, 1) AS plan_id,
+COALESCE(p.name, 'Básico (Gratis)') AS plan_name,
+sp.plan_expires_at,
 COALESCE(sp.views_count, 0) AS views_count,
 COALESCE(sp.whatsapp_clicks, 0) AS whatsapp_clicks,
 (SELECT COUNT(*)::int FROM favorites f WHERE f.store_id = s.store_id) AS favorites_count,
@@ -741,6 +744,9 @@ FROM stores s
 
 LEFT JOIN store_profiles sp
 ON s.store_id = sp.store_id
+
+LEFT JOIN plans p
+ON sp.plan_id = p.plan_id
 
 
 
@@ -2168,6 +2174,29 @@ const incrementWhatsappClicks = async (store_id) => {
   return result.rows[0] || null;
 };
 
+const getStorePaymentsHistory = async (store_id) => {
+  const result = await pool.query(
+    `
+      SELECT
+        sp.payment_id,
+        sp.plan_id,
+        COALESCE(p.name, 'Plan SKODI') AS plan_name,
+        sp.amount,
+        sp.payment_method,
+        sp.transaction_ref,
+        sp.status,
+        sp.notes,
+        sp.created_at
+      FROM store_payments sp
+      LEFT JOIN plans p ON sp.plan_id = p.plan_id
+      WHERE sp.store_id = $1
+      ORDER BY sp.created_at DESC;
+    `,
+    [store_id]
+  );
+  return result.rows;
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -2195,4 +2224,5 @@ module.exports = {
   findDuplicateStore,
   incrementStoreViews,
   incrementWhatsappClicks,
+  getStorePaymentsHistory,
 };

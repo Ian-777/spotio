@@ -24,6 +24,7 @@ const {
   uploadStoreVideo,
   removeStoreVideo,
   registerWhatsappClick,
+  listStorePayments,
 } = require("../controllers/storesController");
 
 const receiveStoreVideo = require("../config/storeVideoUpload");
@@ -193,6 +194,13 @@ router.delete(
 router.post(
   "/:store_id/whatsapp-click",
   registerWhatsappClick
+);
+
+router.get(
+  "/:store_id/payments",
+  authMiddleware,
+  requireStoreRole(["owner", "manager"]),
+  listStorePayments
 );
 
 

@@ -248,7 +248,7 @@ const styles =
 
     shareButton: {
       position: "absolute",
-      top: 18,
+      top: 50,
       right: 18,
       width: 38,
       height: 38,

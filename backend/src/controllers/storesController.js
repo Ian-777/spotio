@@ -1448,6 +1448,17 @@ const registerWhatsappClick = async (req, res) => {
   }
 };
 
+const listStorePayments = async (req, res) => {
+  try {
+    const { store_id } = req.params;
+    const payments = await storesModel.getStorePaymentsHistory(Number(store_id));
+    res.json(payments);
+  } catch (error) {
+    console.error("Error listStorePayments:", error);
+    res.status(500).json({ message: "Error obteniendo historial de pagos" });
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1469,4 +1480,5 @@ module.exports = {
   uploadStoreVideo,
   removeStoreVideo,
   registerWhatsappClick,
+  listStorePayments,
 };
