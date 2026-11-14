@@ -9,10 +9,12 @@ const {
     verifyStore,
     listPlans,
     assignPlan,
+    getMetrics,
 } = require("../controllers/adminController");
 
 router.use(authMiddleware, requireAdmin);
 
+router.get("/metrics", getMetrics);
 router.get("/stores", listStores);
 router.put("/stores/:store_id/verify", verifyStore);
 

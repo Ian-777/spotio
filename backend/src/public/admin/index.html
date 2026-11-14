@@ -47,6 +47,18 @@
   .badge.n { background:rgba(245,158,11,.12); color:#f59e0b; }
   .badge.plan { background:rgba(124,58,237,.18); color:#c4b5fd; }
   .badge.gold { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.4); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:20px; }
+  .kpi-card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .kpi-label { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .kpi-value { font-size:24px; font-weight:800; margin:6px 0 2px; color:#fff; }
+  .kpi-value.money { color:var(--ok); }
+  .kpi-value.gold { color:#fbbf24; }
+  .kpi-sub { color:var(--muted); font-size:12px; }
+  .section-box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .section-box h3 { margin:0 0 12px; font-size:15px; }
+  .mini-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .mini-row:last-child { border-bottom:0; padding-bottom:0; }
+  .wa-link { display:inline-block; text-decoration:none; background:rgba(34,197,94,.15); border:1px solid rgba(34,197,94,.5); color:var(--ok); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; }
   .empty { color:var(--muted); text-align:center; margin-top:40px; }
   .hidden { display:none; }
 </style>
@@ -67,15 +79,19 @@
     <button class="ghost" id="logoutBtn">Salir</button>
   </header>
   <main>
+    <div id="kpiHeader" class="kpi-grid"></div>
+
     <div class="tabs">
       <button id="tabEvents" class="active">Eventos pendientes</button>
       <button id="tabStores">Establecimientos y Planes</button>
+      <button id="tabFinance">Finanzas y Vencimientos</button>
     </div>
     <div id="eventsView"></div>
     <div id="storesView" class="hidden">
       <input id="storeSearch" placeholder="Buscar establecimiento por nombre..." style="margin-bottom:16px">
       <div id="storesList"></div>
     </div>
+    <div id="financeView" class="hidden"></div>
   </main>
 </section>
 
@@ -170,7 +186,97 @@ async function login() {
 function showPanel() {
   $("loginView").classList.add("hidden");
   $("panelView").classList.remove("hidden");
+  loadDashboard();
   loadEvents();
+}
+
+async function loadDashboard() {
+  try {
+    const data = await api("/api/admin/metrics");
+    const rev = data.revenue || {};
+    const st = data.stores || {};
+    const paidCount = Number(st.pro_stores || 0) + Number(st.featured_stores || 0);
+
+    $("kpiHeader").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Ingresos este mes</div>
+        <div class="kpi-value money">${formatMoney(rev.monthly_revenue)}</div>
+        <div class="kpi-sub">${esc(rev.monthly_payments_count || 0)} pagos aprobados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ingresos totales</div>
+        <div class="kpi-value">${formatMoney(rev.total_revenue)}</div>
+        <div class="kpi-sub">Histórico acumulado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Negocios activos</div>
+        <div class="kpi-value gold">${paidCount} <span style="font-size:14px;color:var(--muted)">/ ${esc(st.total_stores || 0)}</span></div>
+        <div class="kpi-sub">${esc(st.pro_stores || 0)} Pro · ${esc(st.featured_stores || 0)} Destacados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tráfico plataforma</div>
+        <div class="kpi-value">${Number(st.total_views || 0).toLocaleString("es-CO")}</div>
+        <div class="kpi-sub">👁️ Vistas · 💬 ${Number(st.total_whatsapp_clicks || 0).toLocaleString("es-CO")} clics WA</div>
+      </div>
+    `;
+
+    renderFinanceDetails(data);
+  } catch (error) {
+    console.error("Error cargando KPIs:", error);
+  }
+}
+
+function renderFinanceDetails(data) {
+  const expiring = data.expiringSoon || [];
+  const payments = data.recentPayments || [];
+
+  const expiringHtml = expiring.length === 0
+    ? '<div class="meta">Ningún plan vence en los próximos 7 días.</div>'
+    : expiring.map((item) => {
+        const days = Number(item.days_left);
+        const statusLabel = days <= 0
+          ? '<span class="badge n" style="color:#ef4444">Vencido</span>'
+          : `<span class="badge n">Vence en ${days} día${days === 1 ? "" : "s"} (${formatDate(item.plan_expires_at)})</span>`;
+
+        const cleanPhone = String(item.whatsapp || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.startsWith("57") ? cleanPhone : (cleanPhone ? "57" + cleanPhone : "");
+        const waMsg = encodeURIComponent(
+          `¡Hola! Te escribimos de SKODI 👋. Te recordamos que el plan *${item.plan_name}* de *${item.name}* está próximo a vencer (${formatDate(item.plan_expires_at)}). ¿Deseas renovarlo por otros 30 días?`
+        );
+
+        return `
+          <div class="mini-row">
+            <div>
+              <div class="name" style="font-size:15px"><span class="store-id">#${esc(item.store_id)}</span>${esc(item.name)}</div>
+              <div class="meta">${esc(item.plan_name)} · ${statusLabel}</div>
+            </div>
+            ${waPhone ? `<a class="wa-link" href="https://wa.me/${esc(waPhone)}?text=${waMsg}" target="_blank">💬 Cobrar por WhatsApp</a>` : '<span class="meta">Sin WhatsApp</span>'}
+          </div>
+        `;
+      }).join("");
+
+  const paymentsHtml = payments.length === 0
+    ? '<div class="meta">Aún no hay pagos registrados.</div>'
+    : payments.map((p) => `
+        <div class="mini-row">
+          <div>
+            <div class="name" style="font-size:15px"><span class="store-id">#${esc(p.store_id)}</span>${esc(p.store_name)}</div>
+            <div class="meta">${esc(p.plan_name)} · ${formatDate(p.created_at)}${p.notes ? " · " + esc(p.notes) : ""}</div>
+          </div>
+          <div style="font-weight:800;color:var(--ok);font-size:15px">${formatMoney(p.amount)}</div>
+        </div>
+      `).join("");
+
+  $("financeView").innerHTML = `
+    <div class="section-box">
+      <h3>⏳ Planes próximos a vencer (7 días)</h3>
+      ${expiringHtml}
+    </div>
+    <div class="section-box">
+      <h3>💵 Últimos pagos aprobados</h3>
+      ${paymentsHtml}
+    </div>
+  `;
 }
 
 // ---------- EVENTOS ----------
@@ -361,6 +467,7 @@ $("storesList").addEventListener("click", async (event) => {
         }),
       });
       alert("✅ " + res.message);
+      loadDashboard();
       loadStores();
     } catch (error) {
       alert(error.message);
@@ -377,20 +484,29 @@ $("storeSearch").addEventListener("input", () => {
 
 // ---------- PESTAÑAS ----------
 
+function switchAdminTab(tab) {
+  $("tabEvents").classList.toggle("active", tab === "events");
+  $("tabStores").classList.toggle("active", tab === "stores");
+  $("tabFinance").classList.toggle("active", tab === "finance");
+
+  $("eventsView").classList.toggle("hidden", tab !== "events");
+  $("storesView").classList.toggle("hidden", tab !== "stores");
+  $("financeView").classList.toggle("hidden", tab !== "finance");
+}
+
 $("tabEvents").addEventListener("click", () => {
-  $("tabEvents").classList.add("active");
-  $("tabStores").classList.remove("active");
-  $("eventsView").classList.remove("hidden");
-  $("storesView").classList.add("hidden");
+  switchAdminTab("events");
   loadEvents();
 });
 
 $("tabStores").addEventListener("click", () => {
-  $("tabStores").classList.add("active");
-  $("tabEvents").classList.remove("active");
-  $("storesView").classList.remove("hidden");
-  $("eventsView").classList.add("hidden");
+  switchAdminTab("stores");
   loadStores();
+});
+
+$("tabFinance").addEventListener("click", () => {
+  switchAdminTab("finance");
+  loadDashboard();
 });
 
 // ---------- INICIO ----------

@@ -18,6 +18,7 @@ import {
 } from "@expo/vector-icons";
 
 import StoreDistance from "../store/StoreDistance";
+import API_URL from "../../config/api";
 
 export default function StoreCard({
   store,
@@ -68,14 +69,21 @@ export default function StoreCard({
       <View style={styles.card}>
         {/* IMAGEN */}
 
-        <Image
-          source={{
-            uri:
-              store.images?.[0]?.image_url ||
-              "https://via.placeholder.com/400x200",
-          }}
-          style={styles.image}
-        />
+        {(() => {
+          const rawUrl = store.images?.[0]?.image_url || store.cover_image;
+          const imageUri = rawUrl
+            ? rawUrl.startsWith("http")
+              ? rawUrl
+              : `${API_URL}${rawUrl}`
+            : "https://via.placeholder.com/400x200";
+
+          return (
+            <Image
+              source={{ uri: imageUri }}
+              style={styles.image}
+            />
+          );
+        })()}
 
         {/* HEADER */}
 

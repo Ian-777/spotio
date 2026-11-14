@@ -124,9 +124,80 @@ const activateStorePlan = async ({ store_id, plan_id, payment_method = "whatsapp
     }
 };
 
+const getDashboardMetrics = async () => {
+    const [revenueRes, storesStatsRes, expiringRes, recentPaymentsRes] = await Promise.all([
+        pool.query(`
+            SELECT
+                COALESCE(SUM(amount) FILTER (
+                    WHERE status = 'approved'
+                      AND date_trunc('month', created_at) = date_trunc('month', NOW())
+                ), 0) AS monthly_revenue,
+                COALESCE(SUM(amount) FILTER (WHERE status = 'approved'), 0) AS total_revenue,
+                COUNT(*) FILTER (
+                    WHERE status = 'approved'
+                      AND date_trunc('month', created_at) = date_trunc('month', NOW())
+                )::int AS monthly_payments_count
+            FROM store_payments;
+        `),
+        pool.query(`
+            SELECT
+                COUNT(*)::int AS total_stores,
+                COUNT(*) FILTER (WHERE COALESCE(sp.plan_id, 1) = 1)::int AS basic_stores,
+                COUNT(*) FILTER (WHERE sp.plan_id = 2)::int AS pro_stores,
+                COUNT(*) FILTER (WHERE sp.plan_id = 3)::int AS featured_stores,
+                COALESCE(SUM(sp.views_count), 0)::int AS total_views,
+                COALESCE(SUM(sp.whatsapp_clicks), 0)::int AS total_whatsapp_clicks
+            FROM stores s
+            LEFT JOIN store_profiles sp ON sp.store_id = s.store_id;
+        `),
+        pool.query(`
+            SELECT
+                s.store_id,
+                s.name,
+                sp.whatsapp,
+                sp.plan_id,
+                p.name AS plan_name,
+                sp.plan_expires_at,
+                CEIL(EXTRACT(EPOCH FROM (sp.plan_expires_at - NOW())) / 86400)::int AS days_left
+            FROM store_profiles sp
+            JOIN stores s ON s.store_id = sp.store_id
+            LEFT JOIN plans p ON p.plan_id = sp.plan_id
+            WHERE sp.plan_id > 1
+              AND sp.plan_expires_at IS NOT NULL
+              AND sp.plan_expires_at <= NOW() + INTERVAL '7 days'
+            ORDER BY sp.plan_expires_at ASC
+            LIMIT 15;
+        `),
+        pool.query(`
+            SELECT
+                pay.payment_id,
+                pay.store_id,
+                s.name AS store_name,
+                COALESCE(p.name, 'Plan SKODI') AS plan_name,
+                pay.amount,
+                pay.notes,
+                pay.created_at
+            FROM store_payments pay
+            JOIN stores s ON s.store_id = pay.store_id
+            LEFT JOIN plans p ON p.plan_id = pay.plan_id
+            WHERE pay.status = 'approved'
+            ORDER BY pay.created_at DESC
+            LIMIT 10;
+        `),
+    ]);
+
+    return {
+        revenue: revenueRes.rows[0],
+        stores: storesStatsRes.rows[0],
+        expiringSoon: expiringRes.rows,
+        recentPayments: recentPaymentsRes.rows,
+    };
+};
+
 module.exports = {
     searchStoresForAdmin,
     setStoreVerified,
     getPlans,
     activateStorePlan,
+    getDashboardMetrics,
 };

@@ -87,9 +87,22 @@ const assignPlan = async (req, res) => {
     }
 };
 
+const getMetrics = async (req, res) => {
+    try {
+        const metrics = await adminModel.getDashboardMetrics();
+        res.json(metrics);
+    } catch (error) {
+        console.error("Error admin getMetrics:", error);
+        res.status(500).json({
+            message: "Error al obtener métricas del dashboard.",
+        });
+    }
+};
+
 module.exports = {
     listStores,
     verifyStore,
     listPlans,
     assignPlan,
+    getMetrics,
 };

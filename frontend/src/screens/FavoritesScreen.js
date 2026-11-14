@@ -63,7 +63,8 @@ export default function FavoritesScreen() {
 
               const store =
                 await getStoreById(
-                  favorite.store_id
+                  favorite.store_id,
+                  true
                 );
 
               return {
@@ -183,6 +184,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#0D0D0D",
     padding: 20,
     marginTop: 50,
+    marginBottom: 40,
   },
 
   title: {
