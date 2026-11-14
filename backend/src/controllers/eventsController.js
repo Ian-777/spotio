@@ -5,6 +5,17 @@ const fs = require("fs");
 const path = require("path");
 
 
+const parseRecurrenceDays = (raw) => {
+  if (!raw) return [];
+  try {
+    const arr = Array.isArray(raw) ? raw : JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return [...new Set(arr.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  } catch {
+    return [];
+  }
+};
+
 const deleteFileIfExists = (imageUrl) => {
 
   if (!imageUrl) {
@@ -74,7 +85,15 @@ const createEvent = async (req, res) => {
       longitude,
       store_id,
       event_type_id,
+      recurrence_days,
     } = req.body;
+
+    const parsedRecurrenceDays = parseRecurrenceDays(recurrence_days);
+    const effectiveStartDate =
+      start_date ||
+      (parsedRecurrenceDays.length > 0
+        ? new Date().toISOString().slice(0, 10)
+        : null);
 
 
     // =========================
@@ -88,10 +107,10 @@ const createEvent = async (req, res) => {
       });
     }
 
-    if (!start_date) {
+    if (!effectiveStartDate) {
       return res.status(400).json({
         message:
-          "La fecha de inicio es obligatoria.",
+          "La fecha de inicio o los días de repetición son obligatorios.",
       });
     }
 
@@ -165,7 +184,7 @@ const createEvent = async (req, res) => {
         name: name.trim(),
         description,
         image_url,
-        start_date,
+        start_date: effectiveStartDate,
         start_time,
         end_date,
         end_time,
@@ -179,6 +198,7 @@ const createEvent = async (req, res) => {
         event_type_id: Number(event_type_id),
         created_by: req.user.user_id,
         status,
+        recurrence_days: parsedRecurrenceDays,
       });
 
 
@@ -1075,9 +1095,18 @@ const updateEventScheduleHandler = async (req, res) => {
       start_time,
       end_date,
       end_time,
+      recurrence_days,
     } = req.body;
 
-    if (!start_date) {
+    const parsedRecurrenceDays = parseRecurrenceDays(recurrence_days);
+    const effectiveStartDate =
+      start_date ||
+      existingEvent.start_date ||
+      (parsedRecurrenceDays.length > 0
+        ? new Date().toISOString().slice(0, 10)
+        : null);
+
+    if (!effectiveStartDate) {
       discardUploadedFile();
 
       return res.status(400).json({
@@ -1148,10 +1177,11 @@ const updateEventScheduleHandler = async (req, res) => {
       await eventsModel.updateEventSchedule(
         Number(event_id),
         {
-          start_date,
+          start_date: effectiveStartDate,
           start_time,
           end_date,
           end_time,
+          recurrence_days: parsedRecurrenceDays,
           image_url: newImageUrl,
           backToModeration,
         }

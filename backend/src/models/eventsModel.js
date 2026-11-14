@@ -20,14 +20,15 @@ const createEvent = async (data) => {
         longitude,
         store_id,
         event_type_id,
-                created_by,
+        created_by,
         status,
-        was_approved
+        was_approved,
+        recurrence_days
       )
 
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8,
-        $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
+        $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19
       )
 
       RETURNING *;
@@ -51,6 +52,7 @@ const createEvent = async (data) => {
       data.created_by,
       data.status,
       data.status === "approved",
+      Array.isArray(data.recurrence_days) ? data.recurrence_days : [],
     ]
   );
 
@@ -279,6 +281,7 @@ const getEventsByStore = async (store_id) => {
       e.start_time,
       e.end_date,
       e.end_time,
+      e.recurrence_days,
 
       e.address,
 
@@ -350,6 +353,7 @@ const getEventDetails = async (event_id) => {
       e.start_time,
       e.end_date,
       e.end_time,
+      e.recurrence_days,
 
       e.address,
 
@@ -714,6 +718,7 @@ const getArchivedEventsForUser = async (user_id) => {
       e.start_time,
       e.end_date,
       e.end_time,
+      e.recurrence_days,
 
       e.address,
       e.city_id,
@@ -769,11 +774,12 @@ const updateEventSchedule = async (event_id, data) => {
         start_time = $2,
         end_date = $3,
         end_time = $4,
-        image_url = COALESCE($5, image_url),
-        status = CASE WHEN $6::boolean THEN 'pending' ELSE status END,
-        was_approved = CASE WHEN $6::boolean THEN false ELSE was_approved END,
+        recurrence_days = $5,
+        image_url = COALESCE($6, image_url),
+        status = CASE WHEN $7::boolean THEN 'pending' ELSE status END,
+        was_approved = CASE WHEN $7::boolean THEN false ELSE was_approved END,
         updated_at = NOW()
-      WHERE event_id = $7
+      WHERE event_id = $8
       RETURNING *;
     `,
     [
@@ -781,6 +787,7 @@ const updateEventSchedule = async (event_id, data) => {
       data.start_time || null,
       data.end_date || null,
       data.end_time || null,
+      Array.isArray(data.recurrence_days) ? data.recurrence_days : [],
       data.image_url || null,
       data.backToModeration,
       event_id,
@@ -804,6 +811,7 @@ const getMyEventsByStatus = async (user_id, status) => {
       e.start_time,
       e.end_date,
       e.end_time,
+      e.recurrence_days,
 
       e.store_id,
       s.name AS store_name,

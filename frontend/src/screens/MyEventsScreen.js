@@ -29,6 +29,7 @@ import { getMyEvents } from "../services/eventsService";
 
 import {
   formatEventDate,
+  formatEventSchedule,
   formatEventTime,
 } from "../utils/eventFormat";
 
@@ -139,7 +140,7 @@ export default function MyEventsScreen({ navigation }) {
           </Text>
 
           <Text style={styles.infoText} numberOfLines={1}>
-            {formatEventDate(item.start_date)}
+            {formatEventSchedule(item)}
             {item.start_time
               ? ` · ${formatEventTime(item.start_time)}`
               : ""}

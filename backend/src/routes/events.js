@@ -49,6 +49,7 @@ router.get("/", async (req, res) => {
         e.start_time,
         e.end_date,
         e.end_time,
+        e.recurrence_days,
 
         e.address,
 

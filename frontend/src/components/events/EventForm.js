@@ -40,12 +40,33 @@ export default function EventForm({
   const [description, setDescription] = useState("");
   const [eventTypeId, setEventTypeId] = useState(null);
 
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurrenceDays, setRecurrenceDays] = useState([]);
+
   const [startDate, setStartDate] = useState(new Date());
   const [startTime, setStartTime] = useState("20:00");
 
   const [hasEndDate, setHasEndDate] = useState(false);
   const [endDate, setEndDate] = useState(new Date());
   const [endTime, setEndTime] = useState("23:00");
+
+  const WEEK_DAYS = [
+    { value: 1, label: "Lun" },
+    { value: 2, label: "Mar" },
+    { value: 3, label: "Mié" },
+    { value: 4, label: "Jue" },
+    { value: 5, label: "Vie" },
+    { value: 6, label: "Sáb" },
+    { value: 0, label: "Dom" },
+  ];
+
+  function toggleRecurrenceDay(dayValue) {
+    setRecurrenceDays((prev) =>
+      prev.includes(dayValue)
+        ? prev.filter((d) => d !== dayValue)
+        : [...prev, dayValue]
+    );
+  }
 
   const [address, setAddress] = useState("");
   const [latitude, setLatitude] = useState(null);
@@ -197,6 +218,14 @@ export default function EventForm({
       return;
     }
 
+    if (isRecurring && recurrenceDays.length === 0) {
+      Alert.alert(
+        "Días del evento",
+        "Selecciona al menos un día de la semana (ej. Viernes)."
+      );
+      return;
+    }
+
     try {
 
       setSaving(true);
@@ -208,8 +237,10 @@ export default function EventForm({
           description,
           start_date: formatDate(startDate),
           start_time: startTime,
-          end_date: hasEndDate ? formatDate(endDate) : null,
-          end_time: hasEndDate ? endTime : null,
+          end_date: !isRecurring && hasEndDate ? formatDate(endDate) : null,
+          end_time:
+            isRecurring || hasEndDate ? endTime : null,
+          recurrence_days: isRecurring ? recurrenceDays : [],
           address,
           latitude,
           longitude,
@@ -281,76 +312,145 @@ export default function EventForm({
       />
 
       {/* =========================
-          FECHA Y HORA DE INICIO
+          FRECUENCIA DEL EVENTO
       ========================= */}
 
-      <Text style={styles.label}>Inicio</Text>
+      <Text style={styles.label}>¿Cuándo ocurre?</Text>
 
-      <View style={styles.row}>
-
+      <View style={styles.modeRow}>
         <TouchableOpacity
-          style={styles.dateButton}
-          onPress={() => setPicker("start_date")}
+          style={[
+            styles.modeButton,
+            !isRecurring && styles.modeButtonActive,
+          ]}
+          onPress={() => setIsRecurring(false)}
         >
-
-          <Text style={styles.dateLabel}>Fecha</Text>
-          <Text style={styles.dateText}>{formatDate(startDate)}</Text>
-
+          <Text
+            style={[
+              styles.modeButtonText,
+              !isRecurring && styles.modeButtonTextActive,
+            ]}
+          >
+            Fecha específica
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.dateButton}
-          onPress={() => setPicker("start_time")}
+          style={[
+            styles.modeButton,
+            isRecurring && styles.modeButtonActive,
+          ]}
+          onPress={() => setIsRecurring(true)}
         >
-
-          <Text style={styles.dateLabel}>Hora</Text>
-          <Text style={styles.dateText}>{startTime}</Text>
-
+          <Text
+            style={[
+              styles.modeButtonText,
+              isRecurring && styles.modeButtonTextActive,
+            ]}
+          >
+            Se repite (ej. viernes)
+          </Text>
         </TouchableOpacity>
-
       </View>
 
-      {/* =========================
-          FECHA Y HORA DE FIN (OPCIONAL)
-      ========================= */}
+      {isRecurring ? (
+        <>
+          <Text style={styles.helperText}>
+            Selecciona los días de la semana en que se realiza:
+          </Text>
 
-      <TouchableOpacity
-        style={styles.toggleRow}
-        onPress={() => setHasEndDate(!hasEndDate)}
-      >
+          <View style={styles.daysRow}>
+            {WEEK_DAYS.map((day) => {
+              const active = recurrenceDays.includes(day.value);
+              return (
+                <TouchableOpacity
+                  key={day.value}
+                  style={[
+                    styles.dayChip,
+                    active && styles.dayChipActive,
+                  ]}
+                  onPress={() => toggleRecurrenceDay(day.value)}
+                >
+                  <Text
+                    style={[
+                      styles.dayChipText,
+                      active && styles.dayChipTextActive,
+                    ]}
+                  >
+                    {day.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-        <Text style={styles.toggleText}>
-          {hasEndDate ? "✅ Tiene fecha de fin" : "➕ Agregar fecha de fin"}
-        </Text>
+          <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.dateButton}
+              onPress={() => setPicker("start_time")}
+            >
+              <Text style={styles.dateLabel}>Hora de inicio</Text>
+              <Text style={styles.dateText}>{startTime}</Text>
+            </TouchableOpacity>
 
-      </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.dateButton}
+              onPress={() => setPicker("end_time")}
+            >
+              <Text style={styles.dateLabel}>Hora de fin</Text>
+              <Text style={styles.dateText}>{endTime}</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.dateButton}
+              onPress={() => setPicker("start_date")}
+            >
+              <Text style={styles.dateLabel}>Fecha</Text>
+              <Text style={styles.dateText}>{formatDate(startDate)}</Text>
+            </TouchableOpacity>
 
-      {hasEndDate && (
-
-        <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.dateButton}
+              onPress={() => setPicker("start_time")}
+            >
+              <Text style={styles.dateLabel}>Hora</Text>
+              <Text style={styles.dateText}>{startTime}</Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
-            style={styles.dateButton}
-            onPress={() => setPicker("end_date")}
+            style={styles.toggleRow}
+            onPress={() => setHasEndDate(!hasEndDate)}
           >
-
-            <Text style={styles.dateLabel}>Fecha</Text>
-            <Text style={styles.dateText}>{formatDate(endDate)}</Text>
-
+            <Text style={styles.toggleText}>
+              {hasEndDate ? "✅ Tiene fecha de fin" : "➕ Agregar fecha de fin"}
+            </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.dateButton}
-            onPress={() => setPicker("end_time")}
-          >
+          {hasEndDate && (
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setPicker("end_date")}
+              >
+                <Text style={styles.dateLabel}>Fecha</Text>
+                <Text style={styles.dateText}>{formatDate(endDate)}</Text>
+              </TouchableOpacity>
 
-            <Text style={styles.dateLabel}>Hora</Text>
-            <Text style={styles.dateText}>{endTime}</Text>
-
-          </TouchableOpacity>
-
-        </View>
-
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setPicker("end_time")}
+              >
+                <Text style={styles.dateLabel}>Hora</Text>
+                <Text style={styles.dateText}>{endTime}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </>
       )}
 
       {picker && (
@@ -485,6 +585,77 @@ const styles = StyleSheet.create({
     color: "#8B5CF6",
     fontSize: 14,
     fontWeight: "600",
+  },
+
+  modeRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 14,
+  },
+
+  modeButton: {
+    flex: 1,
+    backgroundColor: "#181818",
+    borderRadius: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#333333",
+  },
+
+  modeButtonActive: {
+    backgroundColor: "rgba(124, 58, 237, 0.2)",
+    borderColor: "#7C3AED",
+  },
+
+  modeButtonText: {
+    color: "#A1A1AA",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  modeButtonTextActive: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+
+  helperText: {
+    color: "#A1A1AA",
+    fontSize: 12,
+    marginBottom: 10,
+  },
+
+  daysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 6,
+    marginBottom: 16,
+  },
+
+  dayChip: {
+    flex: 1,
+    backgroundColor: "#181818",
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#333333",
+  },
+
+  dayChipActive: {
+    backgroundColor: "#7C3AED",
+    borderColor: "#7C3AED",
+  },
+
+  dayChipText: {
+    color: "#A1A1AA",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+
+  dayChipTextActive: {
+    color: "#FFFFFF",
   },
 
   imageContainer: {

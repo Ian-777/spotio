@@ -45,6 +45,13 @@ export async function createEvent(
     formData.append("store_id", String(eventData.store_id));
   }
 
+  if (Array.isArray(eventData.recurrence_days)) {
+    formData.append(
+      "recurrence_days",
+      JSON.stringify(eventData.recurrence_days)
+    );
+  }
+
   if (imageUri) {
     formData.append("image", {
       uri: imageUri,
@@ -321,6 +328,10 @@ export async function updateEventSchedule(
   formData.append("start_time", dates.start_time || "");
   formData.append("end_date", dates.end_date || "");
   formData.append("end_time", dates.end_time || "");
+  formData.append(
+    "recurrence_days",
+    JSON.stringify(Array.isArray(dates.recurrence_days) ? dates.recurrence_days : [])
+  );
 
   if (imageUri) {
     formData.append("image", {

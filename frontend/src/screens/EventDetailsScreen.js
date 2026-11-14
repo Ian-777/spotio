@@ -33,6 +33,7 @@ import {
 
 import {
     formatEventDate,
+    formatEventSchedule,
     formatEventTime,
 } from "../utils/eventFormat";
 
@@ -217,7 +218,7 @@ export default function EventDetailsScreen({ route, navigation }) {
     async function handleShareEvent() {
         try {
             const deepLink = `skodi://event/${event.event_id}`;
-            const dateText = formatEventDate(event.start_date);
+            const dateText = formatEventSchedule(event);
             const whereText = [event.address, event.locality_name]
                 .filter(Boolean)
                 .join(", ");
@@ -347,11 +348,8 @@ export default function EventDetailsScreen({ route, navigation }) {
                         />
 
                         <Text style={styles.infoText}>
-                            {formatEventDate(event.start_date)}
-                            {event.end_date && event.end_date !== event.start_date
-                                ? ` — ${formatEventDate(event.end_date)}`
-                                : ""}
-                        </Text>
+                        {formatEventSchedule(event)}
+                    </Text>
 
                     </View>
 
