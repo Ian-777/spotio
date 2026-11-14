@@ -12,6 +12,7 @@ import {
   Image,
   Animated,
   ScrollView,
+  Pressable,
 } from "react-native";
 
 import MapView, {
@@ -152,9 +153,10 @@ export default function HomeMap({
 
         toolbarEnabled={false}
 
-        onPress={() =>
-          setSelectedStore(null)
-        }
+        onPress={() => {
+          setSelectedStore(null);
+          setShowCategoryPanel(false);
+        }}
 
       >
 
@@ -499,8 +501,13 @@ export default function HomeMap({
       ========================= */}
 
       {showCategoryPanel && (
+        <>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setShowCategoryPanel(false)}
+          />
 
-        <View style={styles.categoryPanel}>
+          <View style={styles.categoryPanel}>
 
           <ScrollView
             showsVerticalScrollIndicator={true}
@@ -549,8 +556,7 @@ export default function HomeMap({
           </ScrollView>
 
         </View>
-
-
+        </>
       )}
 
 
@@ -769,6 +775,11 @@ const styles = StyleSheet.create({
 
   },
 
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 15,
+  },
+
   categoryPanel: {
     position: "absolute",
     right: 18,
@@ -781,7 +792,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(124,58,237,0.35)",
     paddingVertical: 4,
     overflow: "hidden",
-    elevation: 10,
+    zIndex: 20,
+    elevation: 12,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
