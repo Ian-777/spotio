@@ -472,6 +472,7 @@ const styles =
       flex: 1,
       backgroundColor:
         "#0D0D0D",
+      marginBottom: 40,  
     },
 
 
