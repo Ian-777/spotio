@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Image,
   Animated,
+  ScrollView,
 } from "react-native";
 
 import MapView, {
@@ -501,47 +502,54 @@ export default function HomeMap({
 
         <View style={styles.categoryPanel}>
 
-          {CATEGORY_LIST.map((category) => {
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            nestedScrollEnabled={true}
+          >
+            {CATEGORY_LIST.map((category) => {
 
-            const isSelected =
-              selectedCategory === category.name;
+              const isSelected =
+                selectedCategory === category.name;
 
-            return (
+              return (
 
-              <TouchableOpacity
-                key={category.name}
-                style={[
-                  styles.categoryOption,
-                  isSelected && styles.categoryOptionSelected,
-                ]}
-                activeOpacity={0.8}
-                onPress={() =>
-                  handleCategorySelect(category.name)
-                }
-              >
-
-                <Ionicons
-                  name={category.icon}
-                  size={18}
-                  color={isSelected ? "#FFFFFF" : "#7C3AED"}
-                />
-
-                <Text
+                <TouchableOpacity
+                  key={category.name}
                   style={[
-                    styles.categoryOptionText,
-                    isSelected && styles.categoryOptionTextSelected,
+                    styles.categoryOption,
+                    isSelected && styles.categoryOptionSelected,
                   ]}
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    handleCategorySelect(category.name)
+                  }
                 >
-                  {category.name}
-                </Text>
 
-              </TouchableOpacity>
+                  <Ionicons
+                    name={category.icon}
+                    size={15}
+                    color={isSelected ? "#FFFFFF" : "#7C3AED"}
+                  />
 
-            );
+                  <Text
+                    style={[
+                      styles.categoryOptionText,
+                      isSelected && styles.categoryOptionTextSelected,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {category.name}
+                  </Text>
 
-          })}
+                </TouchableOpacity>
+
+              );
+
+            })}
+          </ScrollView>
 
         </View>
+
 
       )}
 
@@ -762,70 +770,44 @@ const styles = StyleSheet.create({
   },
 
   categoryPanel: {
-
     position: "absolute",
-
     right: 18,
-
     bottom: 137,
-
-    backgroundColor:
-      "rgba(15,15,20,0.97)",
-
-    borderRadius: 16,
-
+    maxHeight: 205,
+    width: 155,
+    backgroundColor: "rgba(15,15,20,0.97)",
+    borderRadius: 14,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(124,58,237,0.35)",
-
-    paddingVertical: 8,
-
-    minWidth: 190,
-
+    borderColor: "rgba(124,58,237,0.35)",
+    paddingVertical: 4,
+    overflow: "hidden",
     elevation: 10,
-
     shadowColor: "#000",
-
     shadowOffset: {
       width: 0,
       height: 5,
     },
-
     shadowOpacity: 0.4,
-
     shadowRadius: 10,
-
   },
 
   categoryOption: {
-
     flexDirection: "row",
-
     alignItems: "center",
-
-    gap: 10,
-
-    paddingHorizontal: 14,
-
-    paddingVertical: 11,
-
+    gap: 8,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
   },
 
   categoryOptionSelected: {
-
     backgroundColor: "rgba(124,58,237,0.25)",
-
   },
 
   categoryOptionText: {
-
     color: "#FFFFFF",
-
-    fontSize: 14,
-
+    fontSize: 12,
     fontWeight: "600",
-
+    flexShrink: 1,
   },
 
   categoryOptionTextSelected: {
