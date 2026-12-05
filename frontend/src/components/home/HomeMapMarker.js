@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   View,
   StyleSheet,
+  Animated,
 } from "react-native";
 import {
   Marker,
@@ -9,6 +10,7 @@ import {
 import {
   Ionicons,
 } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   getCategoryIcon,
 } from "../../constants/categoryIcons";
@@ -17,6 +19,7 @@ export default function HomeMapMarker({
   store,
   onPress,
 }) {
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
   const latitude = Number(store.latitude);
   const longitude = Number(store.longitude);
 
@@ -35,6 +38,34 @@ export default function HomeMapMarker({
   const isGoldPlan =
     Number(store.plan_id) === 3 || store.is_featured === true;
 
+  useEffect(() => {
+    if (!isGoldPlan) return;
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(2200),
+        Animated.timing(shimmerAnim, {
+          toValue: 1,
+          duration: 950,
+          useNativeDriver: true,
+        }),
+        Animated.timing(shimmerAnim, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    loop.start();
+    return () => loop.stop();
+  }, [isGoldPlan, shimmerAnim]);
+
+  const shimmerTranslateX = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-44, 44],
+  });
+
   return (
     <Marker
       coordinate={{
@@ -42,21 +73,69 @@ export default function HomeMapMarker({
         longitude,
       }}
       zIndex={isGoldPlan ? 10 : 1}
+      tracksViewChanges={true}
       onPress={() => onPress(store)}
     >
       <View style={styles.marker}>
-        <View
-          style={[
-            styles.markerBadge,
-            isGoldPlan && styles.goldMarkerBadge,
-          ]}
-        >
-          <Ionicons
-            name={getCategoryIcon(store.category_name)}
-            size={isGoldPlan ? 22 : 20}
-            color={isGoldPlan ? "#18181B" : "#FFFFFF"}
-          />
-        </View>
+        {isGoldPlan ? (
+          <LinearGradient
+            colors={[
+              "#FFF6CC",
+              "#F7D060",
+              "#C68B17",
+              "#FFE885",
+              "#9A650A",
+            ]}
+            locations={[0, 0.25, 0.55, 0.8, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.goldOuterRim}
+          >
+            <View style={styles.goldInnerCore}>
+              <Ionicons
+                name={getCategoryIcon(store.category_name)}
+                size={20}
+                color="#FDE68A"
+              />
+
+              {/* Destello diagonal tipo moneda de oro */}
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.shimmerContainer,
+                  {
+                    transform: [
+                      { translateX: shimmerTranslateX },
+                      { rotate: "25deg" },
+                    ],
+                  },
+                ]}
+              >
+                <LinearGradient
+                  colors={[
+                    "rgba(255,255,255,0)",
+                    "rgba(255,248,214,0.65)",
+                    "rgba(255,255,255,0)",
+                  ]}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={styles.shimmerBeam}
+                />
+              </Animated.View>
+            </View>
+
+            {/* Punto de brillo especular en el bisel */}
+            <View style={styles.specularSpark} />
+          </LinearGradient>
+        ) : (
+          <View style={styles.markerBadge}>
+            <Ionicons
+              name={getCategoryIcon(store.category_name)}
+              size={20}
+              color="#FFFFFF"
+            />
+          </View>
+        )}
 
         <View
           style={[
@@ -92,17 +171,50 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
   },
-  goldMarkerBadge: {
-    width: 33,
-    height: 33,
-    borderRadius: 21,
-    backgroundColor: "#dc9720",
-    borderWidth: 2.5,
-    borderColor: "#FEF08A",
-    elevation: 10,
-    shadowColor: "#F59E0B",
-    shadowOpacity: 0.65,
-    shadowRadius: 6,
+  goldOuterRim: {
+    width: 32,
+    height: 32,
+    borderRadius: 19,
+    padding: 3.5,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 12,
+    shadowColor: "#FBBF24",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.7,
+    shadowRadius: 7,
+  },
+  goldInnerCore: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 16,
+    backgroundColor: "#121216",
+    borderWidth: 1,
+    borderColor: "rgba(255, 232, 133, 0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  shimmerContainer: {
+    position: "absolute",
+    top: -12,
+    bottom: -12,
+    width: 14,
+  },
+  shimmerBeam: {
+    flex: 1,
+  },
+  specularSpark: {
+    position: "absolute",
+    top: 3,
+    left: 7,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#FFFBEB",
   },
   markerTail: {
     width: 0,
@@ -119,6 +231,6 @@ const styles = StyleSheet.create({
     borderLeftWidth: 7,
     borderRightWidth: 7,
     borderTopWidth: 9,
-    borderTopColor: "#F59E0B",
+    borderTopColor: "#B47B12",
   },
 });

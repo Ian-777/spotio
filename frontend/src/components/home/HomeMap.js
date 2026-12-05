@@ -162,57 +162,6 @@ export default function HomeMap({
 
 
         {/* =========================
-            MI UBICACIÓN — SKODI
-        ========================= */}
-        <Marker
-          coordinate={{
-            latitude: Number(location.latitude),
-            longitude: Number(location.longitude),
-          }}
-          anchor={{
-            x: 0.5,
-            y: 0.5,
-          }}
-          tracksViewChanges={true}
-        >
-          <View style={styles.myLocationMarker}>
-
-            <Animated.View
-              style={[
-                styles.myLocationPulse,
-                {
-                  opacity: pulseAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.45, 0],
-                  }),
-
-                  transform: [
-                    {
-                      scale: pulseAnim.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [1, 1.8],
-                      }),
-                    },
-                  ],
-                },
-              ]}
-            />
-
-            <View style={styles.myLocationIcon}>
-
-              <Image
-                source={require(
-                  "../../../assets/spotio-map-marker.png"
-                )}
-                style={styles.myLocationImage}
-              />
-
-            </View>
-
-          </View>
-        </Marker>
-
-        {/* =========================
             MARCADORES
         ========================= */}
 
@@ -295,6 +244,58 @@ export default function HomeMap({
           );
 
         })}
+
+        {/* =========================
+            MI UBICACIÓN — SKODI
+        ========================= */}
+        <Marker
+          coordinate={{
+            latitude: Number(location.latitude),
+            longitude: Number(location.longitude),
+          }}
+          anchor={{
+            x: 0.5,
+            y: 0.5,
+          }}
+          zIndex={999}
+          tracksViewChanges={true}
+        >
+          <View style={styles.myLocationMarker}>
+
+            <Animated.View
+              style={[
+                styles.myLocationPulse,
+                {
+                  opacity: pulseAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.45, 0],
+                  }),
+
+                  transform: [
+                    {
+                      scale: pulseAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 1.8],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            />
+
+            <View style={styles.myLocationIcon}>
+
+              <Image
+                source={require(
+                  "../../../assets/spotio-map-marker.png"
+                )}
+                style={styles.myLocationImage}
+              />
+
+            </View>
+
+          </View>
+        </Marker>
 
       </MapView>
 
@@ -847,13 +848,15 @@ const styles = StyleSheet.create({
     height: 33,
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 999,
+    elevation: 20,
   },
 
   myLocationPulse: {
     position: "absolute",
-    width: 27,
-    height: 27,
-    borderRadius: 30,
+    width: 33,
+    height: 33,
+    borderRadius: 100,
     backgroundColor: "#7C3AED",
   },
 
