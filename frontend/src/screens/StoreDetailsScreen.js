@@ -17,8 +17,8 @@ import { getStoreById } from "../services/storesService";
 
 import StoreHeader from "../components/store/StoreHeader";
 import RatingSection from "../components/store/RatingSection";
+import StoreQuickStatus from "../components/store/StoreQuickStatus";
 import StoreInfo from "../components/store/StoreInfo";
-import StoreDistance from "../components/store/StoreDistance";
 import StoreMap from "../components/store/StoreMap";
 import ReviewSection from "../components/store/ReviewSection";
 import StoreContact from "../components/store/StoreContact";
@@ -89,6 +89,10 @@ export default function StoreDetailsScreen({
           user={user}
         />
 
+        <StoreQuickStatus
+          store={store}
+        />
+
         <StoreInfo
           store={store}
         />
@@ -102,10 +106,6 @@ export default function StoreDetailsScreen({
         />
 
         <StoreContact
-          store={store}
-        />
-
-        <StoreDistance
           store={store}
         />
 

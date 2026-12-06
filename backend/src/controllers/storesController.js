@@ -284,6 +284,7 @@ const createStore = async (req, res) => {
     const {
       name,
       address,
+      address_complement,
       city_id,
       locality_id,
       neighborhood_id,
@@ -443,6 +444,9 @@ const createStore = async (req, res) => {
 
         address,
 
+        address_complement:
+          address_complement?.trim() || null,
+
         city_id:
           Number(city_id),
 
@@ -589,6 +593,7 @@ const updateStore = async (req, res) => {
     const {
       name,
       address,
+      address_complement,
       description,
       phone,
       whatsapp,
@@ -661,6 +666,8 @@ const updateStore = async (req, res) => {
       {
         name: name.trim(),
         address,
+        address_complement:
+          address_complement?.trim() || null,
         description,
         phone,
         whatsapp,

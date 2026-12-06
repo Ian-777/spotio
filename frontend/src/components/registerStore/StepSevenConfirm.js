@@ -223,6 +223,10 @@ export default function StepSevenConfirm() {
 
             formData.append("name", storeData.name.trim());
             formData.append("address", storeData.address || "");
+            formData.append(
+                "address_complement",
+                storeData.address_complement?.trim() || ""
+            );
             formData.append("city_id", String(storeData.city_id));
             formData.append("locality_id", String(storeData.locality_id));
             formData.append(
@@ -547,6 +551,13 @@ export default function StepSevenConfirm() {
 
                 <Text style={styles.label}>Dirección</Text>
                 <Text style={styles.value}>{storeData.address || "Sin dirección"}</Text>
+
+                {storeData.address_complement ? (
+                    <>
+                        <Text style={styles.label}>Complemento / Referencia</Text>
+                        <Text style={styles.value}>{storeData.address_complement}</Text>
+                    </>
+                ) : null}
 
                 <Text style={styles.label}>Ubicación en el mapa</Text>
                 <Text style={styles.coordinates}>

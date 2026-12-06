@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 
 import {
   View,
   Text,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 
 import {
+  Ionicons,
   MaterialIcons,
 } from "@expo/vector-icons";
 
@@ -20,163 +22,250 @@ const DAYS = [
   "Domingo",
 ];
 
+function getTodayDayOfWeek() {
+  const jsDay = new Date().getDay(); // 0 = Domingo, 1 = Lunes ... 6 = Sábado
+  return jsDay === 0 ? 7 : jsDay;
+}
+
 export default function StoreHours({
   store,
 }) {
+  const [expanded, setExpanded] = useState(false);
 
   if (!store?.hours?.length) {
     return null;
   }
 
+  const todayNumber = getTodayDayOfWeek();
+  const todayHour = store.hours.find(
+    (h) => Number(h.day_of_week) === todayNumber
+  );
+
+  const formatRange = (hour) => {
+    if (!hour || hour.is_closed) return "Cerrado";
+    return `${hour.open_time.slice(0, 5)} - ${hour.close_time.slice(0, 5)}`;
+  };
+
   return (
     <View style={styles.container}>
-
       <Text style={styles.sectionTitle}>
         Horarios
       </Text>
 
-      {
-        store.status && (
+      <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.headerRow}
+          activeOpacity={0.8}
+          onPress={() => setExpanded((prev) => !prev)}
+        >
+          <View style={styles.headerLeft}>
+            <View
+              style={[
+                styles.iconCircle,
+                {
+                  backgroundColor: store.status?.is_open
+                    ? "rgba(34,197,94,0.14)"
+                    : "rgba(245,158,11,0.14)",
+                },
+              ]}
+            >
+              <MaterialIcons
+                name="schedule"
+                size={20}
+                color={
+                  store.status?.is_open ? "#22C55E" : "#F59E0B"
+                }
+              />
+            </View>
 
-          <View style={styles.statusCard}>
-
-            <MaterialIcons
-              name={
-                store.status.is_open
-                  ? "check-circle"
-                  : "schedule"
-              }
-              size={22}
-              color={
-                store.status.is_open
-                  ? "#22C55E"
-                  : "#F59E0B"
-              }
-            />
-
-            <View style={{ marginLeft: 12 }}>
-
+            <View style={{ flex: 1 }}>
               <Text
                 style={[
                   styles.statusLabel,
                   {
-                    color:
-                      store.status.is_open
+                    color: store.status
+                      ? store.status.is_open
                         ? "#22C55E"
-                        : "#F59E0B",
+                        : "#F59E0B"
+                      : "#FFFFFF",
                   },
                 ]}
               >
-                {store.status.label}
+                {store.status
+                  ? store.status.label
+                  : `Hoy (${DAYS[todayNumber - 1]})`}
               </Text>
 
-              {
-                store.status.closes_in && (
-
-                  <Text style={styles.statusText}>
-                    Cierra en {store.status.closes_in}
-                  </Text>
-
-                )
-              }
-
-              {
-                store.status.opens_in && (
-
-                  <Text style={styles.statusText}>
-                    Abre en {store.status.opens_in}
-                  </Text>
-
-                )
-              }
-
+              <Text style={styles.todaySummary}>
+                Hoy · {formatRange(todayHour)}
+              </Text>
             </View>
-
           </View>
 
-        )
-      }
-
-      {
-        store.hours.map((hour) => (
-
-          <View
-            key={hour.day_of_week}
-            style={styles.row}
-          >
-
-            <Text style={styles.day}>
-              {DAYS[hour.day_of_week - 1]}
+          <View style={styles.toggleBadge}>
+            <Text style={styles.toggleText}>
+              {expanded ? "Ocultar" : "Semana"}
             </Text>
-
-            <Text style={styles.time}>
-
-              {
-                hour.is_closed
-                  ? "Cerrado"
-                  : `${hour.open_time.slice(0,5)} - ${hour.close_time.slice(0,5)}`
-              }
-
-            </Text>
-
+            <Ionicons
+              name={expanded ? "chevron-up" : "chevron-down"}
+              size={15}
+              color="#A78BFA"
+            />
           </View>
+        </TouchableOpacity>
 
-        ))
-      }
+        {expanded && (
+          <View style={styles.weekList}>
+            {store.hours.map((hour) => {
+              const isToday = Number(hour.day_of_week) === todayNumber;
 
+              return (
+                <View
+                  key={hour.day_of_week}
+                  style={[
+                    styles.row,
+                    isToday && styles.rowToday,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.day,
+                      isToday && styles.dayToday,
+                    ]}
+                  >
+                    {DAYS[hour.day_of_week - 1]}
+                    {isToday ? " (Hoy)" : ""}
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.time,
+                      hour.is_closed && styles.timeClosed,
+                      isToday && !hour.is_closed && styles.timeToday,
+                    ]}
+                  >
+                    {formatRange(hour)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
-    marginBottom: 25,
+    marginBottom: 24,
   },
 
   sectionTitle: {
     color: "#FFFFFF",
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: "700",
-    marginBottom: 18,
+    marginBottom: 14,
   },
 
-  statusCard: {
-    backgroundColor: "#1A1A1A",
-    borderRadius: 16,
-    padding: 18,
+  card: {
+    backgroundColor: "#161618",
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
+  },
+
+  headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    justifyContent: "space-between",
+  },
+
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 10,
+  },
+
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
   },
 
   statusLabel: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: "700",
   },
 
-  statusText: {
-    color: "#CFCFCF",
-    marginTop: 4,
-    fontSize: 14,
+  todaySummary: {
+    color: "#A1A1AA",
+    fontSize: 13,
+    marginTop: 2,
+  },
+
+  toggleBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(124,58,237,0.14)",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    gap: 4,
+  },
+
+  toggleText: {
+    color: "#C4B5FD",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+
+  weekList: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.07)",
+    gap: 4,
   },
 
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#222",
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+  },
+
+  rowToday: {
+    backgroundColor: "rgba(124,58,237,0.12)",
   },
 
   day: {
+    color: "#D4D4D8",
+    fontSize: 14,
+  },
+
+  dayToday: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontWeight: "700",
   },
 
   time: {
-    color: "#CFCFCF",
-    fontSize: 15,
+    color: "#A1A1AA",
+    fontSize: 14,
   },
 
+  timeToday: {
+    color: "#C4B5FD",
+    fontWeight: "700",
+  },
+
+  timeClosed: {
+    color: "#71717A",
+  },
 });

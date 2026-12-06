@@ -393,10 +393,11 @@ const searchStores = async ({
 
 
         /*
-          DIRECCIÓN
+          DIRECCIÓN Y COMPLEMENTO / REFERENCIA
         */
 
         OR s.address ILIKE ${searchParam}
+        OR s.address_complement ILIKE ${searchParam}
 
 
         /*
@@ -1155,6 +1156,7 @@ const createStore = async (data) => {
         INSERT INTO stores (
           name,
           address,
+          address_complement,
           city_id,
           locality_id,
           neighborhood_id,
@@ -1171,7 +1173,8 @@ const createStore = async (data) => {
           $5,
           $6,
           $7,
-          $8
+          $8,
+          $9
         )
 
         RETURNING
@@ -1182,6 +1185,7 @@ const createStore = async (data) => {
       [
         data.name,
         data.address || null,
+        data.address_complement || null,
         data.city_id,
         data.locality_id,
         data.neighborhood_id || null,
@@ -1604,12 +1608,14 @@ const updateStoreBasicInfo = async (store_id, data) => {
         UPDATE stores
         SET
           name = $1,
-          address = $2
-        WHERE store_id = $3;
+          address = $2,
+          address_complement = $3
+        WHERE store_id = $4;
       `,
       [
         data.name,
         data.address || null,
+        data.address_complement || null,
         store_id,
       ]
     );

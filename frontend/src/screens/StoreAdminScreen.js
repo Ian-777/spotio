@@ -74,6 +74,7 @@ export default function StoreAdminScreen({ route }) {
     const [form, setForm] = useState({
         name: "",
         address: "",
+        address_complement: "",
         description: "",
         phone: "",
         whatsapp: "",
@@ -199,6 +200,7 @@ export default function StoreAdminScreen({ route }) {
             setForm({
                 name: storeData.name || "",
                 address: storeData.address || "",
+                address_complement: storeData.address_complement || "",
                 description: storeData.description || "",
                 phone: storeData.contact?.phone || storeData.phone || "",
                 whatsapp: storeData.contact?.whatsapp || storeData.whatsapp || "",
@@ -410,6 +412,15 @@ export default function StoreAdminScreen({ route }) {
                         placeholder="Dirección"
                         value={form.address}
                         onChangeText={(text) => updateForm({ address: text })}
+                    />
+
+                    <InputField
+                        label="Complemento / Punto de referencia"
+                        placeholder="Ej: Zona G, Zona T, C.C. Mercurio Local 105, frente al parque..."
+                        value={form.address_complement}
+                        onChangeText={(text) =>
+                            updateForm({ address_complement: text })
+                        }
                     />
 
                     <InputField

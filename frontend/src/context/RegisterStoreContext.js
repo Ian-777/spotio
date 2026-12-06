@@ -9,6 +9,7 @@ export const RegisterStoreContext =
 const initialStoreData = {
   name: "",
   address: "",
+  address_complement: "",
 
   city_id: null,
   locality_id: null,

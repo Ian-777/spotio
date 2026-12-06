@@ -194,6 +194,17 @@ export default function StepOneBasicInfo() {
           : "🟡 Escribe la dirección y pulsa la lupa."}
       </Text>
 
+      <InputField
+        label="Complemento / Punto de referencia (opcional)"
+        placeholder="Ej: Zona G, Zona T, C.C. Mercurio Local 105, frente al parque..."
+        value={storeData.address_complement}
+        onChangeText={(text) =>
+          updateStoreData({
+            address_complement: text,
+          })
+        }
+      />
+
       <LocationPicker />
 
       <PrimaryButton
