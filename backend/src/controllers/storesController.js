@@ -1459,6 +1459,74 @@ const listStorePayments = async (req, res) => {
   }
 };
 
+const getStoreCategories = async (req, res) => {
+  try {
+    const { store_id } = req.params;
+
+    const assignments =
+      await storesModel.getStoreCategoryAssignments(
+        Number(store_id)
+      );
+
+    res.json(assignments);
+  } catch (error) {
+    console.error("Error getStoreCategories:", error);
+    res.status(500).json({
+      message: "Error al obtener las categorías del establecimiento.",
+    });
+  }
+};
+
+const updateStoreCategories = async (req, res) => {
+  try {
+    const { store_id } = req.params;
+    const { category_ids, subcategory_ids } = req.body;
+
+    const parsedCategoryIds =
+      typeof category_ids === "string"
+        ? JSON.parse(category_ids)
+        : category_ids || [];
+
+    const parsedSubcategoryIds =
+      typeof subcategory_ids === "string"
+        ? JSON.parse(subcategory_ids)
+        : subcategory_ids || [];
+
+    if (!Array.isArray(parsedCategoryIds) || parsedCategoryIds.length === 0) {
+      return res.status(400).json({
+        message: "Debes seleccionar al menos una categoría.",
+      });
+    }
+
+    if (!Array.isArray(parsedSubcategoryIds)) {
+      return res.status(400).json({
+        message: "El formato de subcategorías no es válido.",
+      });
+    }
+
+    await storesModel.replaceStoreCategoriesAndSubcategories(
+      Number(store_id),
+      parsedCategoryIds,
+      parsedSubcategoryIds
+    );
+
+    const updated =
+      await storesModel.getStoreCategoryAssignments(
+        Number(store_id)
+      );
+
+    res.json({
+      message: "Categorías y subcategorías actualizadas correctamente.",
+      ...updated,
+    });
+  } catch (error) {
+    console.error("Error updateStoreCategories:", error);
+    res.status(500).json({
+      message: "Error al actualizar categorías y subcategorías.",
+    });
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -1477,6 +1545,8 @@ module.exports = {
   listStoreEvents,
   getStoreTags,
   updateStoreTags,
+  getStoreCategories,
+  updateStoreCategories,
   uploadStoreVideo,
   removeStoreVideo,
   registerWhatsappClick,

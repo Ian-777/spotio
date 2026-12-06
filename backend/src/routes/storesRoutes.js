@@ -21,6 +21,8 @@ const {
   listStoreEvents,
   getStoreTags,
   updateStoreTags,
+  getStoreCategories,
+  updateStoreCategories,
   uploadStoreVideo,
   removeStoreVideo,
   registerWhatsappClick,
@@ -172,6 +174,22 @@ router.put(
   authMiddleware,
   requireStoreRole(["owner"]),
   updateStoreTags
+);
+
+
+router.get(
+  "/:store_id/categories",
+  authMiddleware,
+  requireStoreRole(["owner", "manager", "editor"]),
+  getStoreCategories
+);
+
+
+router.put(
+  "/:store_id/categories",
+  authMiddleware,
+  requireStoreRole(["owner"]),
+  updateStoreCategories
 );
 
 

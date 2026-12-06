@@ -862,8 +862,8 @@ const styles = StyleSheet.create({
   },
 
   myLocationIcon: {
-    width: 32,
-    height: 32,
+    width: 33,
+    height: 33,
     borderRadius: 20,
     backgroundColor: "#0D0D0D",
     borderWidth: 2,

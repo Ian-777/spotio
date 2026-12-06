@@ -28,6 +28,7 @@ import TeamSection from "../components/storeAdmin/TeamSection";
 import EventsSection from "../components/storeAdmin/EventsSection";
 import ReadOnlyNotice from "../components/storeAdmin/ReadOnlyNotice";
 import TagsSection from "../components/storeAdmin/TagsSection";
+import CategoriesSection from "../components/storeAdmin/CategoriesSection";
 
 import {
     getStoreById,
@@ -42,6 +43,7 @@ const SKODI_WHATSAPP_NUMBER = "573232235227";
 
 const SECTIONS = [
     { key: "info", label: "Información" },
+    { key: "categories", label: "Categorías" },
     { key: "stats", label: "Estadísticas" },
     { key: "billing", label: "Suscripción" },
     { key: "hours", label: "Horarios" },
@@ -710,6 +712,25 @@ export default function StoreAdminScreen({ route }) {
                     <EventsSection
                         storeId={store_id}
                         userToken={userToken}
+                    />
+
+                </ScrollView>
+
+            )}
+
+            {activeSection === "categories" && (
+
+                <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={false}
+                >
+
+                    <CategoriesSection
+                        storeId={store_id}
+                        userToken={userToken}
+                        isOwner={isOwner}
+                        onSaved={loadStore}
                     />
 
                 </ScrollView>

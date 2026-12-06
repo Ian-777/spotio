@@ -722,7 +722,12 @@ COALESCE(
 cats.primary_category_name AS category_name,
 
 
-sub.name AS subcategory_name,
+COALESCE(
+  subs.subcategories,
+  '[]'::jsonb
+) AS subcategories,
+
+subs.primary_subcategory_name AS subcategory_name,
 
 
 COALESCE(
@@ -906,12 +911,25 @@ LEFT JOIN (
 ON s.store_id = cats.store_id
 
 
-LEFT JOIN store_subcategories ss
-ON s.store_id=ss.store_id
+LEFT JOIN (
 
+  SELECT
+    ss.store_id,
+    MIN(sub.name) AS primary_subcategory_name,
+    JSONB_AGG(
+      DISTINCT JSONB_BUILD_OBJECT(
+        'subcategory_id', sub.subcategory_id,
+        'category_id', sub.category_id,
+        'name', sub.name
+      )
+    ) AS subcategories
+  FROM store_subcategories ss
+  INNER JOIN subcategories sub
+    ON ss.subcategory_id = sub.subcategory_id
+  GROUP BY ss.store_id
 
-LEFT JOIN subcategories sub
-ON ss.subcategory_id=sub.subcategory_id
+) subs
+ON s.store_id = subs.store_id
 
 
 
@@ -2214,6 +2232,117 @@ const getStorePaymentsHistory = async (store_id) => {
   return result.rows;
 };
 
+const getStoreCategoryAssignments = async (store_id) => {
+  const [catsRes, subsRes] = await Promise.all([
+    pool.query(
+      `
+        SELECT category_id
+        FROM store_categories
+        WHERE store_id = $1
+        ORDER BY category_id;
+      `,
+      [store_id]
+    ),
+    pool.query(
+      `
+        SELECT subcategory_id
+        FROM store_subcategories
+        WHERE store_id = $1
+        ORDER BY subcategory_id;
+      `,
+      [store_id]
+    ),
+  ]);
+
+  return {
+    category_ids: catsRes.rows.map((r) => Number(r.category_id)),
+    subcategory_ids: subsRes.rows.map((r) => Number(r.subcategory_id)),
+  };
+};
+
+const replaceStoreCategoriesAndSubcategories = async (
+  store_id,
+  categoryIds,
+  subcategoryIds
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    await client.query(
+      `
+        DELETE FROM store_subcategories
+        WHERE store_id = $1;
+      `,
+      [store_id]
+    );
+
+    await client.query(
+      `
+        DELETE FROM store_categories
+        WHERE store_id = $1;
+      `,
+      [store_id]
+    );
+
+    const uniqueCategoryIds = [
+      ...new Set((categoryIds || []).map(Number).filter(Number.isFinite)),
+    ];
+
+    for (const category_id of uniqueCategoryIds) {
+      await client.query(
+        `
+          INSERT INTO store_categories (
+            store_id,
+            category_id
+          )
+          VALUES ($1, $2);
+        `,
+        [store_id, category_id]
+      );
+    }
+
+    const uniqueSubcategoryIds = [
+      ...new Set((subcategoryIds || []).map(Number).filter(Number.isFinite)),
+    ];
+
+    if (uniqueSubcategoryIds.length > 0 && uniqueCategoryIds.length > 0) {
+      // Solo insertar subcategorías que realmente pertenezcan a las categorías seleccionadas
+      const validSubsRes = await client.query(
+        `
+          SELECT subcategory_id
+          FROM subcategories
+          WHERE subcategory_id = ANY($1::int[])
+            AND category_id = ANY($2::int[]);
+        `,
+        [uniqueSubcategoryIds, uniqueCategoryIds]
+      );
+
+      for (const row of validSubsRes.rows) {
+        await client.query(
+          `
+            INSERT INTO store_subcategories (
+              store_id,
+              subcategory_id
+            )
+            VALUES ($1, $2);
+          `,
+          [store_id, row.subcategory_id]
+        );
+      }
+    }
+
+    await client.query("COMMIT");
+    return true;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 module.exports = {
   searchStores,
   getStoreById,
@@ -2235,6 +2364,8 @@ module.exports = {
   removeStoreUser,
   getStoreTagIds,
   replaceStoreTags,
+  getStoreCategoryAssignments,
+  replaceStoreCategoriesAndSubcategories,
   isStoreVerified,
   replaceStoreVideo,
   deleteStoreVideo,

@@ -46,6 +46,20 @@ export async function getNeighborhoods(
   return await response.json();
 }
 
+export async function getCategories() {
+  const response = await fetch(
+    `${API_URL}/api/categories`
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "No se pudieron obtener las categorías."
+    );
+  }
+
+  return await response.json();
+}
+
 export async function getSubcategories(
   category_id
 ) {
@@ -60,6 +74,63 @@ export async function getSubcategories(
   }
 
   return await response.json();
+}
+
+export async function getStoreCategories(token, store_id) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/categories`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron obtener las categorías del establecimiento."
+    );
+  }
+
+  return data;
+}
+
+export async function updateStoreCategories(
+  token,
+  store_id,
+  categoryIds,
+  subcategoryIds
+) {
+  const response = await fetch(
+    `${API_URL}/stores/${store_id}/categories`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({
+        category_ids: categoryIds,
+        subcategory_ids: subcategoryIds,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message ||
+        "No se pudieron actualizar las categorías."
+    );
+  }
+
+  return data;
 }
 
 export async function getMyStores(token) {
