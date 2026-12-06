@@ -275,7 +275,7 @@ export default function HomeMap({
                     {
                       scale: pulseAnim.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [1, 1.8],
+                        outputRange: [1, 2.0],
                       }),
                     },
                   ],
@@ -844,8 +844,9 @@ const styles = StyleSheet.create({
   // =========================
 
   myLocationMarker: {
-    width: 33,
-    height: 33,
+    width: 32,
+    height: 32,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 999,
@@ -854,9 +855,9 @@ const styles = StyleSheet.create({
 
   myLocationPulse: {
     position: "absolute",
-    width: 33,
-    height: 33,
-    borderRadius: 100,
+    width: 40,
+    height: 40,
+    borderRadius: 50,
     backgroundColor: "#7C3AED",
   },
 
