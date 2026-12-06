@@ -202,22 +202,44 @@ export default function StoreHeader({
       </View>
 
       <View style={styles.container}>
-        <View style={styles.badgeContainer}>
-          <Text
-            style={[
-              styles.badge,
-              {
-                backgroundColor:
-                  store.category_name ===
-                    "Comer"
-                    ? "#3B82F6"
-                    : "#7C3AED",
-              },
-            ]}
-          >
-            {store.category_name}
-          </Text>
-        </View>
+        {(() => {
+          const categoryList =
+            Array.isArray(store.categories) && store.categories.length > 0
+              ? store.categories
+              : store.category_name
+              ? [{ name: store.category_name }]
+              : [];
+
+          if (categoryList.length === 0) return null;
+
+          return (
+            <View style={styles.badgeContainer}>
+              {categoryList.map((cat, index) => {
+                const catName =
+                  typeof cat === "string" ? cat : cat.name;
+
+                if (!catName) return null;
+
+                return (
+                  <Text
+                    key={cat.category_id || `${catName}-${index}`}
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor:
+                          catName === "Comer"
+                            ? "#3B82F6"
+                            : "#7C3AED",
+                      },
+                    ]}
+                  >
+                    {catName}
+                  </Text>
+                );
+              })}
+            </View>
+          );
+        })()}
 
         <Text style={styles.title}>
           {store.name}
@@ -272,6 +294,9 @@ const styles =
     },
 
     badgeContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
       marginBottom: 18,
     },
 

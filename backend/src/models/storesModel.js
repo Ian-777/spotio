@@ -714,7 +714,12 @@ l.name AS locality_name,
 n.name AS neighborhood_name,
 
 
-cat.name AS category_name,
+COALESCE(
+  cats.categories,
+  '[]'::jsonb
+) AS categories,
+
+cats.primary_category_name AS category_name,
 
 
 sub.name AS subcategory_name,
@@ -881,12 +886,24 @@ LEFT JOIN neighborhoods n
 ON s.neighborhood_id=n.neighborhood_id
 
 
-JOIN store_categories sc
-ON s.store_id=sc.store_id
+LEFT JOIN (
 
+  SELECT
+    sc.store_id,
+    MIN(cat.name) AS primary_category_name,
+    JSONB_AGG(
+      DISTINCT JSONB_BUILD_OBJECT(
+        'category_id', cat.category_id,
+        'name', cat.name
+      )
+    ) AS categories
+  FROM store_categories sc
+  INNER JOIN categories cat
+    ON sc.category_id = cat.category_id
+  GROUP BY sc.store_id
 
-JOIN categories cat
-ON sc.category_id=cat.category_id
+) cats
+ON s.store_id = cats.store_id
 
 
 LEFT JOIN store_subcategories ss
