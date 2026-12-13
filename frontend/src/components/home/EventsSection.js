@@ -147,6 +147,34 @@ export default function EventsSection({
   }
 
 
+  const renderCreateEventBanner = (extraStyle) => (
+    <TouchableOpacity
+      style={[styles.createEventBanner, extraStyle]}
+      activeOpacity={0.88}
+      onPress={() => navigation?.navigate("CreateEvent")}
+    >
+      <View style={styles.createIconBox}>
+        <Ionicons name="sparkles" size={22} color="#C4B5FD" />
+      </View>
+
+      <View style={styles.createTextColumn}>
+        <Text style={styles.createEyebrow}>PLANES Y TOQUES</Text>
+        <Text style={styles.createEventTitle}>
+          Crea tu propio evento
+        </Text>
+        <Text style={styles.createEventSubtitle} numberOfLines={2}>
+          Organiza algo espontáneo y publícalo en el mapa
+        </Text>
+      </View>
+
+      <View style={styles.createActionPill}>
+        <Ionicons name="add" size={18} color="#FFFFFF" />
+        <Text style={styles.createActionText}>Crear</Text>
+      </View>
+    </TouchableOpacity>
+  );
+
+
   // =====================================================
   // SIN EVENTOS
   // =====================================================
@@ -166,28 +194,14 @@ export default function EventsSection({
             </Text>
 
             <Text style={styles.subtitle}>
-              Aún no hay eventos cerca de ti
+              Sé el primero en armar un plan cerca de ti
             </Text>
 
           </View>
 
         </View>
 
-        <TouchableOpacity
-          style={styles.createEventButton}
-          activeOpacity={0.85}
-          onPress={() => navigation?.navigate("CreateEvent")}
-        >
-
-          <Text style={styles.createEventButtonText}>
-            🎉 Crea tu propio evento
-          </Text>
-
-          <Text style={styles.createEventButtonSubtitle}>
-            Organiza algo espontáneo y compártelo con todos
-          </Text>
-
-        </TouchableOpacity>
+        {renderCreateEventBanner()}
 
       </View>
 
@@ -248,27 +262,6 @@ export default function EventsSection({
         </TouchableOpacity>
 
       </View>
-
-
-      {/* =========================
-          CREAR EVENTO
-      ========================= */}
-
-      <TouchableOpacity
-        style={styles.createEventButton}
-        activeOpacity={0.85}
-        onPress={() => navigation?.navigate("CreateEvent")}
-      >
-
-        <Text style={styles.createEventButtonText}>
-          🎉 Crea tu propio evento
-        </Text>
-
-        <Text style={styles.createEventButtonSubtitle}>
-          Organiza algo espontáneo y compártelo con todos
-        </Text>
-
-      </TouchableOpacity>
 
 
       {/* =========================
@@ -505,6 +498,8 @@ export default function EventsSection({
         )}
 
       </ScrollView>
+
+      {renderCreateEventBanner({ marginTop: 18 })}
 
     </View>
 
@@ -793,36 +788,68 @@ const styles =
     },
 
 
-    createEventButton: {
-      backgroundColor: "rgba(124,58,237,0.12)",
-
-      borderRadius: 16,
-
+    createEventBanner: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: "#16161C",
+      borderRadius: 18,
       borderWidth: 1,
-
-      borderColor: "#7C3AED",
-
-      paddingVertical: 16,
-
-      paddingHorizontal: 18,
-
-      marginBottom: 16,
+      borderColor: "rgba(124, 58, 237, 0.45)",
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+      gap: 12,
     },
 
-    createEventButtonText: {
+    createIconBox: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: "rgba(124, 58, 237, 0.18)",
+      borderWidth: 1,
+      borderColor: "rgba(167, 139, 250, 0.3)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    createTextColumn: {
+      flex: 1,
+    },
+
+    createEyebrow: {
+      color: "#A78BFA",
+      fontSize: 10,
+      fontWeight: "800",
+      letterSpacing: 0.8,
+      marginBottom: 2,
+    },
+
+    createEventTitle: {
       color: "#FFFFFF",
-
       fontSize: 15,
-
       fontWeight: "700",
     },
 
-    createEventButtonSubtitle: {
+    createEventSubtitle: {
       color: "#A1A1AA",
+      fontSize: 12,
+      lineHeight: 16,
+      marginTop: 2,
+    },
 
+    createActionPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: ACCENT_COLOR,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 12,
+      gap: 3,
+    },
+
+    createActionText: {
+      color: "#FFFFFF",
       fontSize: 13,
-
-      marginTop: 4,
+      fontWeight: "700",
     },
 
   });
