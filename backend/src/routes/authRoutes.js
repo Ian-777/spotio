@@ -10,6 +10,7 @@ const {
 } = require("../middlewares/rateLimiters");
 router.post("/register", registerLimiter, authController.register);
 router.post("/login", loginLimiter, authController.login);
+router.post("/google", loginLimiter, authController.googleLogin);
 router.post("/forgot-password", forgotPasswordLimiter, authController.forgotPassword);
 router.post("/reset-password", resetPasswordLimiter, authController.resetPassword);
 router.get("/me", authMiddleware, authController.me);

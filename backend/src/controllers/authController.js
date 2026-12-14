@@ -4,6 +4,9 @@ const jwt = require("jsonwebtoken");
 const usersModel = require("../models/usersModel");
 
 const crypto = require("crypto");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
 const {
   normalizeEmail,
@@ -289,9 +292,79 @@ const resetPassword = async (req, res) => {
   }
 };
 
+const googleLogin = async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken || typeof idToken !== "string") {
+      return res.status(400).json({
+        message: "Token de Google requerido.",
+      });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_WEB_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.email || !payload.email_verified) {
+      return res.status(400).json({
+        message: "No se pudo verificar el correo de Google.",
+      });
+    }
+
+    const cleanEmail = normalizeEmail(payload.email);
+    const displayName =
+      (payload.name && payload.name.trim()) ||
+      cleanEmail.split("@")[0];
+
+    let user = await usersModel.findUserByEmail(cleanEmail);
+
+    if (!user) {
+      const randomSecret = crypto.randomBytes(32).toString("hex");
+      const hashedPassword = await bcrypt.hash(randomSecret, 10);
+
+      user = await usersModel.createGoogleUser(
+        displayName,
+        cleanEmail,
+        hashedPassword
+      );
+    }
+
+    const token = jwt.sign(
+      {
+        user_id: user.user_id,
+        tv: user.token_version ?? 0,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      }
+    );
+
+    res.json({
+      token,
+      user: {
+        user_id: user.user_id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("ERROR GOOGLE LOGIN:", error);
+
+    res.status(401).json({
+      message: "No se pudo iniciar sesión con Google.",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
+  googleLogin,
   me,
   forgotPassword,
   resetPassword,

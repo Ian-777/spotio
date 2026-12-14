@@ -50,9 +50,26 @@ const findTokenVersion = async (user_id) => {
     : null;
 };
 
+const createGoogleUser = async (name, email, randomPasswordHash) => {
+  const query = `
+    INSERT INTO users (name, email, password)
+    VALUES ($1, $2, $3)
+    RETURNING user_id, name, email, token_version, is_admin
+  `;
+
+  const result = await pool.query(query, [
+    name,
+    email,
+    randomPasswordHash,
+  ]);
+
+  return result.rows[0];
+};
+
 module.exports = {
   createUser,
   findUserByEmail,
   findUserById,
   findTokenVersion,
+  createGoogleUser,
 };

@@ -22,26 +22,27 @@
       }
     },
     "android": {
-  "package": "co.skodi.app",
-  "adaptiveIcon": {
-    "foregroundImage": "./assets/adaptive-icon.png",
-    "backgroundColor": "#0D0D0D"
-  },
-  "edgeToEdgeEnabled": true,
-  "permissions": [
-    "android.permission.ACCESS_COARSE_LOCATION",
-    "android.permission.ACCESS_FINE_LOCATION"
-  ],
-  "config": {
-    "googleMaps": {
-      "apiKey": "AIzaSyAwdfn1MvyZMB7Lb-nnoQtCMw5OIdWIAp8"
-    }
-  }
-},
+      "package": "co.skodi.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D0D0D"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyAwdfn1MvyZMB7Lb-nnoQtCMw5OIdWIAp8"
+        }
+      }
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "@react-native-google-signin/google-signin",
       "@react-native-community/datetimepicker",
       "expo-video",
       [
@@ -54,10 +55,11 @@
         "expo-image-picker",
         {
           "photosPermission": "SKODI accede a tus fotos y videos para que puedas elegir las imágenes y el video de tu establecimiento o evento, y compartir fotos en reseñas y comentarios.",
-                    "cameraPermission": false,
+          "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ],
     "extra": {
       "eas": {

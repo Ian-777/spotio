@@ -28,6 +28,8 @@ import API_URL from "../config/api";
 
 import { validateLoginForm } from "../utils/authValidation";
 
+import { signInWithGoogleBackend } from "../services/googleAuth";
+
 const ACCENT_COLOR = "#7C3AED";
 
 export default function LoginScreen({
@@ -44,11 +46,31 @@ export default function LoginScreen({
   const [showPassword, setShowPassword] =
     useState(false);
 
-  const [loading, setLoading] =
+const [loading, setLoading] =
+    useState(false);
+
+  const [googleLoading, setGoogleLoading] =
     useState(false);
 
   const { login } =
     useContext(AuthContext);
+
+  const handleGoogleLogin = async () => {
+    try {
+      setGoogleLoading(true);
+      const result = await signInWithGoogleBackend();
+      if (result) {
+        await login(result.token, result.user);
+      }
+    } catch (error) {
+      Alert.alert(
+        "Error con Google",
+        error.message || "No se pudo iniciar sesión con Google."
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleBack = () => {
     if (navigation.canGoBack()) {
@@ -229,11 +251,11 @@ export default function LoginScreen({
             <TouchableOpacity
               style={[
                 styles.button,
-                loading &&
+                (loading || googleLoading) &&
                 styles.buttonDisabled,
               ]}
               activeOpacity={0.85}
-              disabled={loading}
+              disabled={loading || googleLoading}
               onPress={handleLogin}
             >
               {loading ? (
@@ -247,6 +269,41 @@ export default function LoginScreen({
                 >
                   Entrar
                 </Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>o</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.googleButton,
+                (loading || googleLoading) &&
+                styles.buttonDisabled,
+              ]}
+              activeOpacity={0.85}
+              disabled={loading || googleLoading}
+              onPress={handleGoogleLogin}
+            >
+              {googleLoading ? (
+                <ActivityIndicator
+                  size="small"
+                  color="#FFFFFF"
+                />
+              ) : (
+                <>
+                  <Ionicons
+                    name="logo-google"
+                    size={19}
+                    color="#FFFFFF"
+                  />
+                  <Text style={styles.googleButtonText}>
+                    Continuar con Google
+                  </Text>
+                </>
               )}
             </TouchableOpacity>
 
@@ -378,6 +435,44 @@ const styles =
       color: "#FFFFFF",
       fontWeight: "700",
       fontSize: 16,
+    },
+
+    dividerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginTop: 18,
+      marginBottom: 14,
+      gap: 10,
+    },
+
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: "rgba(255,255,255,0.1)",
+    },
+
+    dividerText: {
+      color: "#71717A",
+      fontSize: 13,
+      fontWeight: "600",
+    },
+
+    googleButton: {
+      height: 52,
+      borderRadius: 26,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+      backgroundColor: "rgba(255,255,255,0.07)",
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.16)",
+    },
+
+    googleButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+      fontSize: 15,
     },
 
     link: {
