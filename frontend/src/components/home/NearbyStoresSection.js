@@ -74,7 +74,7 @@ export default function NearbyStoreSection({
       );
 
   const validStores =
-    allValidStores.slice(0, 10);
+    allValidStores.slice(0, 20);
 
 
   if (!validStores.length) {

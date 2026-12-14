@@ -246,6 +246,7 @@ export default function StepSevenConfirm() {
             formData.append("whatsapp", storeData.whatsapp || "");
             formData.append("email", storeData.email || "");
             formData.append("website", storeData.website || "");
+            formData.append("instagram", storeData.instagram || "");
 
             formData.append("categories", JSON.stringify(storeData.categories || []));
             formData.append("subcategories", JSON.stringify(storeData.subcategories || []));
@@ -479,6 +480,9 @@ export default function StepSevenConfirm() {
 
                 <Text style={styles.label}>Sitio web</Text>
                 <Text style={styles.value}>{storeData.website || "No especificado"}</Text>
+
+                <Text style={styles.label}>Instagram</Text>
+                <Text style={styles.value}>{storeData.instagram || "No especificado"}</Text>
             </View>
 
             {/* =========================

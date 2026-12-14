@@ -17,12 +17,21 @@ import API_URL from "../../config/api";
 
 function getSocialIcon(platform) {
   const key = String(platform || "").toLowerCase();
-  if (key.includes("instagram")) return { lib: "ion", name: "logo-instagram", color: "#E1306C" };
-  if (key.includes("tiktok")) return { lib: "ion", name: "logo-tiktok", color: "#FFFFFF" };
-  if (key.includes("facebook")) return { lib: "ion", name: "logo-facebook", color: "#1877F2" };
-  if (key.includes("youtube")) return { lib: "ion", name: "logo-youtube", color: "#FF0000" };
-  if (key.includes("x") || key.includes("twitter")) return { lib: "ion", name: "logo-twitter", color: "#FFFFFF" };
-  return { lib: "ion", name: "globe-outline", color: "#A78BFA" };
+  if (key.includes("tiktok")) return { name: "logo-tiktok", color: "#FFFFFF" };
+  if (key.includes("facebook")) return { name: "logo-facebook", color: "#1877F2" };
+  if (key.includes("youtube")) return { name: "logo-youtube", color: "#FF0000" };
+  if (key.includes("x") || key.includes("twitter")) return { name: "logo-twitter", color: "#FFFFFF" };
+  return { name: "globe-outline", color: "#A78BFA" };
+}
+
+function normalizeInstagramUrl(raw) {
+  if (!raw) return null;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  if (trimmed.includes("instagram.com")) return `https://${trimmed}`;
+  const handle = trimmed.replace(/^@+/, "");
+  return handle ? `https://instagram.com/${handle}` : null;
 }
 
 export default function StoreContact({
@@ -36,16 +45,32 @@ export default function StoreContact({
     website: store?.website,
   };
 
-  const socialLinks = Array.isArray(store?.social_links)
+  const allSocials = Array.isArray(store?.social_links)
     ? store.social_links.filter((s) => s?.url)
     : [];
 
+  const instagramEntry = allSocials.find(
+    (s) => String(s.platform || "").toLowerCase() === "instagram"
+  );
+
+  const instagramUrl = normalizeInstagramUrl(
+    instagramEntry?.url || store?.instagram
+  );
+
+  const otherSocialLinks = allSocials.filter(
+    (s) => String(s.platform || "").toLowerCase() !== "instagram"
+  );
+
+  const hasWhatsapp = Boolean(contact?.whatsapp_url);
+  const hasInstagram = Boolean(instagramUrl);
+
   const hasAnyContact =
-    contact?.whatsapp_url ||
+    hasWhatsapp ||
+    hasInstagram ||
     contact?.phone ||
     contact?.website ||
     contact?.email ||
-    socialLinks.length > 0;
+    otherSocialLinks.length > 0;
 
   if (!hasAnyContact) {
     return null;
@@ -104,25 +129,49 @@ export default function StoreContact({
         Contacto y redes
       </Text>
 
-      {contact?.whatsapp_url && (
-        <TouchableOpacity
-          style={styles.whatsappButton}
-          activeOpacity={0.85}
-          onPress={handleWhatsappPress}
-        >
-          <FontAwesome name="whatsapp" size={22} color="#FFFFFF" />
-          <View style={styles.whatsappTextBox}>
-            <Text style={styles.whatsappTitle}>
-              Escribir por WhatsApp
-            </Text>
-            {contact.whatsapp ? (
-              <Text style={styles.whatsappSub}>
-                {contact.whatsapp}
-              </Text>
-            ) : null}
-          </View>
-          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
+      {(hasWhatsapp || hasInstagram) && (
+        <View style={styles.primaryButtonsRow}>
+          {hasWhatsapp && (
+            <TouchableOpacity
+              style={[
+                styles.whatsappButton,
+                hasInstagram && styles.primaryButtonHalf,
+              ]}
+              activeOpacity={0.85}
+              onPress={handleWhatsappPress}
+            >
+              <FontAwesome name="whatsapp" size={21} color="#FFFFFF" />
+              <View style={styles.primaryTextBox}>
+                <Text style={styles.whatsappTitle} numberOfLines={1}>
+                  WhatsApp
+                </Text>
+                {!hasInstagram && contact.whatsapp ? (
+                  <Text style={styles.whatsappSub} numberOfLines={1}>
+                    {contact.whatsapp}
+                  </Text>
+                ) : null}
+              </View>
+            </TouchableOpacity>
+          )}
+
+          {hasInstagram && (
+            <TouchableOpacity
+              style={[
+                styles.instagramButton,
+                hasWhatsapp && styles.primaryButtonHalf,
+              ]}
+              activeOpacity={0.85}
+              onPress={() => openLink(instagramUrl)}
+            >
+              <Ionicons name="logo-instagram" size={21} color="#FFFFFF" />
+              <View style={styles.primaryTextBox}>
+                <Text style={styles.instagramTitle} numberOfLines={1}>
+                  Instagram
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
 
       {secondaryActions.length > 0 && (
@@ -147,9 +196,9 @@ export default function StoreContact({
         </View>
       )}
 
-      {socialLinks.length > 0 && (
+      {otherSocialLinks.length > 0 && (
         <View style={styles.socialsRow}>
-          {socialLinks.map((social, index) => {
+          {otherSocialLinks.map((social, index) => {
             const iconInfo = getSocialIcon(social.platform);
             return (
               <TouchableOpacity
@@ -187,19 +236,40 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
+  primaryButtonsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 10,
+  },
+
+  primaryButtonHalf: {
+    flex: 1,
+    justifyContent: "center",
+  },
+
   whatsappButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#16A34A",
     borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    marginBottom: 10,
   },
 
-  whatsappTextBox: {
+  instagramButton: {
     flex: 1,
-    marginLeft: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#C13584",
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+
+  primaryTextBox: {
+    marginLeft: 10,
+    flexShrink: 1,
   },
 
   whatsappTitle: {
@@ -212,6 +282,12 @@ const styles = StyleSheet.create({
     color: "#DCFCE7",
     fontSize: 12,
     marginTop: 1,
+  },
+
+  instagramTitle: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
   },
 
   actionsRow: {

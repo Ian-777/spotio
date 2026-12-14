@@ -1234,6 +1234,20 @@ const createStore = async (data) => {
       ]
     );
 
+    if (data.instagram) {
+      await client.query(
+        `
+          INSERT INTO store_social_links (
+            store_id,
+            platform,
+            url
+          )
+          VALUES ($1, 'instagram', $2);
+        `,
+        [store.store_id, data.instagram]
+      );
+    }
+
 
     // =========================
     // PROPIETARIO (OWNER)

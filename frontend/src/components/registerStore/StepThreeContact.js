@@ -33,12 +33,24 @@ export default function StepThreeContact() {
     const whatsapp = (storeData.whatsapp || "").trim();
     const email = (storeData.email || "").trim();
     const website = (storeData.website || "").trim();
+    const instagram = (storeData.instagram || "").trim();
 
-    if (!phone && !whatsapp && !email && !website) {
+    if (!phone && !whatsapp && !email && !website && !instagram) {
 
       Alert.alert(
         "Contacto",
         "Agrega al menos un medio de contacto."
+      );
+
+      return;
+
+    }
+
+    if (instagram && /\s/.test(instagram)) {
+
+      Alert.alert(
+        "Instagram no válido",
+        "Escribe tu usuario (ej: @tunegocio) o el enlace sin espacios."
       );
 
       return;
@@ -143,6 +155,19 @@ export default function StepThreeContact() {
         onChangeText={(text) =>
           updateStoreData({
             website: text,
+          })
+        }
+      />
+
+      <InputField
+        label="Instagram (opcional)"
+        placeholder="Ej: @tunegocio o instagram.com/tunegocio"
+        autoCapitalize="none"
+        autoCorrect={false}
+        value={storeData.instagram}
+        onChangeText={(text) =>
+          updateStoreData({
+            instagram: text,
           })
         }
       />

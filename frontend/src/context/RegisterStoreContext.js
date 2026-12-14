@@ -24,6 +24,7 @@ const initialStoreData = {
   whatsapp: "",
   email: "",
   website: "",
+  instagram: "",
 
   categories: [],
   subcategories: [],

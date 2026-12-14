@@ -295,6 +295,7 @@ const createStore = async (req, res) => {
       whatsapp,
       email,
       website,
+      instagram,
       categories,
       subcategories,
       tags,
@@ -480,6 +481,14 @@ const createStore = async (req, res) => {
 
         website,
 
+        instagram: (() => {
+          const raw = (instagram || "").trim();
+          if (!raw) return null;
+          if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+          if (raw.includes("instagram.com")) return `https://${raw}`;
+          const handle = raw.replace(/^@+/, "");
+          return handle ? `https://instagram.com/${handle}` : null;
+        })(),
 
         // =========================
         // RELACIONES
