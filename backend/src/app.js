@@ -29,12 +29,11 @@ app.use(express.json());
    ARCHIVOS ESTÁTICOS
 ========================= */
 
-app.use(
-   "/uploads",
-   express.static(
-      path.join(__dirname, "uploads")
-   )
-);
+const GCS_BUCKET_NAME = process.env.GCS_BUCKET_NAME || "skodi-uploads-prod";
+
+app.use("/uploads/:filename", (req, res) => {
+   res.redirect(301, `https://storage.googleapis.com/${GCS_BUCKET_NAME}/${req.params.filename}`);
+});
 
 app.use(
    "/admin",
