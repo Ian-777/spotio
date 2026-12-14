@@ -1,12 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 
 import {
   View,
   Text,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+
+const INITIAL_VISIBLE_TAGS = 6;
 
 function getTagIcon(tagName) {
   const lower = String(tagName || "").toLowerCase();
@@ -28,9 +31,19 @@ function getTagIcon(tagName) {
 export default function StoreTags({
   store,
 }) {
+  const [expanded, setExpanded] = useState(false);
+
   if (!store?.tags || store.tags.length === 0) {
     return null;
   }
+
+  const totalTags = store.tags.length;
+  const hasMore = totalTags > INITIAL_VISIBLE_TAGS;
+  const hiddenCount = totalTags - INITIAL_VISIBLE_TAGS;
+
+  const visibleTags = expanded
+    ? store.tags
+    : store.tags.slice(0, INITIAL_VISIBLE_TAGS);
 
   return (
     <View style={styles.container}>
@@ -39,8 +52,8 @@ export default function StoreTags({
       </Text>
 
       <View style={styles.tagsContainer}>
-        {store.tags.map((tag, index) => (
-          <View key={index} style={styles.tag}>
+        {visibleTags.map((tag, index) => (
+          <View key={`${tag}-${index}`} style={styles.tag}>
             <Ionicons
               name={getTagIcon(tag)}
               size={15}
@@ -51,6 +64,23 @@ export default function StoreTags({
             </Text>
           </View>
         ))}
+
+        {hasMore && (
+          <TouchableOpacity
+            style={styles.toggleTag}
+            activeOpacity={0.8}
+            onPress={() => setExpanded((prev) => !prev)}
+          >
+            <Text style={styles.toggleTagText}>
+              {expanded ? "Ver menos" : `+${hiddenCount} más`}
+            </Text>
+            <Ionicons
+              name={expanded ? "chevron-up" : "chevron-down"}
+              size={14}
+              color="#C4B5FD"
+            />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -90,5 +120,23 @@ const styles = StyleSheet.create({
     color: "#F4F4F5",
     fontSize: 13,
     fontWeight: "500",
+  },
+
+  toggleTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(124,58,237,0.16)",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: "#7C3AED",
+    gap: 4,
+  },
+
+  toggleTagText: {
+    color: "#C4B5FD",
+    fontSize: 13,
+    fontWeight: "700",
   },
 });

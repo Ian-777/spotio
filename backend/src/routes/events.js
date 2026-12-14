@@ -93,9 +93,27 @@ router.get("/", async (req, res) => {
         ON e.event_type_id = et.event_type_id
 
       WHERE e.status = 'approved'
+        AND (
+          (
+            COALESCE(array_length(e.recurrence_days, 1), 0) > 0
+            AND (
+              e.end_date IS NULL
+              OR e.end_date >= (NOW() AT TIME ZONE 'America/Bogota')::date
+            )
+          )
+          OR (
+            COALESCE(array_length(e.recurrence_days, 1), 0) = 0
+            AND COALESCE(e.end_date, e.start_date) >= (NOW() AT TIME ZONE 'America/Bogota')::date
+          )
+        )
 
       ORDER BY
-        e.start_date ASC,
+        CASE
+          WHEN COALESCE(array_length(e.recurrence_days, 1), 0) > 0
+            AND e.start_date < (NOW() AT TIME ZONE 'America/Bogota')::date
+          THEN (NOW() AT TIME ZONE 'America/Bogota')::date
+          ELSE e.start_date
+        END ASC,
         e.start_time ASC,
         e.event_id ASC
     `);
