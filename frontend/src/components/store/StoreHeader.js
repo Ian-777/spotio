@@ -245,6 +245,31 @@ export default function StoreHeader({
           {store.name}
         </Text>
 
+        {(() => {
+          const subList =
+            Array.isArray(store.subcategories) && store.subcategories.length > 0
+              ? store.subcategories
+                  .map((sub) => (typeof sub === "string" ? sub : sub.name))
+                  .filter(Boolean)
+              : store.subcategory_name
+              ? [store.subcategory_name]
+              : [];
+
+          if (subList.length === 0) return null;
+
+          const visibleSubs = subList.slice(0, 3);
+          const extraCount = subList.length - visibleSubs.length;
+
+          return (
+            <View style={styles.subcategoriesRow}>
+              <Text style={styles.subcategoriesText} numberOfLines={1}>
+                {visibleSubs.join(" · ")}
+                {extraCount > 0 ? ` · +${extraCount}` : ""}
+              </Text>
+            </View>
+          );
+        })()}
+
       </View>
     </View>
   );
@@ -290,7 +315,19 @@ const styles =
       color: "#FFFFFF",
       fontSize: 30,
       fontWeight: "bold",
-      marginBottom: 18,
+      marginBottom: 8,
+    },
+
+    subcategoriesRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 6,
+    },
+
+    subcategoriesText: {
+      color: "#C4B5FD",
+      fontSize: 14,
+      fontWeight: "600",
     },
 
     badgeContainer: {

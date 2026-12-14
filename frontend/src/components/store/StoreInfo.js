@@ -12,13 +12,30 @@ import {
   MaterialIcons,
 } from "@expo/vector-icons";
 
+const INITIAL_VISIBLE_SUBS = 4;
+
 export default function StoreInfo({
   store,
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [subsExpanded, setSubsExpanded] = useState(false);
 
   const description = store?.description?.trim();
   const isLongDescription = description && description.length > 140;
+
+  const subcategories =
+    Array.isArray(store?.subcategories) && store.subcategories.length > 0
+      ? store.subcategories
+          .map((sub) => (typeof sub === "string" ? sub : sub.name))
+          .filter(Boolean)
+      : store?.subcategory_name
+      ? [store.subcategory_name]
+      : [];
+
+  const hasMoreSubs = subcategories.length > INITIAL_VISIBLE_SUBS;
+  const visibleSubs = subsExpanded
+    ? subcategories
+    : subcategories.slice(0, INITIAL_VISIBLE_SUBS);
 
   const zoneParts = [
     store?.neighborhood_name,
@@ -60,6 +77,40 @@ export default function StoreInfo({
             </TouchableOpacity>
           )}
         </View>
+
+        {subcategories.length > 0 && (
+          <>
+            <View style={styles.divider} />
+
+            <View style={styles.specialtiesBlock}>
+              <Text style={styles.specialtiesLabel}>
+                Especialidades
+              </Text>
+
+              <View style={styles.subChipsRow}>
+                {visibleSubs.map((subName, idx) => (
+                  <View key={`${subName}-${idx}`} style={styles.subChip}>
+                    <Text style={styles.subChipText}>{subName}</Text>
+                  </View>
+                ))}
+
+                {hasMoreSubs && (
+                  <TouchableOpacity
+                    style={styles.subToggleChip}
+                    activeOpacity={0.8}
+                    onPress={() => setSubsExpanded((prev) => !prev)}
+                  >
+                    <Text style={styles.subToggleText}>
+                      {subsExpanded
+                        ? "Ver menos"
+                        : `+${subcategories.length - INITIAL_VISIBLE_SUBS} más`}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          </>
+        )}
 
         <View style={styles.divider} />
 
@@ -185,5 +236,51 @@ const styles = StyleSheet.create({
     color: "#A1A1AA",
     fontSize: 13,
     marginTop: 4,
+  },
+
+  specialtiesBlock: {
+    gap: 8,
+  },
+
+  specialtiesLabel: {
+    color: "#A1A1AA",
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
+
+  subChipsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 7,
+  },
+
+  subChip: {
+    backgroundColor: "rgba(124,58,237,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(167,139,250,0.28)",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+
+  subChipText: {
+    color: "#E4E4E7",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  subToggleChip: {
+    backgroundColor: "#27272A",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+
+  subToggleText: {
+    color: "#C4B5FD",
+    fontSize: 12,
+    fontWeight: "700",
   },
 });
