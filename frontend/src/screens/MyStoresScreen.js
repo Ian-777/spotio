@@ -97,17 +97,17 @@ export default function MyStoresScreen() {
             "Elige el plan que deseas activar por 30 días:",
             [
                 {
-                    text: "SKODI Pro ($40.000/mes)",
+                    text: "SKODI Pro ($10.000/mes)",
                     onPress: () =>
-                        sendPlanWhatsApp(store, "SKODI Pro", "$40.000 / mes"),
+                        sendPlanWhatsApp(store, "SKODI Pro", "$10.000 / mes"),
                 },
                 {
-                    text: "★ Pro + Destacado ($65.000/mes)",
+                    text: "★ Pro + Destacado ($20.000/mes)",
                     onPress: () =>
                         sendPlanWhatsApp(
                             store,
                             "SKODI Pro + Destacado",
-                            "$65.000 / mes"
+                            "$20.000 / mes"
                         ),
                 },
                 {

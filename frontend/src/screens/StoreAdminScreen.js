@@ -139,16 +139,16 @@ export default function StoreAdminScreen({ route }) {
             "Selecciona el plan que deseas activar por 30 días:",
             [
                 {
-                    text: "SKODI Pro ($40.000/mes)",
+                    text: "SKODI Pro ($10.000/mes)",
                     onPress: () =>
-                        openRenewalWhatsApp("SKODI Pro", "$40.000 / mes"),
+                        openRenewalWhatsApp("SKODI Pro", "$10.000 / mes"),
                 },
                 {
-                    text: "★ Pro + Destacado ($65.000/mes)",
+                    text: "★ Pro + Destacado ($20.000/mes)",
                     onPress: () =>
                         openRenewalWhatsApp(
                             "SKODI Pro + Destacado",
-                            "$65.000 / mes"
+                            "$20.000 / mes"
                         ),
                 },
                 { text: "Cancelar", style: "cancel" },

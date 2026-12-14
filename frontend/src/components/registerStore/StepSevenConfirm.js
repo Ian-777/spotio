@@ -57,7 +57,7 @@ const PLANS = [
     {
         id: 2,
         name: "SKODI Pro",
-        priceLabel: "$40.000 / mes",
+        priceLabel: "$10.000 / mes",
         badge: "Recomendado",
         features: [
             "Pin destacado en el mapa",
@@ -69,7 +69,7 @@ const PLANS = [
     {
         id: 3,
         name: "SKODI Pro + Destacado",
-        priceLabel: "$65.000 / mes",
+        priceLabel: "$20.000 / mes",
         badge: "Máxima visibilidad",
         features: [
             "Todo lo del plan SKODI Pro",
