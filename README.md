@@ -1,4 +1,5 @@
 # SKODI
+https://skodi.co/
 
 Aplicación móvil full-stack para descubrir lugares, establecimientos, actividades y eventos locales en Colombia. Permite a los usuarios explorar sitios cercanos en un mapa interactivo, calcular distancias, compartir reseñas y registrar sus propios negocios o eventos.
 
