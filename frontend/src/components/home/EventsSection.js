@@ -17,6 +17,8 @@ import {
   Ionicons,
 } from "@expo/vector-icons";
 
+import * as Location from "expo-location";
+
 import API_URL from "../../config/api";
 
 
@@ -92,16 +94,62 @@ export default function EventsSection({
         }
 
 
-        if (
-          Array.isArray(data)
-        ) {
+        if (Array.isArray(data)) {
+          let sorted = data;
 
-          setEvents(data);
+          try {
+            const { status } =
+              await Location.getForegroundPermissionsAsync();
 
+            const finalStatus =
+              status === "granted"
+                ? status
+                : (await Location.requestForegroundPermissionsAsync()).status;
+
+            if (finalStatus === "granted") {
+              const loc =
+                (await Location.getLastKnownPositionAsync()) ||
+                (await Location.getCurrentPositionAsync({
+                  accuracy: Location.Accuracy.Balanced,
+                }));
+
+              if (loc?.coords) {
+                const { latitude: userLat, longitude: userLng } = loc.coords;
+
+                sorted = data
+                  .map((ev) => {
+                    const lat = Number(ev.latitude ?? ev.store_latitude);
+                    const lng = Number(ev.longitude ?? ev.store_longitude);
+                    const hasCoords =
+                      !Number.isNaN(lat) &&
+                      !Number.isNaN(lng) &&
+                      lat !== 0 &&
+                      lng !== 0;
+
+                    return {
+                      ...ev,
+                      distance_km: hasCoords
+                        ? getDistanceKm(userLat, userLng, lat, lng)
+                        : null,
+                    };
+                  })
+                  .sort((a, b) => {
+                    if (a.distance_km === null && b.distance_km === null) {
+                      return 0;
+                    }
+                    if (a.distance_km === null) return 1;
+                    if (b.distance_km === null) return -1;
+                    return a.distance_km - b.distance_km;
+                  });
+              }
+            }
+          } catch (locError) {
+            console.log("EVENTS LOCATION SKIP:", locError);
+          }
+
+          setEvents(sorted);
         } else {
-
           setEvents([]);
-
         }
 
 
@@ -479,6 +527,10 @@ export default function EventsSection({
                         numberOfLines={1}
                       >
                         {event.store_name}
+                        {event.distance_km !== null &&
+                        event.distance_km !== undefined
+                          ? ` · ${formatDistance(event.distance_km)}`
+                          : ""}
                       </Text>
 
                     </View>
@@ -609,6 +661,26 @@ function formatTime(
 
   return `${hour}:${minutes} ${period}`;
 
+}
+
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function formatDistance(km) {
+  if (km < 1) {
+    return `${Math.round(km * 1000)} m`;
+  }
+  return `${km.toFixed(1)} km`;
 }
 
 

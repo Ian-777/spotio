@@ -1098,6 +1098,19 @@ const updateEventScheduleHandler = async (req, res) => {
       recurrence_days,
     } = req.body;
 
+    const existingEvent =
+      await eventsModel.getEventById(
+        Number(event_id)
+      );
+
+    if (!existingEvent) {
+      discardUploadedFile();
+
+      return res.status(404).json({
+        message: "Evento no encontrado.",
+      });
+    }
+
     const parsedRecurrenceDays = parseRecurrenceDays(recurrence_days);
     const effectiveStartDate =
       start_date ||
@@ -1111,19 +1124,6 @@ const updateEventScheduleHandler = async (req, res) => {
 
       return res.status(400).json({
         message: "La fecha de inicio es obligatoria.",
-      });
-    }
-
-    const existingEvent =
-      await eventsModel.getEventById(
-        Number(event_id)
-      );
-
-    if (!existingEvent) {
-      discardUploadedFile();
-
-      return res.status(404).json({
-        message: "Evento no encontrado.",
       });
     }
 

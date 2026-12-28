@@ -62,8 +62,8 @@ router.get("/", async (req, res) => {
         e.neighborhood_id,
         n.name AS neighborhood_name,
 
-        e.latitude,
-        e.longitude,
+        COALESCE(e.latitude, s.latitude) AS latitude,
+        COALESCE(e.longitude, s.longitude) AS longitude,
 
         e.store_id,
         s.name AS store_name,
