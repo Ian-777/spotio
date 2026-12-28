@@ -10,7 +10,7 @@ import {
   StyleSheet,
   FlatList,
   Dimensions,
-    ActivityIndicator,
+  ActivityIndicator,
   TouchableOpacity,
   Text,
   Modal,
@@ -48,7 +48,7 @@ export default function GalleryCarousel({
     setViewerVisible,
   ] = useState(false);
 
-    const [
+  const [
     selectedIndex,
     setSelectedIndex,
   ] = useState(0);
@@ -69,7 +69,7 @@ export default function GalleryCarousel({
     );
   }
 
-    const images =
+  const images =
     photos.map(photo => ({
 
       uri:
@@ -108,7 +108,7 @@ export default function GalleryCarousel({
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-                data={slides}
+        data={slides}
 
         keyExtractor={(item, index) =>
           item.isVideo
@@ -135,7 +135,7 @@ export default function GalleryCarousel({
           index,
         }) => {
 
-                    if (item.isVideo) {
+          if (item.isVideo) {
 
             return (
 
@@ -200,7 +200,7 @@ export default function GalleryCarousel({
               activeOpacity={0.95}
               onPress={() => {
 
-                                setSelectedIndex(
+                setSelectedIndex(
                   videoUrl ? index - 1 : index
                 );
 
@@ -241,7 +241,7 @@ export default function GalleryCarousel({
       <View style={styles.counter}>
 
         <Text style={styles.counterText}>
-                    {currentIndex + 1}/{slides.length}
+          {currentIndex + 1}/{slides.length}
         </Text>
 
       </View>
@@ -249,7 +249,7 @@ export default function GalleryCarousel({
       <View style={styles.dots}>
 
         {
-                    slides.map((_, index) => (
+          slides.map((_, index) => (
 
             <View
               key={index}
@@ -268,10 +268,11 @@ export default function GalleryCarousel({
 
       </View>
 
-            <Modal
+      <Modal
         visible={videoVisible}
         animationType="fade"
         transparent={false}
+        supportedOrientations={["portrait", "landscape"]}
         onRequestClose={() => setVideoVisible(false)}
       >
 
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
 
   },
 
-    posterEmpty: {
+  posterEmpty: {
 
     backgroundColor: "#111",
 
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
 
     width: "100%",
 
-    height: 300,
+    flex: 1,
 
     borderRadius: 0,
 

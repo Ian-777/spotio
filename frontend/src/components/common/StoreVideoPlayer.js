@@ -13,6 +13,7 @@ export default function StoreVideoPlayer({
   uri,
   style,
   autoPlay = false,
+  contentFit = "contain",
 }) {
 
   const player = useVideoPlayer(uri, (instance) => {
@@ -28,6 +29,7 @@ export default function StoreVideoPlayer({
     <VideoView
       style={[styles.video, style]}
       player={player}
+      contentFit={contentFit}
       nativeControls
       allowsFullscreen
       allowsPictureInPicture
