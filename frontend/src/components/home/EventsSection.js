@@ -397,7 +397,7 @@ export default function EventsSection({
 
                   {/* FECHA */}
 
-                  {event.start_date && (
+                  {(event.recurrence_days?.length > 0 || event.start_date) && (
 
                     <View
                       style={styles.infoRow}
@@ -417,10 +417,7 @@ export default function EventsSection({
                         }
                         numberOfLines={1}
                       >
-                        {formatDate(
-                          event.start_date
-                        )}
-
+                        {formatEventSchedule(event)}
                       </Text>
 
                     </View>
@@ -512,44 +509,62 @@ export default function EventsSection({
 // FORMATOS
 // =====================================================
 
-function formatDate(
-  date
-) {
+const DAY_LABELS = {
+  0: "Dom",
+  1: "Lun",
+  2: "Mar",
+  3: "Mié",
+  4: "Jue",
+  5: "Vie",
+  6: "Sáb",
+};
 
+function formatEventSchedule(event) {
+  if (Array.isArray(event.recurrence_days) && event.recurrence_days.length > 0) {
+    const days = event.recurrence_days
+      .map((d) => DAY_LABELS[Number(d)])
+      .filter(Boolean);
+
+    if (days.length > 0) {
+      return `Cada ${days.join(", ")}`;
+    }
+  }
+
+  return formatDate(event.start_date);
+}
+
+function formatDate(date) {
   if (!date) {
     return "Fecha por confirmar";
   }
 
   try {
+    const raw = String(date).trim();
 
-    const parsed =
-      new Date(date);
+    // Evita el desfase UTC-5 cuando viene como "YYYY-MM-DD" o "YYYY-MM-DDT00:00:00.000Z"
+    const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+      const [, year, month, day] = match;
+      const localDate = new Date(Number(year), Number(month) - 1, Number(day));
+      return localDate.toLocaleDateString("es-CO", {
+        day: "numeric",
+        month: "short",
+      });
+    }
 
-
-    if (
-      Number.isNaN(
-        parsed.getTime()
-      )
-    ) {
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) {
       return "Fecha por confirmar";
     }
 
-
-    return parsed.toLocaleDateString(
-      "es-CO",
-      {
-        day: "numeric",
-        month: "short",
-        timeZone: "America/Bogota",
-      }
-    );
-
+    return parsed.toLocaleDateString("es-CO", {
+      day: "numeric",
+      month: "short",
+      timeZone: "America/Bogota",
+    });
   } catch {
-
     return "Fecha por confirmar";
-
   }
-
 }
 
 
