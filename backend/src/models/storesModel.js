@@ -83,6 +83,8 @@ const searchStores = async ({
 
       n.name AS neighborhood_name,
 
+      m.name AS mall_name,
+
 
       /*
         CATEGORÍAS
@@ -327,6 +329,13 @@ const searchStores = async ({
 
     LEFT JOIN neighborhoods n
       ON s.neighborhood_id = n.neighborhood_id
+    
+    /*
+      CENTRO COMERCIAL
+    */
+
+    LEFT JOIN malls m
+      ON s.mall_id = m.mall_id  
 
 
     /*
@@ -419,6 +428,8 @@ const searchStores = async ({
         */
 
         OR n.name ILIKE ${searchParam}
+
+        OR m.name ILIKE ${searchParam}
 
 
         /*
@@ -625,6 +636,7 @@ const searchStores = async ({
       c.name,
       l.name,
       n.name,
+      m.name,
       sp.description,
       sp.phone,
       sp.whatsapp,
@@ -713,6 +725,8 @@ c.name AS city_name,
 l.name AS locality_name,
 
 n.name AS neighborhood_name,
+
+m.name AS mall_name,
 
 
 COALESCE(
@@ -890,6 +904,9 @@ ON s.locality_id=l.locality_id
 
 LEFT JOIN neighborhoods n
 ON s.neighborhood_id=n.neighborhood_id
+
+LEFT JOIN malls m
+ON s.mall_id = m.mall_id
 
 
 LEFT JOIN (
