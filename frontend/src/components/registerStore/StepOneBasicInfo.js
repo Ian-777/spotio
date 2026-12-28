@@ -30,6 +30,12 @@ export default function StepOneBasicInfo() {
 
   useEffect(() => {
     loadCities();
+    if (storeData.city_id) {
+      loadLocalities(storeData.city_id);
+    }
+    if (storeData.locality_id) {
+      loadNeighborhoods(storeData.locality_id);
+    }
   }, []);
 
   async function loadCities() {

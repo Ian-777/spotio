@@ -609,20 +609,22 @@ export default function StepFivePhotos() {
           CONTINUAR
       ========================= */}
 
-      <View
-        style={
-          styles.continueButtonContainer
-        }
-      >
-
-        <PrimaryButton
-          title="Continuar"
-          onPress={
-            handleContinue
-          }
+      <View style={styles.actionsRow}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => setStep(4)}
           disabled={loading}
-        />
+        >
+          <Text style={styles.backButtonText}>Atrás</Text>
+        </TouchableOpacity>
 
+        <View style={{ flex: 1 }}>
+          <PrimaryButton
+            title="Continuar"
+            onPress={handleContinue}
+            disabled={loading}
+          />
+        </View>
       </View>
 
     </ScrollView>
@@ -833,10 +835,28 @@ const styles =
       marginTop: 4,
     },
 
-    continueButtonContainer: {
+    actionsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
       marginTop: 30,
       marginHorizontal: 4,
       marginBottom: 10,
+    },
+    backButton: {
+      height: 52,
+      paddingHorizontal: 20,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: "#3F3F46",
+      backgroundColor: "#181818",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    backButtonText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      fontWeight: "600",
     },
 
   });

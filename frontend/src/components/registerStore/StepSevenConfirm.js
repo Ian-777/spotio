@@ -83,6 +83,7 @@ export default function StepSevenConfirm() {
 
     const {
         storeData,
+        setStep,
     } = useContext(
         RegisterStoreContext
     );
@@ -156,7 +157,7 @@ export default function StepSevenConfirm() {
     }
 
     function handleEditStep(step) {
-        console.log("EDIT STEP:", step);
+        setStep(step);
     }
 
     async function openWhatsAppActivation(store, plan) {
@@ -638,6 +639,14 @@ export default function StepSevenConfirm() {
                 </Text>
             </TouchableOpacity>
 
+            <TouchableOpacity
+                style={styles.backButton}
+                disabled={publishing || published}
+                onPress={() => setStep(6)}
+            >
+                <Text style={styles.backButtonText}>Atrás</Text>
+            </TouchableOpacity>
+
             <Text style={styles.bottomText}>
                 {selectedPlan.id === 1
                     ? "Tu establecimiento quedará sujeto a verificación por nuestro equipo."
@@ -834,6 +843,23 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontSize: 16,
         fontWeight: "700",
+    backButton: {
+        height: 48,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: "#3F3F46",
+        backgroundColor: "#181818",
+        justifyContent: "center",
+        alignItems: "center",
+        marginTop: 10,
+        marginHorizontal: 4,
+    },
+    backButtonText: {
+        color: "#FFFFFF",
+        fontSize: 15,
+        fontWeight: "600",
+    },    
+
     },
     bottomText: {
         color: "#71717A",

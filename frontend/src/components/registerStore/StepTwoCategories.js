@@ -48,7 +48,7 @@ export default function StepTwoCategories() {
     const [loadingCategories, setLoadingCategories] =
         useState(true);
 
-        const [loadingSubcategories, setLoadingSubcategories] =
+    const [loadingSubcategories, setLoadingSubcategories] =
         useState(false);
 
     const [tags, setTags] =
@@ -57,12 +57,15 @@ export default function StepTwoCategories() {
     const [loadingTags, setLoadingTags] =
         useState(true);
 
-        useEffect(() => {
+    useEffect(() => {
         loadCategories();
         loadTags();
+        if (storeData.categories?.length > 0) {
+            loadSubcategoriesForCategories(storeData.categories);
+        }
     }, []);
 
-        async function loadCategories() {
+    async function loadCategories() {
 
         try {
 
@@ -166,7 +169,7 @@ export default function StepTwoCategories() {
                     category.category_id,
                 ];
 
-                updateStoreData({
+        updateStoreData({
             categories: updated,
             subcategories: [],
         });
@@ -513,7 +516,7 @@ export default function StepTwoCategories() {
 
                     )}
 
-                                </View>
+                </View>
 
             )}
 
@@ -583,14 +586,21 @@ export default function StepTwoCategories() {
 
             </View>
 
-            <View style={styles.continueButtonContainer}>
+            <View style={styles.actionsRow}>
 
-                <PrimaryButton
-                    title="Continuar"
-                    onPress={
-                        handleContinue
-                    }
-                />
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => setStep(1)}
+                >
+                    <Text style={styles.backButtonText}>Atrás</Text>
+                </TouchableOpacity>
+
+                <View style={{ flex: 1 }}>
+                    <PrimaryButton
+                        title="Continuar"
+                        onPress={handleContinue}
+                    />
+                </View>
 
             </View>
 
@@ -714,10 +724,28 @@ const styles =
             paddingBottom: 70,
         },
 
-                continueButtonContainer: {
+        actionsRow: {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
             marginTop: 10,
             marginHorizontal: 4,
             marginBottom: 50,
+        },
+        backButton: {
+            height: 52,
+            paddingHorizontal: 20,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: "#3F3F46",
+            backgroundColor: "#181818",
+            justifyContent: "center",
+            alignItems: "center",
+        },
+        backButtonText: {
+            color: "#FFFFFF",
+            fontSize: 15,
+            fontWeight: "600",
         },
 
         tagsSection: {

@@ -371,19 +371,23 @@ export default function StepFourSchedule() {
 
       )}
 
-      <View
-        style={
-          styles.continueButtonContainer
-        }
-      >
+      <View style={styles.actionsRow}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => {
+            updateStoreData({ hours });
+            setStep(3);
+          }}
+        >
+          <Text style={styles.backButtonText}>Atrás</Text>
+        </TouchableOpacity>
 
-        <PrimaryButton
-          title="Continuar"
-          onPress={
-            handleContinue
-          }
-        />
-
+        <View style={{ flex: 1 }}>
+          <PrimaryButton
+            title="Continuar"
+            onPress={handleContinue}
+          />
+        </View>
       </View>
 
     </ScrollView>
@@ -499,10 +503,28 @@ const styles =
       marginHorizontal: 10,
     },
 
-    continueButtonContainer: {
+    actionsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
       marginTop: 10,
       marginHorizontal: 4,
       marginBottom: 10,
+    },
+    backButton: {
+      height: 52,
+      paddingHorizontal: 20,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: "#3F3F46",
+      backgroundColor: "#181818",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    backButtonText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      fontWeight: "600",
     },
 
   });
