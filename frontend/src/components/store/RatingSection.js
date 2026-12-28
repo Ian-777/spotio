@@ -80,7 +80,7 @@ export default function RatingSection({
 const styles =
   StyleSheet.create({
     container: {
-      marginTop: 25,
+      marginTop: 6,
       padding: 20,
       backgroundColor:
         "#1A1A1A",

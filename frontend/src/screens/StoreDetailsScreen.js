@@ -141,5 +141,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    paddingBottom: 20,
+    paddingTop: 0,
   },
 });

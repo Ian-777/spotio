@@ -306,7 +306,9 @@ const styles =
     },
 
     container: {
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      paddingBottom: 6,
       backgroundColor:
         "#0D0D0D",
     },
