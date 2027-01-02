@@ -6,7 +6,6 @@ const getProFeedStores = async () => {
     SELECT
       s.store_id,
       s.name,
-      s.description,
       s.address,
       s.latitude,
       s.longitude,
