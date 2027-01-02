@@ -15,6 +15,13 @@ import {
 } from "@react-navigation/bottom-tabs";
 
 import {
+  View,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
+
+import {
   Ionicons,
 } from "@expo/vector-icons";
 
@@ -51,6 +58,7 @@ import EventDetailsScreen from "../screens/EventDetailsScreen";
 import RepublishEventScreen from "../screens/RepublishEventScreen";
 import EditEventScreen from "../screens/EditEventScreen";
 import MyEventsScreen from "../screens/MyEventsScreen";
+import SkodiFeedScreen from "../screens/SkodiFeedScreen";
 
 const Stack =
   createNativeStackNavigator();
@@ -62,6 +70,59 @@ const Tab =
 /* =====================================================
    BOTTOM TABS
 ===================================================== */
+
+function SkodiCenterTabButton({ children, onPress, accessibilityState }) {
+  const focused = accessibilityState?.selected;
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      style={tabStyles.centerWrapper}
+    >
+      <View
+        style={[
+          tabStyles.centerButton,
+          focused && tabStyles.centerButtonFocused,
+        ]}
+      >
+        {children}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const tabStyles = StyleSheet.create({
+  centerWrapper: {
+    top: -20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  centerButton: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: "#7C3AED",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 4,
+    borderColor: "#0D0D0D",
+    shadowColor: "#7C3AED",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  centerButtonFocused: {
+    backgroundColor: "#8B5CF6",
+    transform: [{ scale: 1.05 }],
+  },
+  centerLogo: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+  },
+});
 
 function MainTabs() {
 
@@ -200,6 +261,22 @@ function MainTabs() {
       <Tab.Screen
         name="Buscar"
         component={SearchScreen}
+      />
+
+      <Tab.Screen
+        name="SkodiFeed"
+        component={SkodiFeedScreen}
+        options={{
+          tabBarLabel: () => null,
+          tabBarIcon: () => (
+            <Image
+              source={require("../../assets/icon.png")}
+              style={tabStyles.centerLogo}
+              resizeMode="contain"
+            />
+          ),
+          tabBarButton: (props) => <SkodiCenterTabButton {...props} />,
+        }}
       />
 
       <Tab.Screen
