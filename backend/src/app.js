@@ -20,6 +20,8 @@ const photosRoutes = require("./routes/photosRoutes");
 const locationRoutes = require("./routes/locationRoutes");
 const eventsRoutes = require("./routes/events");
 
+const proFeedRoutes = require("./routes/proFeed");
+
 const app = express();
 
 app.use(cors());
@@ -61,6 +63,7 @@ app.use("/api/reviews", reviewsRoutes);
 app.use("/api/photos", photosRoutes);
 app.use("/api/location", locationRoutes);
 app.use("/events", eventsRoutes);
+app.use("/pro-feed", proFeedRoutes);
 
 
 /* =========================
