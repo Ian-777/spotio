@@ -9,11 +9,10 @@ const getProFeedStores = async () => {
       s.address,
       s.latitude,
       s.longitude,
-      s.video_url,
+      vid.video_url,
       s.is_pro,
       s.discount_percent,
       s.discount_label,
-      s.created_at,
 
       COALESCE(r_stats.avg_rating, 0)::numeric(3,1) AS average_rating,
       COALESCE(r_stats.total_ratings, 0)::int AS total_ratings,
@@ -24,6 +23,9 @@ const getProFeedStores = async () => {
       COALESCE(res_stats.total_reservations, 0)::int AS total_reservations
 
     FROM stores s
+
+    LEFT JOIN store_videos vid
+      ON s.store_id = vid.store_id
 
     LEFT JOIN (
       SELECT
